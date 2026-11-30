@@ -7,6 +7,11 @@ Memerlukan backend **1.15.0**; sejalan dengan aplikasi **1.62.0+16200**.
   (`MEMBERSHIP_VERTICALS`), dan kartu cetaknya berjudul "KARTU MURID RENANG"
   (`mcpCardTitleSwim`).
 
+**Purchase Order: subtotal bisa diisi**
+- `PurchaseOrdersPage.tsx` (`purchaseOrderSubtotal.ts`): kolom Subtotal tiap
+  baris kini input; harga satuan dibagi otomatis (4 desimal) dan subtotal yang
+  diketik dipertahankan saat jumlah atau satuan diganti.
+
 **Daftar & info harga** (`/daftar/:token`, `SignupPage.tsx`)
 - Paket & harga tiket untuk pengunjung, formulir daftar (nama, HP, orang
   tua/wali, tanggal lahir, paket opsional), lalu QRIS paket dengan status
