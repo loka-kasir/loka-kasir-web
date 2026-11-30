@@ -127,8 +127,8 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   return (
     <div className="min-h-screen bg-gray-50 pb-10">
       {header}
-      <div className="relative max-w-2xl mx-auto px-4 -mt-5 grid gap-4 md:grid-cols-2 md:items-start">
-        <div className="space-y-4">
+      <div className="relative max-w-2xl mx-auto px-4 -mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
+        <div className="min-w-0 space-y-4">
           {info.plans.length > 0 && (
             <section className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4">
               <h2 className="text-sm font-semibold text-gray-900 mb-2">{t('signupPlans')}</h2>
@@ -168,7 +168,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
           )}
         </div>
 
-        <form onSubmit={submit} className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4 space-y-3">
+        <form onSubmit={submit} className="min-w-0 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4 space-y-3">
           <div className="flex items-start gap-3 pb-1">
             <IconTile icon={Loka.UserAdd} size="sm" />
             <div>
