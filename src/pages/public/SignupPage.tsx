@@ -99,7 +99,12 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
             <h1 className="text-base font-semibold text-gray-900">{t('signupDone')}</h1>
             {signup.data.renewal
               ? <SignupPayment memberToken={signup.data.member_token} initial={signup.data.renewal} />
-              : <p className="text-sm text-gray-600">{t('signupDoneNoPay')}</p>}
+              : (
+                <>
+                  {signup.data.payment_note && <p className="text-sm text-amber-700">{signup.data.payment_note}</p>}
+                  <p className="text-sm text-gray-600">{t('signupDoneNoPay')}</p>
+                </>
+              )}
             <a href={signup.data.member_url}
               className="block w-full py-2.5 rounded-xl bg-white ring-1 ring-blue-200 text-blue-700 text-sm font-semibold">
               {t('signupOpenMember')}

@@ -601,6 +601,8 @@ export interface SignupResult {
   member_url: string
   member_token: string
   renewal?: SignupRenewal
+  /** Paket dipilih tapi belum bisa dibayar online (mis. QRIS belum aktif). */
+  payment_note?: string
 }
 export const getSignupInfo = (token: string) =>
   publicApi.get<ApiResponse<SignupInfo>>(`/public/daftar/${encodeURIComponent(token)}`)
