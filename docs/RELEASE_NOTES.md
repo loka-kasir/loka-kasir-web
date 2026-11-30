@@ -7,6 +7,11 @@ Memerlukan backend **1.15.0**; sejalan dengan aplikasi **1.62.0+16200**.
   (`MEMBERSHIP_VERTICALS`), dan kartu cetaknya berjudul "KARTU MURID RENANG"
   (`mcpCardTitleSwim`).
 
+**Daftar & info harga** (`/daftar/:token`, `SignupPage.tsx`)
+- Paket & harga tiket untuk pengunjung, formulir daftar (nama, HP, orang
+  tua/wali, tanggal lahir, paket opsional), lalu QRIS paket dengan status
+  yang dipantau dan tombol "Saya sudah bayar" untuk QRIS manual.
+
 ---
 
 # Release 1.13.0 — 28 November 2026
