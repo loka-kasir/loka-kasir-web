@@ -42,6 +42,15 @@ const POWERED_BY = 'powered by lokakasir.id'
 // Logo kecil Loka Kasir di samping watermark (sama dengan PDF aplikasi).
 const POWERED_BY_LOGO = '/icon-current.svg'
 
+// Kolam & kursus renang memakai mesin member yang sama dengan gym
+// (entity.MembershipVerticals di service); kartunya disebut kartu murid.
+const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']
+
+function memberCardTitle(purpose: Purpose, swim?: boolean): string {
+  if (purpose !== 'gym') return t('mcpCardTitle')
+  return swim ? t('mcpCardTitleSwim') : t('mcpCardTitleGym')
+}
+
 function defaultTagline(purpose: Purpose): string {
   return purpose === 'gym' ? t('mcpTaglineGym') : t('mcpTaglineGeneral')
 }
@@ -85,12 +94,13 @@ async function openPrintableCardSheet(opts: {
   accent: AccentKey
   codeStyle: CodeStyle
   tagline?: string
+  swim?: boolean
 }) {
   const { cards, businessName, logoUrl, showLogo, storeInfo, purpose, template, codeStyle } = opts
   const acc = ACCENTS[opts.accent]
   const isDark = template === 'dark'
   const isMinimal = template === 'minimal'
-  const title = purpose === 'gym' ? t('mcpCardTitleGym') : t('mcpCardTitle')
+  const title = memberCardTitle(purpose, opts.swim)
   const tagline =
     opts.tagline?.trim() ||
     defaultTagline(purpose)
@@ -233,7 +243,9 @@ export default function MemberCardPoolModal({
   const { user } = useAuthStore()
   const { selected: selectedOutlet } = useOutletStore()
   const { can } = usePermissions()
-  const isGym = (user?.business?.business_vertical?.code ?? '').toUpperCase() === 'GYM'
+  const verticalCode = (user?.business?.business_vertical?.code ?? '').toUpperCase()
+  const isGym = MEMBERSHIP_VERTICALS.includes(verticalCode)
+  const isSwim = verticalCode === 'RENANG'
   const businessName = user?.business?.business_name ?? ''
 
   const { data: outletCfgData } = useQuery({
@@ -327,6 +339,7 @@ export default function MemberCardPoolModal({
       accent,
       codeStyle,
       tagline: customTagline,
+      swim: isSwim,
     })
   }
 
@@ -558,7 +571,7 @@ export default function MemberCardPoolModal({
                           className="text-[8px] font-bold tracking-wider"
                           style={{ color: isMinimal ? acc.hex : isDark ? acc.soft : '#E2E8F0' }}
                         >
-                          {purpose === 'gym' ? t('mcpCardTitleGym') : t('mcpCardTitle')}
+                          {memberCardTitle(purpose, isSwim)}
                         </p>
                       </div>
                       <span

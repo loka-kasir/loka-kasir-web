@@ -1,3 +1,14 @@
+# Release 1.14.0 — 30 November 2026
+
+Memerlukan backend **1.15.0**; sejalan dengan aplikasi **1.62.0+16200**.
+
+**Kolam & kursus renang**
+- `MemberCardPoolModal.tsx`: usaha `RENANG` diperlakukan seperti gym
+  (`MEMBERSHIP_VERTICALS`), dan kartu cetaknya berjudul "KARTU MURID RENANG"
+  (`mcpCardTitleSwim`).
+
+---
+
 # Release 1.13.0 — 28 November 2026
 
 Memerlukan backend **1.14.0**; sejalan dengan aplikasi **1.61.1+16101**. Aman
