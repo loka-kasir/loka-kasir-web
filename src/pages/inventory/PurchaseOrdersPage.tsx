@@ -42,6 +42,7 @@ import POPaymentSection from '@/components/purchasing/POPaymentSection'
 import VoidReasonModal from '@/components/finance/VoidReasonModal'
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_VARIANT, canPay, paymentStatusLabel } from '@/lib/purchasePayables'
 import { parseNumericInput, validNumericInput, convertMaterialQuantity } from '@/lib/materialUnits'
+import { rowSubtotal, splitSubtotal } from './purchaseOrderSubtotal'
 import {
   defaultReceiveUnit,
   formatPOQuantity,
@@ -114,19 +115,6 @@ interface CreatePORow {
    * jumlah × harga.
    */
   subtotal?: string
-}
-
-/** Harga satuan dari subtotal, 4 desimal (presisi kolom server). */
-export function splitSubtotal(subtotal: string, quantity: string): string | null {
-  const total = parseNumericInput(subtotal)
-  const qty = parseNumericInput(quantity)
-  if (!Number.isFinite(total) || !Number.isFinite(qty) || qty <= 0) return null
-  return String(Math.round((total / qty) * 10000) / 10000)
-}
-
-export function rowSubtotal(row: { quantity_ordered: string; unit_cost: string; subtotal?: string }): number {
-  if (row.subtotal !== undefined) return parseNumericInput(row.subtotal) || 0
-  return Math.round((parseNumericInput(row.quantity_ordered) || 0) * (parseNumericInput(row.unit_cost) || 0) * 100) / 100
 }
 
 /** Satu entri di daftar pencarian produk — varian ditampilkan satu per satu. */

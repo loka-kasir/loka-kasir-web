@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-vi.mock('@/api/inventory', () => ({}))
 
-import { rowSubtotal, splitSubtotal } from './PurchaseOrdersPage'
+
+import { rowSubtotal, splitSubtotal } from './purchaseOrderSubtotal'
 
 describe('subtotal PO yang diketik langsung', () => {
   it('membagi subtotal jadi harga satuan 4 desimal tanpa selisih perak', () => {
