@@ -107,6 +107,26 @@ interface CreatePORow {
   unitKey: string
   quantity_ordered: string
   unit_cost: string
+  /**
+   * Subtotal yang DIKETIK pemilik (nota pemasok menulis total per baris,
+   * "12 botol Rp50.000"). Selama terisi, harga satuan dibagi darinya —
+   * mengetik 4.167 per botol menghasilkan Rp50.004. Kosong = dihitung dari
+   * jumlah × harga.
+   */
+  subtotal?: string
+}
+
+/** Harga satuan dari subtotal, 4 desimal (presisi kolom server). */
+export function splitSubtotal(subtotal: string, quantity: string): string | null {
+  const total = parseNumericInput(subtotal)
+  const qty = parseNumericInput(quantity)
+  if (!Number.isFinite(total) || !Number.isFinite(qty) || qty <= 0) return null
+  return String(Math.round((total / qty) * 10000) / 10000)
+}
+
+export function rowSubtotal(row: { quantity_ordered: string; unit_cost: string; subtotal?: string }): number {
+  if (row.subtotal !== undefined) return parseNumericInput(row.subtotal) || 0
+  return Math.round((parseNumericInput(row.quantity_ordered) || 0) * (parseNumericInput(row.unit_cost) || 0) * 100) / 100
 }
 
 /** Satu entri di daftar pencarian produk — varian ditampilkan satu per satu. */
@@ -223,7 +243,7 @@ function CreatePOModal({
   const hasProductRows = rows.some(row => row.kind === 'product')
 
   const totalAmount = useMemo(
-    () => rows.reduce((sum, r) => sum + (parseNumericInput(r.quantity_ordered) || 0) * (parseNumericInput(r.unit_cost) || 0), 0),
+    () => rows.reduce((sum, r) => sum + rowSubtotal(r), 0),
     [rows]
   )
 
@@ -265,9 +285,23 @@ function CreatePOModal({
     })
   }
 
-  function updateRow(key: number, field: 'quantity_ordered' | 'unit_cost', val: string) {
+  function updateRow(key: number, field: 'quantity_ordered' | 'unit_cost' | 'subtotal', val: string) {
     setRows((prev) =>
-      prev.map((r) => (r._key === key ? { ...r, [field]: val } : r))
+      prev.map((r) => {
+        if (r._key !== key) return r
+        if (field === 'unit_cost') return { ...r, unit_cost: val, subtotal: undefined }
+        if (field === 'subtotal') {
+          const cost = splitSubtotal(val, r.quantity_ordered)
+          return { ...r, subtotal: val, unit_cost: cost ?? r.unit_cost }
+        }
+        // Jumlah berubah: subtotal yang diketik dibagi ulang, bukan diubah.
+        const next = { ...r, quantity_ordered: val }
+        if (r.subtotal !== undefined) {
+          const cost = splitSubtotal(r.subtotal, val)
+          if (cost !== null) next.unit_cost = cost
+        }
+        return next
+      })
     )
   }
 
@@ -278,10 +312,13 @@ function CreatePOModal({
       if (row._key !== key) return row
       const from = rowFactor(row)
       const to = row.units.find(unit => unit.key === unitKey)?.factor ?? 1
+      const quantity = validNumericInput(row.quantity_ordered) ? String(convertMaterialQuantity(parseNumericInput(row.quantity_ordered), from / to)) : row.quantity_ordered
+      // Subtotal (uang yang dibayar) tidak berubah karena satuannya berganti.
+      const fromSubtotal = row.subtotal !== undefined ? splitSubtotal(row.subtotal, quantity) : null
       return {
         ...row, unitKey,
-        quantity_ordered: validNumericInput(row.quantity_ordered) ? String(convertMaterialQuantity(parseNumericInput(row.quantity_ordered), from / to)) : row.quantity_ordered,
-        unit_cost: validNumericInput(row.unit_cost) ? String(convertMaterialQuantity(parseNumericInput(row.unit_cost), to / from)) : row.unit_cost,
+        quantity_ordered: quantity,
+        unit_cost: fromSubtotal ?? (validNumericInput(row.unit_cost) ? String(convertMaterialQuantity(parseNumericInput(row.unit_cost), to / from)) : row.unit_cost),
       }
     }))
   }
@@ -351,7 +388,7 @@ function CreatePOModal({
           ? { product_id: row.product_id, variant_id: row.variant_id, unit_id: unit?.unitId, use_purchase_unit: unit?.purchaseUnit }
           : { raw_material_id: row.raw_material_id }),
         quantity_ordered: quantity,
-        unit_cost: parseNumericInput(row.unit_cost) / factor,
+        unit_cost: Math.round((parseNumericInput(row.unit_cost) / factor) * 10000) / 10000,
       })
     }
     if (direct) {
@@ -591,8 +628,16 @@ function CreatePOModal({
                           onChange={(e) => updateRow(row._key, 'unit_cost', e.target.value)}
                         />
                       </td>
-                      <td data-label={t('labelSubtotalShort')} className="px-3 py-2 text-right text-foreground font-mono text-xs">
-                        {formatCurrency((parseNumericInput(row.quantity_ordered) || 0) * (parseNumericInput(row.unit_cost) || 0))}
+                      <td data-label={t('labelSubtotalShort')} className="px-3 py-2">
+                        <NumericInput
+                          type="number"
+                          min="0" step="any"
+                          aria-label={t('labelSubtotalShort')}
+                          title={t('poSubtotalHint')}
+                          className="w-full border border-border rounded px-2 py-1 text-xs text-right font-mono focus:outline-none focus:ring-1 focus:ring-blue-400"
+                          value={row.subtotal ?? String(rowSubtotal(row))}
+                          onChange={(e) => updateRow(row._key, 'subtotal', e.target.value)}
+                        />
                       </td>
                       <td data-label={t('labelActions')} className="px-3 py-2">
                         <DeleteButton onClick={() => removeRow(row._key)} />
