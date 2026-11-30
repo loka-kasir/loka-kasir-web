@@ -568,3 +568,46 @@ export const getPublicMemberCard = (businessId: string, code: string) =>
   publicApi.get<ApiResponse<import('@/api/memberCards').PublicMemberCard>>(
     `/public/kartu/${encodeURIComponent(businessId)}/${encodeURIComponent(code)}`,
   )
+
+/** Halaman Daftar & Info Harga (QR toko yang sama dengan cek saldo). */
+export interface SignupPlan {
+  id: string
+  name: string
+  price: number
+  membership_days: number
+  membership_visits: number
+  description: string
+}
+export interface SignupInfo {
+  business_name: string
+  vertical_code: string
+  logo_url: string | null
+  address: string
+  phone: string
+  plans: SignupPlan[]
+  prices: { name: string; price: number; category: string }[]
+}
+export interface SignupRenewal {
+  order_id: string
+  plan_name: string
+  status: 'pending' | 'claimed' | 'paid' | 'expired' | 'canceled'
+  amount: number
+  mode?: 'auto' | 'manual'
+  qris_payload?: string | null
+  qris_image_url?: string | null
+  expires_at: string
+}
+export interface SignupResult {
+  member_url: string
+  member_token: string
+  renewal?: SignupRenewal
+}
+export const getSignupInfo = (token: string) =>
+  publicApi.get<ApiResponse<SignupInfo>>(`/public/daftar/${encodeURIComponent(token)}`)
+export const submitSignup = (token: string, input: {
+  name: string; phone: string; parent_name?: string; birth_date?: string; notes?: string; product_id?: string
+}) => publicApi.post<ApiResponse<SignupResult>>(`/public/daftar/${encodeURIComponent(token)}`, input)
+export const getSignupRenewal = (memberToken: string, orderId: string) =>
+  publicApi.get<ApiResponse<SignupRenewal>>(`/public/member/${encodeURIComponent(memberToken)}/renew/${encodeURIComponent(orderId)}`)
+export const claimSignupRenewal = (memberToken: string, orderId: string) =>
+  publicApi.post<ApiResponse<SignupRenewal>>(`/public/member/${encodeURIComponent(memberToken)}/renew/${encodeURIComponent(orderId)}/claim`)

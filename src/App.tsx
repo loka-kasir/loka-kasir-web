@@ -29,6 +29,7 @@ const PublicMenuPage       = lazy(() => import('@/pages/public/PublicMenuPage'))
 const OrderCheckPage       = lazy(() => import('@/pages/public/OrderCheckPage'))
 const BalanceCheckPage     = lazy(() => import('@/pages/public/BalanceCheckPage'))
 const BalanceQrPage        = lazy(() => import('@/pages/public/BalanceQrPage'))
+const SignupPage           = lazy(() => import('@/pages/public/SignupPage'))
 const MemberCardPublicPage = lazy(() => import('@/pages/public/MemberCardPublicPage'))
 const RatingPage           = lazy(() => import('@/pages/public/RatingPage'))
 const PublicBookingPage    = lazy(() => import('@/pages/public/PublicBookingPage'))
@@ -347,6 +348,18 @@ export default function App() {
           <ErrorBoundary>
             <Suspense fallback={<PageFallback />}>
               <BalanceCheckPage />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+
+      {/* Daftar & info harga (token QR toko yang sama dengan cek saldo) — no auth */}
+      <Route
+        path="/daftar/:token"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<PageFallback />}>
+              <SignupPage />
             </Suspense>
           </ErrorBoundary>
         }
