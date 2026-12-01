@@ -1,3 +1,16 @@
+# Release 1.15.0 — 1 Desember 2026
+
+Memerlukan backend **1.16.0**; sejalan dengan aplikasi **1.63.0+16300**.
+
+**Pelanggan: tanggal terdaftar bisa diubah pemilik**
+- `CustomersPage.tsx`: pemilik (`roleCode === 'OWNER'`) melihat ikon kalender
+  di kolom Terdaftar (dan di kartu ponsel) yang membuka `RegisteredAtModal`
+  (input `datetime-local`, dikirim RFC3339 ke
+  `PUT /customer/:id/registered-at` lewat `setCustomerRegisteredAt`).
+  Teks baru: `customerEditRegistered`, `customerRegisteredSaved`.
+
+---
+
 # Release 1.14.0 — 30 November 2026
 
 Memerlukan backend **1.15.0**; sejalan dengan aplikasi **1.62.0+16200**.
