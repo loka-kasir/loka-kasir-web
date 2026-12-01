@@ -9,6 +9,10 @@ Memerlukan backend **1.16.0**; sejalan dengan aplikasi **1.63.0+16300**.
   `PUT /customer/:id/registered-at` lewat `setCustomerRegisteredAt`).
   Teks baru: `customerEditRegistered`, `customerRegisteredSaved`.
 
+**Cara pakai**: Pelanggan → ikon kalender di samping tanggal kolom Terdaftar
+→ pilih tanggal & jam → Simpan. Hanya terlihat untuk pemilik; daftar
+langsung terurut ulang menurut tanggal barunya.
+
 ---
 
 # Release 1.14.0 — 30 November 2026
