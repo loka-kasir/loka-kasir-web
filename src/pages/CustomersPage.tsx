@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, Phone, Mail, MapPin, StickyNote, Gift, CreditCard } from 'lucide-react'
+import { Search, Plus, Phone, Mail, MapPin, StickyNote, Gift, CreditCard, CalendarClock } from 'lucide-react'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -10,7 +10,8 @@ import Pagination from '@/components/ui/Pagination'
 import CustomerFormModal from '@/components/customers/CustomerFormModal'
 import CustomerLoyaltyModal from '@/components/customers/CustomerLoyaltyModal'
 import MemberCardPoolModal from '@/components/customers/MemberCardPoolModal'
-import { getCustomersByBusiness, deleteCustomer } from '@/api/customers'
+import Modal from '@/components/ui/Modal'
+import { getCustomersByBusiness, deleteCustomer, setCustomerRegisteredAt } from '@/api/customers'
 import { useAuthStore } from '@/store/authStore'
 import { usePermissions } from '@/hooks/usePermissions'
 import { PERMS } from '@/hooks/usePermissions'
@@ -24,7 +25,11 @@ export default function CustomersPage() {
   const { user } = useAuthStore()
   const businessId = user?.business?.id ?? ''
 
-  const { can } = usePermissions()
+  const { can, roleCode } = usePermissions()
+  // Tanggal terdaftar hanya boleh diubah pemilik: member sering mendaftar
+  // lebih dulu dan baru mulai berlatih belakangan.
+  const isOwner = roleCode === 'OWNER'
+  const [registeredCustomer, setRegisteredCustomer] = useState<Customer | null>(null)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
@@ -109,7 +114,9 @@ export default function CustomersPage() {
     {
       key: 'created_at',
       label: t('labelRegistered'),
-      render: (row: Customer) => <span className="text-xs text-muted-foreground">{formatDateTime(row.created_at)}</span>,
+      render: (row: Customer) => (
+        <RegisteredAt customer={row} editable={isOwner} onEdit={setRegisteredCustomer} />
+      ),
     },
     {
       key: 'points_balance',
@@ -218,7 +225,7 @@ export default function CustomersPage() {
                       )}
 
                       <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-muted-foreground">{formatDateTime(customer.created_at)}</span>
+                        <RegisteredAt customer={customer} editable={isOwner} onEdit={setRegisteredCustomer} small />
                         <div className="flex items-center gap-1">
                           {can(PERMS.CUSTOMER_LOYALTY) && (
                             <button
@@ -261,6 +268,17 @@ export default function CustomersPage() {
       )}
 
       <MemberCardPoolModal open={showCardPool} onClose={() => setShowCardPool(false)} />
+
+      {registeredCustomer && (
+        <RegisteredAtModal
+          customer={registeredCustomer}
+          onClose={() => setRegisteredCustomer(null)}
+          onSaved={() => {
+            setRegisteredCustomer(null)
+            qc.invalidateQueries({ queryKey: ['customers', businessId] })
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -274,5 +292,81 @@ function CustomerAvatar({ name, url, className = '' }: { name: string; url?: str
     <div className={`${className} bg-teal-50 rounded-full flex items-center justify-center text-teal-600 font-bold`}>
       {name[0]?.toUpperCase()}
     </div>
+  )
+}
+
+/** Tanggal terdaftar; pemilik mendapat tombol ubah di sebelahnya. */
+function RegisteredAt({ customer, editable, onEdit, small = false }: {
+  customer: Customer
+  editable: boolean
+  onEdit: (c: Customer) => void
+  small?: boolean
+}) {
+  return (
+    <span className={`inline-flex items-center gap-1 ${small ? 'text-[11px]' : 'text-xs'} text-muted-foreground`}>
+      {formatDateTime(customer.created_at)}
+      {editable && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onEdit(customer) }}
+          title={t('customerEditRegistered')}
+          aria-label={t('customerEditRegistered')}
+          className="p-1 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+        >
+          <CalendarClock size={13} />
+        </button>
+      )}
+    </span>
+  )
+}
+
+/** "YYYY-MM-DDTHH:mm" waktu lokal untuk input datetime-local. */
+function toDatetimeLocal(iso: string | null | undefined): string {
+  const d = iso ? new Date(iso) : new Date()
+  if (isNaN(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function RegisteredAtModal({ customer, onClose, onSaved }: {
+  customer: Customer
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const [value, setValue] = useState(() => toDatetimeLocal(customer.created_at))
+  const mut = useMutation({
+    // Input datetime-local dibaca sebagai waktu lokal browser, lalu dikirim
+    // RFC3339 (UTC) — format yang diterima server Go.
+    mutationFn: () => setCustomerRegisteredAt(customer.id, new Date(value).toISOString()),
+    onSuccess: () => { toast.success(t('customerRegisteredSaved')); onSaved() },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+  const valid = value !== '' && !isNaN(new Date(value).getTime())
+  return (
+    <Modal open onClose={onClose} title={t('customerEditRegistered')} size="sm">
+      <form
+        onSubmit={(e) => { e.preventDefault(); if (valid) mut.mutate() }}
+        className="space-y-4"
+      >
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1">
+            {customer.name} · {t('labelRegistered')}
+          </label>
+          <input
+            type="datetime-local"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold border border-border rounded-xl hover:bg-muted transition">
+            {t('actionCancel')}
+          </button>
+          <button type="submit" disabled={!valid || mut.isPending} className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 transition">
+            {t('actionSave')}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }

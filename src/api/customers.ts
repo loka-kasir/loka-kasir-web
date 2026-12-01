@@ -25,3 +25,7 @@ export const updateCustomer = (id: string, data: {
 
 export const deleteCustomer = (id: string) =>
   api.delete(`/customer/${id}`)
+
+/** Tanggal terdaftar pelanggan — pemilik saja (server menolak peran lain). */
+export const setCustomerRegisteredAt = (id: string, registeredAt: string) =>
+  api.put<ApiResponse<Customer>>(`/customer/${id}/registered-at`, { registered_at: registeredAt })
