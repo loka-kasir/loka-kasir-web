@@ -1,6 +1,6 @@
 import api from '@/lib/axios'
 import { normalizeImportFile } from '@/lib/textCase'
-import type { ApiResponse, ModifierGroup, ModifierSelectType, PaginatedApiResponse, PriceTier, Product, ProductVariant, StaffCommissionType } from '@/types'
+import type { ApiResponse, ModifierGroup, ModifierSelectType, PaginatedApiResponse, PriceOption, PriceTier, Product, ProductVariant, StaffCommissionType } from '@/types'
 import type { WeightUnit } from '@/lib/money'
 
 export const getProducts = (params?: Record<string, unknown>) =>
@@ -113,6 +113,8 @@ export interface CreateProductPayload {
   pre_order_days?: number
   /** Harga grosir. Dihilangkan = jangan ubah; [] = hapus semua. */
   price_tiers?: PriceTier[]
+  /** Harga lain berlabel (RETAIL). Dihilangkan = jangan ubah; [] = hapus semua. */
+  price_options?: PriceOption[]
   /** Harga diketik kasir setiap kali dijual (ongkos potong, jasa). */
   is_open_price?: boolean
   /** Harga dari ekstra: sell_price boleh kosong, total dari grup ekstra. */
@@ -285,6 +287,8 @@ export interface UpdateProductPayload {
   pre_order_days?: number
   /** Harga grosir. Dihilangkan = jangan ubah; [] = hapus semua. */
   price_tiers?: PriceTier[]
+  /** Harga lain berlabel (RETAIL). Dihilangkan = jangan ubah; [] = hapus semua. */
+  price_options?: PriceOption[]
   /** Harga diketik kasir setiap kali dijual (ongkos potong, jasa). */
   is_open_price?: boolean
   /** Harga dari ekstra: sell_price boleh kosong, total dari grup ekstra. */

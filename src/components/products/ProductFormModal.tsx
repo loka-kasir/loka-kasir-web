@@ -30,6 +30,9 @@ import type { Product, Category, Brand, Unit, Tax, Outlet, StaffCommissionType }
 import BOMSection from '@/components/products/BOMSection'
 import PriceTierRows from '@/components/products/PriceTierRows'
 import { rowsToTiers, tierRowsError, tiersToRows, type TierRow } from '@/lib/priceTiers'
+import PriceOptionRows from '@/components/products/PriceOptionRows'
+import { optionRowsError, optionsToRows, rowsToOptions, type PriceOptionRow } from '@/lib/priceOptions'
+import { usePermissions } from '@/hooks/usePermissions'
 import { t } from '@/lib/i18n'
 import { getSuppliers } from '@/api/suppliers'
 import { getOutletStockOne } from '@/api/stock'
@@ -256,6 +259,10 @@ export default function ProductFormModal({
 
   // Contoh isian mengikuti jenis usaha — apotek tidak disambut "Nasi Goreng".
   const business = useAuthStore(st => st.user?.business)
+  // Harga lain berlabel (Ecer/Reseller) hanya untuk usaha RETAIL — klaim
+  // app_mode di JWT.
+  const { appMode } = usePermissions()
+  const isRetail = appMode === 'RETAIL'
   const preOrderEnabled = business?.pre_order_enabled === true
   const exampleName = verticalExamples.productName(
     business?.business_vertical?.code,
@@ -295,6 +302,8 @@ export default function ProductFormModal({
   const [sellPrice, setSellPrice] = useState('')
   /** Harga grosir produk tanpa varian, dalam satuan jual yang tampil. */
   const [priceTiers, setPriceTiers] = useState<TierRow[]>([])
+  /** Harga lain berlabel (RETAIL), dalam satuan jual yang tampil. */
+  const [priceOptions, setPriceOptions] = useState<PriceOptionRow[]>([])
   const [perOutletPrice, setPerOutletPrice] = useState(false)
   const [outletPrices, setOutletPrices] = useState<OutletPriceRow[]>([])
 
@@ -360,6 +369,12 @@ export default function ProductFormModal({
   // Produk bervarian tidak pernah kiloan — berat hanya bisa dikalikan pada satu
   // harga. Dipisahkan dari [isWeightBased] karena seluruh kolom stok memakainya.
   const measuredStock = !hasVariant && isWeightBased
+  // Harga lain tidak berlaku untuk varian, harga bebas, dan harga dari ekstra
+  // (server menolaknya). Dua yang terakhir hanya berlaku untuk barang
+  // non-terukur, sama seperti saat dikirim.
+  // Sama dengan aplikasi kasir: barang kiloan tidak ditawari harga berlabel —
+  // pemilih harganya hanya muncul untuk barang satuan.
+  const priceOptionsAllowed = isRetail && !hasVariant && !isWeightBased && !isOpenPrice && !priceFromExtras
   const unitName = units.find(u => u.id === unitId)?.name
   // Satuan jual barang terukur. Harga dan stok diisi dalam satuan ini; yang
   // dikirim ke server tetap per kg dan gram — lihat weightUnitScale.
@@ -373,6 +388,7 @@ export default function ProductFormModal({
     const qty = (v: string) => rescaleInput(v, weightUnit, next, false)
     setBasePrice(price); setSellPrice(price)
     setPriceTiers(prev => prev.map(r => ({ min_qty: rescaleInput(r.min_qty, weightUnit, next, false), price: price(r.price) })))
+    setPriceOptions(prev => prev.map(r => ({ ...r, price: price(r.price) })))
     setOutletPrices(prev => prev.map(p => ({ ...p, base_price: price(p.base_price), sell_price: price(p.sell_price) })))
     setGlobalInitialStock(qty); setGlobalMinStock(qty)
     setOutletStocks(prev => prev.map(r => ({ ...r, initial_stock: qty(r.initial_stock), min_stock: qty(r.min_stock) })))
@@ -432,6 +448,10 @@ export default function ProductFormModal({
       setSellPrice(editProduct.sell_price != null ? shownPrice(editProduct.sell_price) : '')
       setPriceTiers(tiersToRows(
         editProduct.price_tiers,
+        editProduct.is_weight_based && !editProduct.has_variant ? editUnit : undefined,
+      ))
+      setPriceOptions(optionsToRows(
+        editProduct.price_options,
         editProduct.is_weight_based && !editProduct.has_variant ? editUnit : undefined,
       ))
       setSku(editProduct.sku ?? generateRandomSKU())
@@ -523,7 +543,7 @@ export default function ProductFormModal({
     setName(''); setDescription(''); setCategoryId(''); setBrandId('')
     setImagePreview(''); setImageBase64(''); setCropSrc(''); setHasVariant(false)
     setVariantTypes([{ typeName: '', options: [''] }]); setVariantRows([])
-    setBasePrice(''); setSellPrice(''); setPriceTiers([]); setPerOutletPrice(false)
+    setBasePrice(''); setSellPrice(''); setPriceTiers([]); setPriceOptions([]); setPerOutletPrice(false)
     setSku(generateRandomSKU()); setBarcodes([]); setTrackStock(false)
     setGlobalInitialStock(''); setGlobalMinStock('')
     setPerOutletStock(false)
@@ -630,6 +650,10 @@ export default function ProductFormModal({
       ? variantRows.map(r => tierRowsError(r.price_tiers, r.sell_price, false)).find(Boolean)
       : tierRowsError(priceTiers, sellPrice, measuredStock)
     if (tierError) { toast.error(t(tierError)); setTab(hasVariant ? 0 : 1); return }
+    if (priceOptionsAllowed) {
+      const optionError = optionRowsError(priceOptions)
+      if (optionError) { toast.error(t(optionError)); setTab(1); return }
+    }
     const commissionNumber = parseNumericInput(commissionValue)
     if (commissionType !== 'NONE' && !(commissionNumber > 0 && (commissionType === 'FIXED' || commissionNumber <= 100))) {
       toast.error(t(commissionType === 'PERCENT' ? 'productCommissionPercentInvalid' : 'productCommissionFixedInvalid'))
@@ -643,6 +667,14 @@ export default function ProductFormModal({
     }
     // Selalu dikirim: daftar kosong berarti pemilik menghapus semua tingkatnya.
     const builtPriceTiers = hasVariant ? [] : rowsToTiers(priceTiers, measuredStock ? weightUnit : undefined)
+    // Harga lain: usaha non-RETAIL tidak mengirimnya (server mempertahankan
+    // yang tersimpan). Produk yang kini bervarian / harga bebas / harga dari
+    // ekstra mengirim [] hanya bila sebelumnya punya — selain itu dihilangkan.
+    const priceOptionsPayload = !isRetail
+      ? {}
+      : priceOptionsAllowed
+        ? { price_options: rowsToOptions(priceOptions, measuredStock ? weightUnit : undefined) }
+        : (editProduct?.price_options?.length ? { price_options: [] } : {})
 
 
     const builtVariants: VariantPayload[] = variantRows.map(r => ({
@@ -728,6 +760,7 @@ export default function ProductFormModal({
           is_weight_based: !hasVariant && isWeightBased,
           weight_unit: weightUnit,
           price_tiers: builtPriceTiers,
+          ...priceOptionsPayload,
           consignor_id: consignorId || null,
           consignment_notes: consignorId ? (consignmentNotes.trim() || null) : null,
           consignment_deposit_price: consignorId && consignmentDepositPrice
@@ -784,6 +817,7 @@ export default function ProductFormModal({
           is_weight_based: !hasVariant && isWeightBased,
           weight_unit: weightUnit,
           price_tiers: builtPriceTiers,
+          ...priceOptionsPayload,
           consignor_id: consignorId || null,
           consignment_notes: consignorId ? (consignmentNotes.trim() || null) : null,
           consignment_deposit_price: consignorId && consignmentDepositPrice
@@ -1112,6 +1146,11 @@ export default function ProductFormModal({
                   </div>
                 ) : (
                   <PriceTierRows rows={priceTiers} onChange={setPriceTiers}
+                    unitLabel={measuredStock ? weightLabel : 'pcs'} />
+                )}
+
+                {priceOptionsAllowed && (
+                  <PriceOptionRows rows={priceOptions} onChange={setPriceOptions}
                     unitLabel={measuredStock ? weightLabel : 'pcs'} />
                 )}
 

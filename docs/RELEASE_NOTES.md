@@ -1,3 +1,26 @@
+# Release 1.16.0 — 2 Desember 2026
+
+Memerlukan backend **1.17.0**; sejalan dengan aplikasi **1.64.0+16400**.
+
+**Harga berlabel (khusus toko retail)**
+- `ProductFormModal.tsx` (tab Harga, di bawah harga grosir): bagian "Harga
+  lain" — baris nama harga + harga (`PriceOptionRows.tsx`,
+  `lib/priceOptions.ts`), maks. 5, nama 1–20 karakter, unik tanpa beda huruf
+  besar, harga > 0. Dikirim sebagai `price_options` `[{label, price}]`.
+- Hanya tampil bila `appMode === 'RETAIL'` dan produknya bukan varian,
+  kiloan, harga bebas, atau harga dari ekstra. Usaha non-retail tidak
+  mengirim `price_options` sama sekali (nilai tersimpan tidak tersentuh);
+  produk retail yang kini tidak berhak mengirim `[]` bila sebelumnya punya.
+- Tipe: `PriceOption`, `Product.price_options`, `TransactionItem.price_label`.
+  Detail transaksi tidak berubah — nama baris dari server sudah memuat
+  labelnya, mis. "Gula 1kg (Ecer)".
+
+**Cara pakai**: Produk → ubah/tambah produk → tab Harga → Harga lain →
+Tambah harga → isi nama (mis. "Ecer") dan harganya → Simpan. Kasir di
+aplikasi memilih harga ini saat menambahkan produk ke keranjang.
+
+---
+
 # Release 1.15.0 — 1 Desember 2026
 
 Memerlukan backend **1.16.0**; sejalan dengan aplikasi **1.63.0+16300**.

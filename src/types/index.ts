@@ -336,6 +336,16 @@ export interface PriceTier {
   price: number
 }
 
+/**
+ * Harga berlabel ("harga lain"): pilihan harga tambahan selain harga jual
+ * utama, dipilih kasir saat transaksi (mis. Ecer, Reseller). Hanya usaha
+ * RETAIL. `price` searti sell_price (per pcs / per kg untuk kiloan).
+ */
+export interface PriceOption {
+  label: string
+  price: number
+}
+
 export interface ProductVariant {
   id: string
   sku: string | null
@@ -449,6 +459,8 @@ export interface Product {
   pre_order_days?: number
   /** Harga grosir. Selalu array dari server versi baru. */
   price_tiers?: PriceTier[]
+  /** Harga lain berlabel (Ecer, Reseller). Selalu array dari server versi baru. */
+  price_options?: PriceOption[]
   /** Harga untuk pelanggan member; null = sama dengan harga biasa. */
   member_price?: number | null
   is_weight_based: boolean
@@ -618,8 +630,10 @@ export interface TransactionItem {
   id: string
   item_type: 'PRODUCT' | 'VARIANT' | 'BUNDLE'
   reference_id: string | null
-  /** Denormalized name at time of purchase */
+  /** Denormalized name at time of purchase — sudah memuat label harga lain, mis. "Gula 1kg (Ecer)". */
   name: string
+  /** Label harga lain yang dipilih kasir; null/absen = harga jual utama. */
+  price_label?: string | null
   product_id: string | null
   product: Product | null
   bundle_id: string | null
