@@ -4670,6 +4670,8 @@ const id = {
   crDefaultDeposit: 'Jaminan bawaan',
   crUnitActive: 'Disewakan',
   crNoUnits: 'Belum ada unit mobil',
+  loyaltyEarnStep: 'Kelipatan belanja',
+  loyaltyEarnStepHint: 'Pelanggan dapat poin setiap kelipatan belanja ini — bisa Rp1.000, Rp10.000, Rp50.000, atau angka lain.',
 } as const
 
 export type MessageKey = keyof typeof id
@@ -9311,6 +9313,8 @@ const en: Catalog = {
   crDefaultDeposit: 'Default security deposit',
   crUnitActive: 'Available for rent',
   crNoUnits: 'No cars yet',
+  loyaltyEarnStep: 'Spend step',
+  loyaltyEarnStepHint: 'Customers earn points for every multiple of this amount — Rp1,000, Rp10,000, Rp50,000, or any other amount.',
 }
 
 export const messages = { id, en } as const

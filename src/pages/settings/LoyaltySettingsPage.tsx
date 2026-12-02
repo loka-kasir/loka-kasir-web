@@ -2,7 +2,7 @@ import { parseNumericInput, validNumericInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Gift, Coins, ArrowRightLeft } from 'lucide-react'
+import { Gift, Coins, ArrowRightLeft, Wallet } from 'lucide-react'
 import Switch from '@/components/ui/Switch'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -10,10 +10,12 @@ import { getLoyaltyConfig, upsertLoyaltyConfig } from '@/api/loyalty'
 import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import type { LoyaltyConfig } from '@/types'
 import { t } from '@/lib/i18n'
+import { earnedPoints, MAX_EARN_STEP, simulatedSpend } from '@/lib/loyaltyRates'
 import LoyaltyMechanics from '@/components/loyalty/LoyaltyMechanics'
 
 function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
   const qc = useQueryClient()
+  const [earnStep, setEarnStep] = useState(String(initial?.earn_step_idr ?? 1000))
   const [ptsPerThousand, setPtsPerThousand] = useState(String(initial?.points_per_thousand_idr ?? 1))
   const [minRedeem, setMinRedeem] = useState(String(initial?.min_redeem_points ?? 100))
   const [pointValue, setPointValue] = useState(String(initial?.point_value_idr ?? 100))
@@ -22,6 +24,7 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
     mutationFn: () =>
       upsertLoyaltyConfig({
         points_per_thousand_idr: parseNumericInput(ptsPerThousand),
+        earn_step_idr: parseNumericInput(earnStep),
         min_redeem_points: parseNumericInput(minRedeem),
         point_value_idr: parseNumericInput(pointValue),
       }),
@@ -34,6 +37,9 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
 
   // Isian kosong memberi NaN — pratinjau jangan sampai menampilkan "NaN".
   const pts = parseNumericInput(ptsPerThousand) || 0
+  const rawStep = parseNumericInput(earnStep) || 0
+  const step = rawStep >= 1 ? rawStep : 1000
+  const simSpend = simulatedSpend(step)
   const val = parseNumericInput(pointValue) || 0
   const min = parseNumericInput(minRedeem) || 0
 
@@ -43,8 +49,26 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
         <div>
           <label className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
+              <Wallet size={14} className="text-muted-foreground" />
+              {t('loyaltyEarnStep')}
+            </span>
+          </label>
+          <NumericInput
+            type="number"
+            min="1"
+            max={String(MAX_EARN_STEP)}
+            className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+            value={earnStep}
+            onChange={(e) => setEarnStep(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground mt-1">{t('loyaltyEarnStepHint')}</p>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1">
+            <span className="flex items-center gap-1.5">
               <Coins size={14} className="text-muted-foreground" />
-              {t('loyaltyPointsPerAmount', { amount: formatCurrency(1000) })}
+              {t('loyaltyPointsPerAmount', { amount: formatCurrency(step) })}
             </span>
           </label>
           <NumericInput
@@ -56,7 +80,7 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
             onChange={(e) => setPtsPerThousand(e.target.value)}
           />
           <p className="text-xs text-muted-foreground mt-1">
-            {t('loyaltyEarnHint', { points: pts, amount: formatCurrency(1000) })}
+            {t('loyaltyEarnHint', { points: pts, amount: formatCurrency(step) })}
           </p>
         </div>
 
@@ -104,8 +128,8 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
         <p className="font-semibold text-teal-800">{t('loyaltySimulation')}</p>
         <p className="text-teal-700">
           {t('loyaltySimSpend', {
-            amount: formatCurrency(50000),
-            points: Math.floor(50 * pts),
+            amount: formatCurrency(simSpend),
+            points: earnedPoints(simSpend, step, pts),
           })}
         </p>
         <p className="text-teal-700">
@@ -118,7 +142,7 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
 
       <button
         onClick={() => saveMut.mutate()}
-        disabled={saveMut.isPending || !([ptsPerThousand, minRedeem, pointValue].every(value => validNumericInput(value, 0, true) && Number.isInteger(parseNumericInput(value)))) || Number(ptsPerThousand) > 100}
+        disabled={saveMut.isPending || !([earnStep, ptsPerThousand, minRedeem, pointValue].every(value => validNumericInput(value, 0, true) && Number.isInteger(parseNumericInput(value)))) || Number(ptsPerThousand) > 100 || parseNumericInput(earnStep) > MAX_EARN_STEP}
         className="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-xl transition disabled:opacity-60"
       >
         {saveMut.isPending ? t('saving') : t('financeSaveSettings')}
@@ -142,6 +166,7 @@ export default function LoyaltySettingsPage() {
     mutationFn: (nextActive: boolean) =>
       upsertLoyaltyConfig({
         points_per_thousand_idr: config?.points_per_thousand_idr ?? 1,
+        earn_step_idr: config?.earn_step_idr,
         min_redeem_points: config?.min_redeem_points ?? 100,
         point_value_idr: config?.point_value_idr ?? 100,
         is_active: nextActive,

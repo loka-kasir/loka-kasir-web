@@ -1446,7 +1446,10 @@ export interface PurchaseOrder {
 export interface LoyaltyConfig {
   id: string
   business_id: string
+  /** Poin per kelipatan belanja `earn_step_idr` (nama warisan). */
   points_per_thousand_idr: number
+  /** Kelipatan belanja; tidak ada di backend < 1.17.1 → anggap 1000. */
+  earn_step_idr?: number
   min_redeem_points: number
   point_value_idr: number
   is_active: boolean

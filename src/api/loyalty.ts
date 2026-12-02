@@ -3,6 +3,8 @@ import type { ApiResponse, PaginatedApiResponse, LoyaltyConfig, LoyaltyTransacti
 
 export interface UpsertLoyaltyConfigPayload {
   points_per_thousand_idr: number
+  /** Kelipatan belanja yang menghasilkan poin; dihilangkan = jangan ubah. */
+  earn_step_idr?: number
   min_redeem_points: number
   point_value_idr: number
   /**

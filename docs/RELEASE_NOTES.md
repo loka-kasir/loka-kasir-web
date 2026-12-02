@@ -1,3 +1,24 @@
+# Release 1.16.1 — 2 Desember 2026
+
+Memerlukan backend **1.17.1** (field `earn_step_idr`); sejalan dengan
+aplikasi **1.64.1+16401**.
+
+**Kelipatan poin loyalti bisa diatur**
+- `LoyaltySettingsPage.tsx`: kolom baru "Kelipatan belanja" (Rp1 sampai
+  Rp100.000.000) di atas kolom poin, dikirim sebagai `earn_step_idr`. Label
+  & petunjuk kolom poin mengikuti kelipatan ("Poin per Rp50.000 yang
+  dibelanjakan"); simulasi memakai Rp50.000, atau 2× kelipatan bila
+  kelipatannya di atas Rp25.000 (`lib/loyaltyRates.ts`, rumus sama dengan
+  server: dibulatkan ke bawah per kelipatan).
+- Saklar nyala/mati ikut mengirim kelipatan yang tersimpan. Backend lama
+  tanpa `earn_step_idr` dibaca sebagai Rp1.000.
+- Tipe: `LoyaltyConfig.earn_step_idr?`, `UpsertLoyaltyConfigPayload.earn_step_idr?`.
+
+**Cara pakai**: Pengaturan Loyalti → isi "Kelipatan belanja" (mis. 50000)
+dan poinnya (mis. 1) → Simpan Pengaturan. Belanja Rp149.000 → 2 poin.
+
+---
+
 # Release 1.16.0 — 2 Desember 2026
 
 Memerlukan backend **1.17.0**; sejalan dengan aplikasi **1.64.0+16400**.
