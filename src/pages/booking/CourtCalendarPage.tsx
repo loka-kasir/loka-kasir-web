@@ -6,8 +6,7 @@ import Modal from '@/components/ui/Modal'
 import OutletRequiredState from '@/components/ui/OutletRequiredState'
 import {
   getSchedule, formatMinuteOfDay, minuteRangeIn,
-  type Booking, type Court,
-} from '@/api/booking'
+  type Booking, type Court, isDailyUnit } from '@/api/booking'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -103,8 +102,11 @@ export default function CourtCalendarPage() {
     enabled: !!outletId,
   })
 
-  const courts: Court[] = schedule?.courts ?? []
-  const bookings: Booking[] = (schedule?.bookings ?? []).filter(b => b.status !== 'canceled')
+  // Unit harian (mobil) disewa berhari-hari dan tidak digambar di grid jam.
+  const courts: Court[] = (schedule?.courts ?? []).filter(c => !isDailyUnit(c))
+  const courtIds = new Set(courts.map(c => c.id))
+  const bookings: Booking[] = (schedule?.bookings ?? []).filter(
+    b => b.status !== 'canceled' && courtIds.has(b.court_id))
 
   const shift = (days: number) =>
     setDate(d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days))

@@ -142,8 +142,13 @@ const RENTAL_VERTICALS = [
   'FUTSAL',
   'BADMINTON',
   'BILIAR',
+  'RENTAL_PS',
   'RENTAL_LAINNYA',
 ]
+
+/// Rental mobil: unit harian dikelola di halaman Unit Mobil; kalender dan
+/// lapangan per jam tidak berlaku (lihat RENTAL_VERTICALS).
+const CAR_RENTAL_VERTICALS = ['RENTAL_MOBIL']
 
 export interface NavItem {
   /** Kunci judul menu di katalog pesan; teksnya diambil lewat [navLabel]. */
@@ -726,6 +731,17 @@ export const NAV_ITEMS: NavItem[] = [
     verticals: RENTAL_VERTICALS,
     descriptionKey: 'bkRatesHint',
     keywords: ['tarif', 'prime time', 'jam sibuk', 'harga sewa'],
+  },
+  {
+    group: 'settings',
+    labelKey: 'crUnits',
+    icon: <Truck size={15} />,
+    path: '/booking/car-units',
+    permission: PERMS.SETTINGS_EDIT,
+    settingsGroup: 'store',
+    verticals: CAR_RENTAL_VERTICALS,
+    descriptionKey: 'crUnitsHint',
+    keywords: ['mobil', 'rental', 'unit', 'sewa harian', 'denda', 'jaminan'],
   },
 
   // ─── Inventori ─────────────────────────────────────────────────────────────

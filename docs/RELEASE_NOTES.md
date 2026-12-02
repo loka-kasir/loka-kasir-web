@@ -15,6 +15,17 @@ Memerlukan backend **1.17.0**; sejalan dengan aplikasi **1.64.0+16400**.
   Detail transaksi tidak berubah — nama baris dari server sudah memuat
   labelnya, mis. "Gula 1kg (Ecer)".
 
+**Rental mobil (unit harian)**
+- Halaman baru `/booking/car-units` (`CarUnitsPage.tsx`, menu Pengaturan ›
+  Toko › Unit Mobil, khusus `RENTAL_MOBIL`, izin settings.edit): tambah/ubah/
+  hapus unit dengan `billing_unit: 'DAY'`, tarif per hari, denda telat per
+  jam, toleransi, jaminan bawaan. Sewa, serah terima, dan pengembalian tetap
+  dari aplikasi kasir.
+- Tipe `Court` menambah `billing_unit`, `daily_rate`, `late_fee_per_hour`,
+  `late_grace_minutes`, `security_deposit`; `isDailyUnit()`.
+- Kalender Lapangan & daftar Lapangan menyaring unit harian. `RENTAL_PS`
+  ikut `RENTAL_VERTICALS` (dulu tertinggal).
+
 **Cara pakai**: Produk → ubah/tambah produk → tab Harga → Harga lain →
 Tambah harga → isi nama (mis. "Ecer") dan harganya → Simpan. Kasir di
 aplikasi memilih harga ini saat menambahkan produk ke keranjang.

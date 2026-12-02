@@ -9,7 +9,7 @@ import Modal from '@/components/ui/Modal'
 import { DataTable } from '@/components/ui/Table'
 import OutletRequiredState from '@/components/ui/OutletRequiredState'
 import {
-  getCourts, saveCourt, deleteCourt, formatMinuteOfDay, SPORTS,
+  getCourts, saveCourt, deleteCourt, formatMinuteOfDay, SPORTS, isDailyUnit,
   type Court,
 } from '@/api/booking'
 import { useOutletStore } from '@/store/outletStore'
@@ -149,7 +149,8 @@ export default function CourtsPage() {
 
   const { data: courts = [], isLoading } = useQuery({
     queryKey: ['courts', outletId],
-    queryFn: () => getCourts(outletId, true).then(r => r.data.data ?? []),
+    // Unit harian (mobil) dikelola di halaman Unit Mobil.
+    queryFn: () => getCourts(outletId, true).then(r => (r.data.data ?? []).filter(c => !isDailyUnit(c))),
     enabled: !!outletId,
   })
 

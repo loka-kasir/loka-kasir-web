@@ -4657,6 +4657,19 @@ const id = {
   mcpUnassignTitle: "Lepas kartu",
   mcpBlockConfirm: "Blokir permanen kartu {serial}?",
   mcpBlockTitle: "Blokir kartu",
+  crUnits: 'Unit Mobil',
+  crUnitsHint: 'Mobil yang disewakan, tarif per hari, denda telat, dan jaminan. Sewa dijalankan dari aplikasi kasir.',
+  crAddUnit: 'Tambah Unit',
+  crEditUnit: 'Ubah Unit',
+  crUnitName: 'Nama unit',
+  crUnitNameHint: 'Mis. Avanza Hitam B 1234 XY',
+  crDailyRate: 'Tarif per hari (24 jam)',
+  crLateFeePerHour: 'Denda telat per jam',
+  crGraceMinutes: 'Toleransi telat (menit)',
+  crLateFeeHint: 'Isi 0 bila tanpa denda. Setiap 24 jam telat paling mahal sama dengan tarif 1 hari.',
+  crDefaultDeposit: 'Jaminan bawaan',
+  crUnitActive: 'Disewakan',
+  crNoUnits: 'Belum ada unit mobil',
 } as const
 
 export type MessageKey = keyof typeof id
@@ -9285,6 +9298,19 @@ const en: Catalog = {
   mcpUnassignTitle: "Release card",
   mcpBlockConfirm: "Permanently block card {serial}?",
   mcpBlockTitle: "Block card",
+  crUnits: 'Cars',
+  crUnitsHint: 'Cars for rent, daily rate, late fee, and deposit. Rentals run from the cashier app.',
+  crAddUnit: 'Add Car',
+  crEditUnit: 'Edit Car',
+  crUnitName: 'Car name',
+  crUnitNameHint: 'e.g. Black Avanza B 1234 XY',
+  crDailyRate: 'Rate per day (24 hours)',
+  crLateFeePerHour: 'Late fee per hour',
+  crGraceMinutes: 'Late grace (minutes)',
+  crLateFeeHint: 'Enter 0 for no late fee. Every 24 hours late costs at most one day\'s rate.',
+  crDefaultDeposit: 'Default security deposit',
+  crUnitActive: 'Available for rent',
+  crNoUnits: 'No cars yet',
 }
 
 export const messages = { id, en } as const

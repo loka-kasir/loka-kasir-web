@@ -21,7 +21,21 @@ export interface Court {
   is_active: boolean
   sort_order: number
   note?: string | null
+  /** HOUR (lapangan, per jam) atau DAY (unit harian — mobil, per 24 jam).
+   *  Server lama tidak mengirimnya: HOUR. */
+  billing_unit?: 'HOUR' | 'DAY'
+  daily_rate?: number
+  /** Denda per jam telat; 0 = tanpa denda. Per 24 jam telat paling mahal
+   *  sama dengan tarif sehari. */
+  late_fee_per_hour?: number
+  late_grace_minutes?: number
+  /** Jaminan bawaan saat serah terima. */
+  security_deposit?: number
 }
+
+/** Unit harian (rental mobil) — dikelola di halaman Unit Mobil, bukan di
+ *  kalender/lapangan per jam. */
+export const isDailyUnit = (c: Pick<Court, 'billing_unit'>) => c.billing_unit === 'DAY'
 
 /** Tarif yang menimpa tarif dasar pada rentang jam tertentu.
  *

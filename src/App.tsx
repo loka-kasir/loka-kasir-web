@@ -66,6 +66,7 @@ const StockMovementPage   = lazy(() => import('@/pages/inventory/StockMovementPa
 const ExpiryPage          = lazy(() => import('@/pages/inventory/ExpiryPage'))
 const CourtCalendarPage   = lazy(() => import('@/pages/booking/CourtCalendarPage'))
 const CourtsPage          = lazy(() => import('@/pages/booking/CourtsPage'))
+const CarUnitsPage        = lazy(() => import('@/pages/booking/CarUnitsPage'))
 const CourtRatesPage      = lazy(() => import('@/pages/booking/CourtRatesPage'))
 const RawMaterialsPage    = lazy(() => import('@/pages/inventory/RawMaterialsPage'))
 const SuppliersPage       = lazy(() => import('@/pages/inventory/SuppliersPage'))
@@ -436,6 +437,7 @@ export default function App() {
             padel sama sekali. */}
         <Route path="booking/calendar"          element={<Page element={<CourtCalendarPage />}   permission={PERMS.POS_CREATE_ORDER} />} />
         <Route path="booking/courts"            element={<Page element={<CourtsPage />}          permission={PERMS.SETTINGS_EDIT} />} />
+        <Route path="booking/car-units"         element={<Page element={<CarUnitsPage />}        permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="booking/rates"             element={<Page element={<CourtRatesPage />}      permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="inventory/expiry"          element={<Page element={<ExpiryPage />}          permission={PERMS.INVENTORY_VIEW} />} />
         <Route path="inventory/transfers"       element={<Page element={<PlanGate require="pro" feature="Transfer Stok"><StockTransferPage /></PlanGate>}  permission={PERMS.INVENTORY_TRANSFER} />} />
