@@ -206,8 +206,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
     const id = setTimeout(() => setMemberPhone(customerPhone.trim()), 500)
     return () => clearTimeout(id)
   }, [customerPhone])
-  const memberCheckable = !addition && phoneLooksValid(memberPhone) && lines.some((l) => l.memberPrice != null)
-  const { data: memberAnswer } = useQuery({
+  const cartHasMemberPrice = lines.some((l) => l.memberPrice != null)
+  const memberCheckable = !addition && phoneLooksValid(memberPhone) && cartHasMemberPrice
+  const { data: memberAnswer, isFetching: memberFetching, isError: memberCheckError, refetch: refetchMember } = useQuery({
     queryKey: ['public-member', mode, token, memberPhone.replace(/\D/g, '')],
     queryFn: async () => (await (pickup ? checkStoreMember : checkTableMember)(token, memberPhone)).data.data.is_member,
     enabled: memberCheckable,
@@ -215,7 +216,21 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
     retry: false,
   })
   // Nomor yang sedang diketik ulang belum terjawab — kembali ke harga biasa.
-  const isMember = memberCheckable && memberAnswer === true && memberPhone === customerPhone.trim()
+  const phoneSettled = memberPhone === customerPhone.trim()
+  const isMember = memberCheckable && memberAnswer === true && phoneSettled
+  const memberStatus: MemberCheckStatus = !cartHasMemberPrice
+    ? (lines.length > 0 ? 'no-item' : 'idle')
+    : !phoneLooksValid(customerPhone)
+      ? 'idle'
+      : !phoneSettled || memberFetching
+        ? 'checking'
+        : memberCheckError
+          ? 'error'
+          : memberAnswer === true
+            ? 'verified'
+            : memberAnswer === false
+              ? 'not-found'
+              : 'idle'
   const totalPrice = lines.reduce((s, l) => s + lineTotal(l, isMember), 0)
   const memberSaving = lines.reduce((s, l) => s + lineTotal(l), 0) - totalPrice
 
@@ -770,6 +785,8 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
           onName={setCustomerName}
           onPhone={setCustomerPhone}
           memberHint={!!perks && perks.count > 0}
+          memberStatus={memberStatus}
+          onRetryMember={() => void refetchMember()}
           onNotes={setNotes}
           onChangeQty={changeQty}
           onClose={() => setCartOpen(false)}
@@ -1057,10 +1074,12 @@ function OptionRow({ selected, label, price, hint, onClick, round = false }: {
 
 // ─── Cart sheet ──────────────────────────────────────────────────────────────
 
+type MemberCheckStatus = 'idle' | 'no-item' | 'checking' | 'verified' | 'not-found' | 'error'
+
 function CartSheet({
   lines, totalQty, totalPrice, isMember, memberSaving, pickup, pickupAvailable, dineInOnly, prepayDineIn, serviceType, onServiceType,
   counterOffered, counterAllowed, counterMax, counterOverLimit, qrisDineIn, dineInPay, onDineInPay, customerName, customerPhone, notes, submitting,
-  additionBill, memberHint, onName, onPhone, onNotes, onChangeQty, onClose, onSubmit, rental, onRemoveRental,
+  additionBill, memberHint, memberStatus, onRetryMember, onName, onPhone, onNotes, onChangeQty, onClose, onSubmit, rental, onRemoveRental,
   rentalPay, onRentalPay, rentalSkipped, onRestoreRental, charges, depositPay,
 }: {
   /** Paket sewa yang ikut dikirim (meja belum berjalan), atau null. */
@@ -1077,6 +1096,9 @@ function CartSheet({
   additionBill?: string
   /** Menu punya harga member: ingatkan member mengisi nomor HP terdaftar. */
   memberHint: boolean
+  /** Keadaan pengecekan status member dari nomor HP di keranjang. */
+  memberStatus: MemberCheckStatus
+  onRetryMember: () => void
   lines: CartLine[]
   totalQty: number
   totalPrice: number
@@ -1388,7 +1410,26 @@ function CartSheet({
             maxLength={20}
             className={inputCls}
           />
-          {memberHint && <p className="text-xs text-blue-700">{t('menuMemberPhoneHint')}</p>}
+          {memberHint && (
+            memberStatus === 'verified' ? (
+              <p className="text-xs font-medium text-emerald-700">{t('menuMemberVerified')}</p>
+            ) : memberStatus === 'checking' ? (
+              <p className="text-xs text-gray-500">{t('menuMemberChecking')}</p>
+            ) : memberStatus === 'not-found' ? (
+              <p className="text-xs text-amber-700">{t('menuMemberNotFound')}</p>
+            ) : memberStatus === 'error' ? (
+              <p className="text-xs text-amber-700">
+                {t('menuMemberCheckFailed')}{' '}
+                <button type="button" onClick={onRetryMember} className="font-semibold underline text-blue-700">
+                  {t('menuMemberRetry')}
+                </button>
+              </p>
+            ) : memberStatus === 'no-item' ? (
+              <p className="text-xs text-gray-500">{t('menuMemberCartNoPrice')}</p>
+            ) : (
+              <p className="text-xs text-blue-700">{t('menuMemberPhoneHint')}</p>
+            )
+          )}
         </div>
       </div>
 

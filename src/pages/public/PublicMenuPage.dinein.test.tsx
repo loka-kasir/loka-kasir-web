@@ -12,7 +12,7 @@ vi.mock('react-hot-toast',()=>({default:{success:vi.fn(),error:vi.fn()}}))
 let host:HTMLDivElement,root:Root,client:QueryClient
 // Outlet yang melayani bawa pulang (QRIS siap) DAN makan di tempat bayar di kasir.
 const menu={business_name:'Arena',outlet_name:'Utama',table_number:'',business_logo:null,mode:'pickup',self_payment_enabled:true,pickup_payment:'manual',pay_at_counter:true,prepay_dine_in:false,categories:[{id:null,name:'Minuman',products:[{id:'product-1',name:'Kopi',sell_price:5000,is_available:true,is_active:true,has_variant:false,attributes:[]}]}]}
-beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});setActiveLocale('id');host=document.createElement('div');document.body.append(host);root=createRoot(host);client=new QueryClient({defaultOptions:{queries:{retry:false}}});vi.mocked(getStoreMenu).mockResolvedValue({data:{data:menu}} as never);vi.mocked(createStoreOrder).mockResolvedValue({data:{data:{id:'order-1',status:'pending',total:5000}}} as never)})
+beforeEach(()=>{localStorage.clear();Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});setActiveLocale('id');host=document.createElement('div');document.body.append(host);root=createRoot(host);client=new QueryClient({defaultOptions:{queries:{retry:false}}});vi.mocked(getStoreMenu).mockResolvedValue({data:{data:menu}} as never);vi.mocked(createStoreOrder).mockResolvedValue({data:{data:{id:'order-1',status:'pending',total:5000}}} as never)})
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();client.clear();vi.clearAllMocks()})
 async function render(url:string){await act(async()=>{root.render(<MemoryRouter initialEntries={[url]}><QueryClientProvider client={client}><Routes><Route path="/o/:token" element={<PublicMenuPage mode="pickup"/>}/></Routes></QueryClientProvider></MemoryRouter>);await new Promise(r=>setTimeout(r,30))});await act(async()=>{await new Promise(r=>setTimeout(r,30))})}
 async function click(text:string){const button=Array.from(host.querySelectorAll('button')).find(b=>b.textContent?.includes(text));expect(button).toBeTruthy();await act(async()=>{button!.click();await new Promise(r=>setTimeout(r,20))})}
@@ -62,12 +62,39 @@ it('switches the cart to member prices once the server recognizes the phone numb
  vi.mocked(checkStoreMember).mockImplementation(async(_token,phone)=>({data:{data:{is_member:phone==='081300000001'}}}) as never)
  await render('/o/store-token?service=dine_in');await click('Kopi');await click('Kopi');await click(t('menuViewOrder'))
  const settle=async()=>act(async()=>{await new Promise(r=>setTimeout(r,650))})
- await act(async()=>{type('input[autocomplete="tel"]','081300000002')});await settle()
+ await act(async()=>{type('input[autocomplete="tel"]','081300000002')});await settle();await act(async()=>{await new Promise(r=>setTimeout(r,50))})
  expect(host.textContent).not.toContain(t('menuMemberSaving',{amount:formatCurrency(3000)}))
- await act(async()=>{type('input[autocomplete="tel"]','081300000001')});await settle();await settle()
+ expect(host.textContent).toContain(t('menuMemberNotFound'))
+ await act(async()=>{type('input[autocomplete="tel"]','081300000001')});await settle();await act(async()=>{await new Promise(r=>setTimeout(r,50))})
  expect(checkStoreMember).toHaveBeenCalledWith('store-token','081300000001')
+ expect(host.textContent).toContain(t('menuMemberVerified'))
  expect(host.textContent).toContain(`· ${t('menuMemberApplied')}`)
  expect(host.textContent).toContain(t('menuMemberSaving',{amount:formatCurrency(3000)}))
+})
+it('explains when cart items have no member price even if other store items do',async()=>{
+ vi.mocked(getStoreMenu).mockResolvedValue({data:{data:{...menu,categories:[{id:null,name:'Minuman',products:[
+  {id:'product-1',name:'Kopi',sell_price:8000,member_price:6500,is_available:true,is_active:true,has_variant:false,attributes:[]},
+  {id:'product-2',name:'Teh',sell_price:5000,is_available:true,is_active:true,has_variant:false,attributes:[]},
+ ]}]}}} as never)
+ await render('/o/store-token');await click('Teh');await click(t('menuViewOrder'))
+ expect(host.textContent).toContain(t('menuMemberCartNoPrice'))
+ expect(host.textContent).not.toContain(t('menuMemberPhoneHint'))
+ expect(checkStoreMember).not.toHaveBeenCalled()
+})
+it('shows retry message when member check fails instead of failing silently',async()=>{
+ vi.mocked(getStoreMenu).mockResolvedValue({data:{data:{...menu,categories:[{id:null,name:'Minuman',products:[
+  {id:'product-1',name:'Kopi',sell_price:8000,member_price:6500,is_available:true,is_active:true,has_variant:false,attributes:[]},
+ ]}]}}} as never)
+ vi.mocked(checkStoreMember).mockRejectedValueOnce(new Error('429')).mockResolvedValueOnce({data:{data:{is_member:true}}} as never)
+ await render('/o/store-token');await openCart()
+ await act(async()=>{type('input[autocomplete="tel"]','081300000001')})
+ await act(async()=>{await new Promise(r=>setTimeout(r,650))})
+ await act(async()=>{await new Promise(r=>setTimeout(r,50))})
+ expect(host.textContent).toContain(t('menuMemberCheckFailed'))
+ await click(t('menuMemberRetry'))
+ await act(async()=>{await new Promise(r=>setTimeout(r,50))})
+ expect(host.textContent).toContain(t('menuMemberVerified'))
+ expect(host.textContent).toContain(`· ${t('menuMemberApplied')}`)
 })
 
 const depositInfo = { max_per_tx: 200000, min_remaining: 1000 }

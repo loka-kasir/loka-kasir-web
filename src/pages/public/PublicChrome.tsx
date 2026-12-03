@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import * as Loka from '@/components/icons/loka'
 import type { LokaIconProps } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
@@ -22,6 +22,8 @@ export function PublicHeader({ logo, name, subtitle, motif: Motif = Loka.Store, 
   /** Isi tambahan di bawah judul, masih di atas latar biru. */
   children?: ReactNode
 }) {
+  const [brokenLogo, setBrokenLogo] = useState<string | null>(null)
+  const showLogo = !!logo && brokenLogo !== logo
   return (
     <header className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-600 to-blue-800 text-white">
       <Motif size={168} strokeWidth={1.5} accent="#fff" accentOpacity={0.08}
@@ -29,10 +31,15 @@ export function PublicHeader({ logo, name, subtitle, motif: Motif = Loka.Store, 
       <div className="pointer-events-none absolute -left-12 -bottom-20 w-48 h-48 rounded-full bg-white/[0.06]" />
       <div className="relative max-w-2xl mx-auto px-4 pt-4 pb-8">
         <div className="flex items-center gap-3">
-          {logo ? (
-            <img src={logo} alt="" className="w-11 h-11 rounded-2xl object-cover bg-white shadow-sm ring-2 ring-white/40" />
+          {showLogo ? (
+            <img
+              src={logo}
+              alt={name}
+              onError={() => setBrokenLogo(logo)}
+              className="w-11 h-11 rounded-2xl object-contain p-0.5 bg-white shadow-sm ring-2 ring-white/40 shrink-0"
+            />
           ) : (
-            <div className="w-11 h-11 rounded-2xl bg-white text-blue-700 shadow-sm ring-2 ring-white/40 flex items-center justify-center text-sm font-extrabold tracking-tight">
+            <div className="w-11 h-11 rounded-2xl bg-white text-blue-700 shadow-sm ring-2 ring-white/40 flex items-center justify-center text-sm font-extrabold tracking-tight shrink-0">
               {initials(name)}
             </div>
           )}
