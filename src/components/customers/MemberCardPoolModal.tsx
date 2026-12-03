@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CreditCard, Plus, Printer, Search, Ban, Unlink, UserPlus, X } from 'lucide-react'
-import QRCode from 'qrcode'
-import JsBarcode from 'jsbarcode'
 import toast from 'react-hot-toast'
 import {
   assignMemberCard,
@@ -23,214 +21,24 @@ import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { getErrorMessage } from '@/lib/utils'
 import { formatMoney } from '@/lib/money'
 import { t } from '@/lib/i18n'
-import type { MessageKey } from '@/lib/messages'
-
-type Purpose = 'general' | 'gym'
-type CodeStyle = 'both' | 'qr' | 'barcode'
-type CardTemplate = 'classic' | 'dark' | 'minimal'
-type AccentKey = 'blue' | 'emerald' | 'espresso' | 'charcoal' | 'crimson'
-
-const ACCENTS: Record<AccentKey, { hex: string; soft: string; labelKey: MessageKey }> = {
-  blue: { hex: '#1D4ED8', soft: '#DBEAFE', labelKey: 'mcpAccentBlue' },
-  emerald: { hex: '#0F766E', soft: '#CCFBF1', labelKey: 'mcpAccentGreen' },
-  espresso: { hex: '#6B3F22', soft: '#F3E5D8', labelKey: 'mcpAccentCoffee' },
-  charcoal: { hex: '#111827', soft: '#E5E7EB', labelKey: 'mcpAccentBlack' },
-  crimson: { hex: '#991B1B', soft: '#FEE2E2', labelKey: 'mcpAccentMaroon' },
-}
-
-const POWERED_BY = 'powered by lokakasir.id'
-// Logo kecil Loka Kasir di samping watermark (sama dengan PDF aplikasi).
-const POWERED_BY_LOGO = '/icon-current.svg'
+import {
+  ACCENTS,
+  type AccentKey,
+  type CardTemplate,
+  type CodeStyle,
+  defaultTagline,
+  MAX_MEMBER_CARD_BATCH_COUNT,
+  memberCardTitle,
+  openPrintableCardSheet,
+  POWERED_BY,
+  POWERED_BY_LOGO,
+  type Purpose,
+  storeInitials,
+} from './memberCardPrint'
 
 // Kolam & kursus renang memakai mesin member yang sama dengan gym
 // (entity.MembershipVerticals di service); kartunya disebut kartu murid.
 const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']
-
-function memberCardTitle(purpose: Purpose, swim?: boolean): string {
-  if (purpose !== 'gym') return t('mcpCardTitle')
-  return swim ? t('mcpCardTitleSwim') : t('mcpCardTitleGym')
-}
-
-function defaultTagline(purpose: Purpose): string {
-  return purpose === 'gym' ? t('mcpTaglineGym') : t('mcpTaglineGeneral')
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function storeInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'LK'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[1][0]).toUpperCase()
-}
-
-function renderBarcodeSvg(value: string): string {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  JsBarcode(svg, value, {
-    format: 'CODE128',
-    displayValue: false,
-    margin: 0,
-    width: 1.4,
-    height: 32,
-  })
-  return new XMLSerializer().serializeToString(svg)
-}
-
-async function openPrintableCardSheet(opts: {
-  cards: MemberCardPoolItem[]
-  businessName: string
-  logoUrl?: string | null
-  showLogo: boolean
-  storeInfo: string
-  purpose: Purpose
-  template: CardTemplate
-  accent: AccentKey
-  codeStyle: CodeStyle
-  tagline?: string
-  swim?: boolean
-}) {
-  const { cards, businessName, logoUrl, showLogo, storeInfo, purpose, template, codeStyle } = opts
-  const acc = ACCENTS[opts.accent]
-  const isDark = template === 'dark'
-  const isMinimal = template === 'minimal'
-  const title = memberCardTitle(purpose, opts.swim)
-  const tagline =
-    opts.tagline?.trim() ||
-    defaultTagline(purpose)
-  const storeName = businessName.trim() || 'Loka Kasir'
-  const initials = storeInitials(storeName)
-
-  const logoHtml = showLogo
-    ? logoUrl
-      ? `<div class="logo-box"><img src="${escapeHtml(logoUrl)}" alt="" /></div>`
-      : `<div class="logo-box mono" style="background:${isDark ? acc.hex : acc.soft};color:${isDark ? '#fff' : acc.hex}">${escapeHtml(initials)}</div>`
-    : ''
-
-  const rendered = await Promise.all(
-    cards.map(async (card) => {
-      const qr =
-        codeStyle === 'both' || codeStyle === 'qr'
-          ? await QRCode.toDataURL(card.qr_url || card.qr_payload, { margin: 1, width: 160 })
-          : ''
-      const bar =
-        codeStyle === 'both' || codeStyle === 'barcode'
-          ? renderBarcodeSvg(card.qr_payload)
-          : ''
-      const codeText = formatMemberCardCode(card.card_code)
-      let bodyHtml: string
-      if (codeStyle === 'both') {
-        bodyHtml = `
-          <div class="body-row">
-            <div class="qr-box"><img src="${qr}" alt="" /></div>
-            <div class="bar-col">
-              <div class="bar-box">${bar}</div>
-              <div class="code-text">${escapeHtml(codeText)}</div>
-              <div class="tagline">${escapeHtml(tagline)}</div>
-            </div>
-          </div>`
-      } else if (codeStyle === 'qr') {
-        bodyHtml = `
-          <div class="body-row">
-            <div class="qr-box qr-lg"><img src="${qr}" alt="" /></div>
-            <div class="bar-col left">
-              <div class="code-label">${escapeHtml(t('mcpCodeLabel'))}</div>
-              <div class="code-text lg">${escapeHtml(codeText)}</div>
-              <div class="tagline left">${escapeHtml(tagline)}</div>
-            </div>
-          </div>`
-      } else {
-        bodyHtml = `
-          <div class="bar-only">
-            <div class="bar-box">${bar}</div>
-            <div class="code-text">${escapeHtml(codeText)}</div>
-            <div class="tagline">${escapeHtml(tagline)}</div>
-          </div>`
-      }
-      return `
-        <div class="card ${template}">
-          <div class="card-head">
-            ${logoHtml}
-            <div class="head-left">
-              <div class="biz">${escapeHtml(storeName)}</div>
-              <div class="title">${escapeHtml(title)}</div>
-            </div>
-            <div class="serial">${escapeHtml(card.serial_label)}</div>
-          </div>
-          <div class="card-body">${bodyHtml}</div>
-          <div class="card-foot">
-            <span class="store-info">${escapeHtml(storeInfo)}</span>
-            <span class="powered"><img class="powered-logo" src="${window.location.origin}${POWERED_BY_LOGO}" alt="" />${POWERED_BY}</span>
-          </div>
-        </div>`
-    }),
-  )
-
-  const pages: string[] = []
-  for (let i = 0; i < rendered.length; i += 10) {
-    pages.push(`<div class="page">${rendered.slice(i, i + 10).join('')}</div>`)
-  }
-
-  const win = window.open('', '_blank', 'width=960,height=720')
-  if (!win) {
-    toast.error(t('mcpPopupBlocked'))
-    return
-  }
-  win.document.write(`<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>${escapeHtml(t('mcpSheetTitle', { count: cards.length }))}</title>
-  <style>
-    /* A4 297mm: 5×54mm + 4×2mm + 2×8mm = 294mm. Dulu 11mm + 3,5mm = 306mm → baris ke-5 tumpah ke lembar berikutnya. */
-    @page { size: A4 portrait; margin: 8mm 14mm; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #fff; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .page { display: grid; grid-template-columns: repeat(2, 85.6mm); grid-auto-rows: 54mm; column-gap: 10mm; row-gap: 2mm; page-break-after: always; justify-content: space-between; }
-    .page:last-child { page-break-after: auto; }
-    .card { width: 85.6mm; height: 54mm; border: 0.7pt solid ${isDark ? '#334155' : '#cbd5e1'}; background: ${isDark ? '#0f172a' : '#ffffff'}; border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; }
-    .card-head { padding: 2.2mm 3.2mm; display: flex; align-items: center; gap: 2.4mm; background: ${isMinimal ? '#ffffff' : isDark ? '#1e293b' : acc.hex}; ${isMinimal ? `border-top: 1.2mm solid ${acc.hex}; border-bottom: 0.5pt solid #e2e8f0;` : isDark ? `border-bottom: 0.6mm solid ${acc.hex};` : ''} }
-    .logo-box { width: 8.5mm; height: 8.5mm; border-radius: 1.8mm; overflow: hidden; background: #fff; border: 0.5pt solid ${isDark ? '#475569' : '#e2e8f0'}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .logo-box.mono { font-size: 7.5pt; font-weight: 800; }
-    .head-left { min-width: 0; flex: 1; }
-    .biz { color: ${isMinimal ? '#0f172a' : '#ffffff'}; font-weight: 700; font-size: 9.2pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .title { color: ${isMinimal ? acc.hex : isDark ? acc.soft : '#e2e8f0'}; font-weight: 700; font-size: 6.2pt; letter-spacing: 0.9pt; }
-    .serial { padding: 0.7mm 2mm; border-radius: 1.4mm; font-weight: 800; font-size: 8.2pt; flex-shrink: 0; background: ${isDark ? acc.hex : acc.soft}; color: ${isDark ? '#ffffff' : acc.hex}; }
-    .card-body { flex: 1; padding: 2mm 3.2mm 0.8mm; display: flex; align-items: center; justify-content: center; }
-    .body-row { display: flex; align-items: center; gap: 2.8mm; width: 100%; }
-    .qr-box { width: 20mm; height: 20mm; border: 0.5pt solid ${isDark ? '#334155' : '#e5e7eb'}; background: #fff; border-radius: 1.5mm; padding: 1mm; flex-shrink: 0; }
-    .qr-box.qr-lg { width: 23mm; height: 23mm; }
-    .qr-box img { width: 100%; height: 100%; display: block; }
-    .bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-    .bar-col.left { align-items: flex-start; }
-    .bar-only { width: 100%; display: flex; flex-direction: column; align-items: center; }
-    .bar-box { width: 100%; height: 9.5mm; background: #fff; border-radius: 1mm; padding: 0.8mm 1.5mm; display: flex; align-items: center; justify-content: center; }
-    .bar-box svg { width: 100%; height: 100%; }
-    .code-label { font-size: 6pt; color: ${isDark ? '#94a3b8' : '#4b5563'}; letter-spacing: 0.6pt; }
-    .code-text { font-size: 9pt; font-weight: 800; letter-spacing: 1pt; margin-top: 1mm; color: ${isDark ? '#ffffff' : '#111827'}; }
-    .code-text.lg { font-size: 11.5pt; }
-    .tagline { font-size: 5.9pt; color: ${isDark ? '#94a3b8' : '#4b5563'}; text-align: center; margin-top: 0.8mm; line-height: 1.25; }
-    .tagline.left { text-align: left; }
-    .card-foot { padding: 0 3.2mm 1.6mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm; font-size: 5.4pt; color: ${isDark ? '#64748b' : '#94a3b8'}; }
-    .store-info { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .powered { font-style: italic; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
-    .powered-logo { width: 2mm; height: 2mm; }
-  </style>
-</head>
-<body>
-  ${pages.join('')}
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); }</script>
-</body>
-</html>`)
-  win.document.close()
-}
 
 export default function MemberCardPoolModal({
   open,
@@ -263,7 +71,8 @@ export default function MemberCardPoolModal({
   const [search, setSearch] = useState('')
   const [batchCountText, setBatchCountText] = useState('50')
   const parsedBatchCount = Number.parseInt(batchCountText.trim(), 10)
-  const batchCountValid = Number.isFinite(parsedBatchCount) && parsedBatchCount >= 1 && parsedBatchCount <= 200
+  const batchCountValid = Number.isFinite(parsedBatchCount) && parsedBatchCount >= 1 && parsedBatchCount <= MAX_MEMBER_CARD_BATCH_COUNT
+  const [printProgress, setPrintProgress] = useState<{ done: number; total: number } | null>(null)
   const [batchLabel, setBatchLabel] = useState('')
   const [purpose, setPurpose] = useState<Purpose>(isGym ? 'gym' : 'general')
   const [template, setTemplate] = useState<CardTemplate>('classic')
@@ -326,21 +135,28 @@ export default function MemberCardPoolModal({
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
-  const printCards = (cards: MemberCardPoolItem[]) => {
+  const printCards = async (cards: MemberCardPoolItem[]) => {
+    if (printProgress) return
     if (can(PERMS.CUSTOMER_MANAGE) && designDirty) saveDesignMut.mutate()
-    void openPrintableCardSheet({
-      cards,
-      businessName,
-      logoUrl,
-      showLogo,
-      storeInfo,
-      purpose,
-      template,
-      accent,
-      codeStyle,
-      tagline: customTagline,
-      swim: isSwim,
-    })
+    setPrintProgress({ done: 0, total: cards.length })
+    try {
+      await openPrintableCardSheet({
+        cards,
+        businessName,
+        logoUrl,
+        showLogo,
+        storeInfo,
+        purpose,
+        template,
+        accent,
+        codeStyle,
+        tagline: customTagline,
+        swim: isSwim,
+        onProgress: (done, total) => setPrintProgress({ done, total }),
+      })
+    } finally {
+      setPrintProgress(null)
+    }
   }
 
   const { data, isLoading, refetch } = useQuery({
@@ -481,13 +297,13 @@ export default function MemberCardPoolModal({
                   <input
                     type="number"
                     min={1}
-                    max={200}
-                    placeholder="1–200"
+                    max={MAX_MEMBER_CARD_BATCH_COUNT}
+                    placeholder="1–1000"
                     value={batchCountText}
                     onChange={(e) => setBatchCountText(e.target.value)}
                     className="w-24 px-2.5 py-1.5 text-xs font-semibold border border-border rounded-lg bg-card"
                   />
-                  {[10, 25, 50, 100].map((n) => (
+                  {[10, 50, 100, 500, 1000].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -720,11 +536,14 @@ export default function MemberCardPoolModal({
               )}
               <button
                 type="button"
-                disabled={printableCards.length === 0}
-                onClick={() => printCards(printableCards)}
+                disabled={printableCards.length === 0 || printProgress !== null}
+                onClick={() => void printCards(printableCards)}
                 className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 disabled:opacity-50"
               >
-                <Printer size={14} /> {t('mcpPrintButton', { count: printableCards.length })}
+                <Printer size={14} />{' '}
+                {printProgress
+                  ? `${t('mcpPrintButton', { count: printableCards.length })} (${printProgress.done}/${printProgress.total})`
+                  : t('mcpPrintButton', { count: printableCards.length })}
               </button>
             </div>
           </div>
@@ -888,9 +707,10 @@ export default function MemberCardPoolModal({
                     {card.status === 'assigned' && (
                       <button
                         type="button"
-                        onClick={() => printCards([card])}
+                        disabled={printProgress !== null}
+                        onClick={() => void printCards([card])}
                         title={t('mcpReprintTitle')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border text-foreground hover:bg-muted"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border text-foreground hover:bg-muted disabled:opacity-50"
                       >
                         <Printer size={13} /> {t('mcpReprint')}
                       </button>
