@@ -638,10 +638,11 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                 const Glyph = productGlyph(cat.name, p.name)
                 const needsChoice = p.has_variant || (p.attributes && p.attributes.length > 0)
                 return (
-                  <Rise key={p.id} index={i} className={`bg-white rounded-2xl ring-1 ring-gray-200/70 p-2.5 flex gap-3 ${p.sold_out ? 'opacity-60' : ''}`} data-product-card>
-                    <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }} className="shrink-0" aria-label={p.name}>
+                  <Rise key={p.id} index={i} className="bg-white rounded-2xl ring-1 ring-gray-200/70 p-2.5 flex gap-3" data-product-card>
+                    {/* Redup di isi kartu, bukan di kartunya: animasi Rise memegang opacity kartu. */}
+                    <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }} className={`shrink-0 ${p.sold_out ? 'opacity-50 grayscale' : ''}`} aria-label={p.name}>
                       {p.image ? (
-                        <img data-thumb src={p.image} alt="" loading="lazy" className={`w-16 h-16 rounded-xl object-cover bg-gray-100 ${p.sold_out ? 'grayscale' : ''}`} />
+                        <img data-thumb src={p.image} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover bg-gray-100" />
                       ) : (
                         <div data-thumb className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 flex items-center justify-center">
                           <Glyph size={30} />
@@ -649,12 +650,12 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                       )}
                     </m.button>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <button onClick={(e) => quickAdd(p, e.currentTarget)} className="text-left">
+                      <button onClick={(e) => quickAdd(p, e.currentTarget)} className={`text-left ${p.sold_out ? 'opacity-50' : ''}`}>
                         <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{p.name}</p>
                         {p.description && <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{p.description}</p>}
                       </button>
                       <div className="mt-auto pt-1 flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-gray-900">
+                        <p className={`text-sm font-bold text-gray-900 ${p.sold_out ? 'opacity-50' : ''}`}>
                           {p.price_from_extras ? t('menuPriceFromExtras') : formatCurrency(productPrice(p))}
                           {p.has_variant && <span className="text-[11px] text-gray-400 font-normal"> {t('menuPickVariant')}</span>}
                           {!p.has_variant && !p.price_from_extras && memberPriceBelow(p.member_price, productPrice(p)) != null && (
