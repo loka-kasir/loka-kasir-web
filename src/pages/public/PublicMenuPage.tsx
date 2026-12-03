@@ -366,6 +366,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
   // `source` = elemen yang ditekan; foto produk di kartunya dipakai sebagai
   // titik awal bayangan yang terbang ke keranjang.
   const quickAdd = (p: Product, source?: Element | null) => {
+    // Produk habis tetap tampil supaya katalognya utuh, tetapi tidak bisa
+    // dipesan; server juga menolaknya (checkPublicOrderStock).
+    if (p.sold_out) { toast.error(t('menuSoldOutToast', { name: p.name })); return }
     if (p.has_variant || (p.attributes && p.attributes.length > 0)) {
       setCustomizing(p)
       return
@@ -635,10 +638,10 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                 const Glyph = productGlyph(cat.name, p.name)
                 const needsChoice = p.has_variant || (p.attributes && p.attributes.length > 0)
                 return (
-                  <Rise key={p.id} index={i} className="bg-white rounded-2xl ring-1 ring-gray-200/70 p-2.5 flex gap-3" data-product-card>
+                  <Rise key={p.id} index={i} className={`bg-white rounded-2xl ring-1 ring-gray-200/70 p-2.5 flex gap-3 ${p.sold_out ? 'opacity-60' : ''}`} data-product-card>
                     <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }} className="shrink-0" aria-label={p.name}>
                       {p.image ? (
-                        <img data-thumb src={p.image} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover bg-gray-100" />
+                        <img data-thumb src={p.image} alt="" loading="lazy" className={`w-16 h-16 rounded-xl object-cover bg-gray-100 ${p.sold_out ? 'grayscale' : ''}`} />
                       ) : (
                         <div data-thumb className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 flex items-center justify-center">
                           <Glyph size={30} />
@@ -665,7 +668,11 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                             </span>
                           )}
                         </p>
-                        {needsChoice ? (
+                        {p.sold_out ? (
+                          <span className="h-7 px-2.5 rounded-full bg-gray-100 text-gray-500 text-xs font-bold flex items-center">
+                            {t('menuSoldOut')}
+                          </span>
+                        ) : needsChoice ? (
                           <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }}
                             className={`h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1 transition-colors ${qty > 0 ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700 active:bg-blue-100'}`}>
                             {qty > 0 ? <><PopNumber value={qty} /> · {t('menuChoose')}</> : <><Loka.Plus size={14} /> {t('menuChoose')}</>}
@@ -923,10 +930,11 @@ function CustomizeSheet({
   onAdd: (key: string, name: string, price: LinePrice, payload: SelfOrderItem, source?: Element | null) => void
 }) {
   const addButtonRef = useRef<HTMLButtonElement>(null)
-  const variants = (product.variants ?? []).filter((v) => v.is_available && v.is_active)
+  // Varian habis ikut tampil (berlabel Habis, tidak bisa dipilih).
+  const variants = (product.variants ?? []).filter((v) => v.is_active && (v.is_available || v.sold_out))
   const sections = useMemo(() => addonSections(product), [product])
   const addons = sections.flatMap((s) => s.addons)
-  const [variantId, setVariantId] = useState<string>(variants[0]?.id ?? '')
+  const [variantId, setVariantId] = useState<string>(variants.find((v) => !v.sold_out)?.id ?? '')
   // Grup wajib sengaja tidak dipilihkan: pembeli yang memutuskan levelnya.
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(() => new Set())
   // Menyala setelah "Tambahkan" ditekan dengan grup wajib kosong: grupnya
@@ -990,8 +998,9 @@ function CustomizeSheet({
               selected={variantId === v.id}
               round
               label={v.name}
-              price={formatCurrency(variantPrice(v))}
-              hint={memberPriceBelow(v.member_price, variantPrice(v)) != null ? t('menuMemberPrice', { price: formatCurrency(v.member_price!) }) : undefined}
+              price={v.sold_out ? t('menuSoldOut') : formatCurrency(variantPrice(v))}
+              hint={!v.sold_out && memberPriceBelow(v.member_price, variantPrice(v)) != null ? t('menuMemberPrice', { price: formatCurrency(v.member_price!) }) : undefined}
+              disabled={v.sold_out}
               onClick={() => setVariantId(v.id)}
             />
           ))}
@@ -1038,7 +1047,7 @@ function OptionGroup({ title, hint, children }: { title: string; hint?: string; 
   )
 }
 
-function OptionRow({ selected, label, price, hint, onClick, round = false }: {
+function OptionRow({ selected, label, price, hint, onClick, round = false, disabled = false }: {
   selected: boolean
   label: string
   price: string
@@ -1046,13 +1055,16 @@ function OptionRow({ selected, label, price, hint, onClick, round = false }: {
   hint?: string
   onClick: () => void
   round?: boolean
+  /** Pilihan habis: tampil redup dan tidak bisa dipilih. */
+  disabled?: boolean
 }) {
   return (
     <m.button
       type="button"
       onClick={onClick}
-      whileTap={{ scale: 0.98 }}
-      className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${selected ? 'border-blue-600 bg-blue-50/60' : 'border-gray-200 active:bg-gray-50'}`}
+      disabled={disabled}
+      whileTap={disabled ? undefined : { scale: 0.98 }}
+      className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${disabled ? 'border-gray-200 opacity-50 cursor-not-allowed' : selected ? 'border-blue-600 bg-blue-50/60' : 'border-gray-200 active:bg-gray-50'}`}
     >
       <span className={`w-5 h-5 shrink-0 flex items-center justify-center border-2 transition-colors ${round ? 'rounded-full' : 'rounded-md'} ${selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300'}`}>
         <AnimatePresence initial={false}>

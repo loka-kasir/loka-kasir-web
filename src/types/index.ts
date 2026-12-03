@@ -363,6 +363,8 @@ export interface ProductVariant {
   min_stock?: number
   is_low_stock?: boolean
   is_available: boolean
+  /** Hanya menu publik: tampil tetapi tidak bisa dipesan (stok habis). */
+  sold_out?: boolean
   is_active: boolean
   /** Harga grosir varian ini. Selalu array dari server versi baru. */
   price_tiers?: PriceTier[]
@@ -489,6 +491,8 @@ export interface Product {
   consignment_deposit_price?: number | null
   is_consignment?: boolean
   is_available: boolean
+  /** Hanya menu publik: tampil berlabel Habis dan tidak bisa dipesan. */
+  sold_out?: boolean
   is_active: boolean
   has_variant: boolean
   variants: ProductVariant[] | null
