@@ -30,6 +30,8 @@ const EMPTY: Omit<Court, 'id'> = {
   late_fee_per_hour: 0,
   late_grace_minutes: 60,
   security_deposit: 0,
+  half_day_rate: 0,
+  driver_daily_rate: 0,
 }
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm'
@@ -43,6 +45,8 @@ function UnitModal({ onClose, outletId, editing }: {
   const [form, setForm] = useState<Omit<Court, 'id'>>({ ...EMPTY, ...(editing ?? {}), billing_unit: 'DAY' })
   const num = (key: keyof Court) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(f => ({ ...f, [key]: Number(e.target.value) }))
+
+  const halfDayTooHigh = (form.half_day_rate ?? 0) > (form.daily_rate ?? 0)
 
   const save = useMutation({
     mutationFn: () => saveCourt(outletId, { ...form, name: form.name.trim() }, editing?.id),
@@ -69,6 +73,20 @@ function UnitModal({ onClose, outletId, editing }: {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
+            <p className="text-sm font-medium mb-1">{t('crHalfDayRate')}</p>
+            <NumericInput type="number" min={0} step="any" className={inputCls}
+              value={form.half_day_rate ?? 0} onChange={num('half_day_rate')} />
+          </div>
+          <div>
+            <p className="text-sm font-medium mb-1">{t('crDriverDailyRate')}</p>
+            <NumericInput type="number" min={0} step="any" className={inputCls}
+              value={form.driver_daily_rate ?? 0} onChange={num('driver_daily_rate')} />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">{t('crHalfDayDriverHint')}</p>
+        {halfDayTooHigh && <p className="text-xs text-destructive">{t('crHalfDayRateTooHigh')}</p>}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
             <p className="text-sm font-medium mb-1">{t('crLateFeePerHour')}</p>
             <NumericInput type="number" min={0} step="any" className={inputCls}
               value={form.late_fee_per_hour ?? 0} onChange={num('late_fee_per_hour')} />
@@ -90,7 +108,7 @@ function UnitModal({ onClose, outletId, editing }: {
             onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} />
           {t('crUnitActive')}
         </label>
-        <button type="submit" disabled={save.isPending || !form.name.trim() || !(form.daily_rate! > 0)}
+        <button type="submit" disabled={save.isPending || !form.name.trim() || !(form.daily_rate! > 0) || halfDayTooHigh}
           className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
           {t('actionSave')}
         </button>

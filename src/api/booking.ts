@@ -31,6 +31,10 @@ export interface Court {
   late_grace_minutes?: number
   /** Jaminan bawaan saat serah terima. */
   security_deposit?: number
+  /** Tarif paket 12 jam; 0 = tanpa paket 12 jam. */
+  half_day_rate?: number
+  /** Tarif sopir per hari; 0 = tidak dihitung otomatis. */
+  driver_daily_rate?: number
 }
 
 /** Unit harian (rental mobil) — dikelola di halaman Unit Mobil, bukan di
