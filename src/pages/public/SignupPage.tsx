@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
@@ -21,6 +21,10 @@ import { publicErrorText } from './publicErrors'
  * membuat pelanggan BARU beserta halaman membernya; bila paket dipilih,
  * tagihan QRIS-nya sama dengan perpanjangan dari halaman member (lunas
  * otomatis, atau menunggu dicek kasir setelah "Saya sudah bayar").
+ *
+ * Paket tampil sebagai katalog bergambar (gambar produk). Konfirmasi bayar
+ * dan transfer bank lewat WhatsApp admin: halaman hanya menyusun pesannya —
+ * paket tetap aktif setelah kasir mengonfirmasi di aplikasi.
  */
 export default function SignupPage() {
   const { token = '' } = useParams()
@@ -58,9 +62,48 @@ function planMeta(p: { membership_days: number; membership_visits: number }) {
   ].join(' · ')
 }
 
+/** Nomor dalam bentuk wa.me (62…), atau null bila tak terpakai. */
+function waNumber(raw: string | null | undefined): string | null {
+  const digits = (raw ?? '').replace(/\D/g, '')
+  if (!digits) return null
+  const n = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('62') ? digits : `62${digits}`
+  return n.length >= 11 && n.length <= 15 ? n : null
+}
+
+const waUrl = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+
+/** Data untuk menyusun pesan WhatsApp ke admin setelah mendaftar. */
+interface WaContext {
+  number: string
+  business: string
+  name: string
+  phone: string
+}
+
+function WaButton({ href, label, primary }: { href: string; label: string; primary?: boolean }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer"
+      className={primary
+        ? 'w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-600 text-white text-sm font-semibold'
+        : 'w-full flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-green-700'}>
+      <Loka.Whatsapp size={primary ? 18 : 14} />
+      {label}
+    </a>
+  )
+}
+
 function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   const [form, setForm] = useState({ name: '', phone: '', parent_name: '', birth_date: '', notes: '', product_id: '' })
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }))
+  const formRef = useRef<HTMLFormElement>(null)
+  // Memilih paket di katalog langsung membawa ke formulir (di HP letaknya
+  // di bawah katalog).
+  const pickPlan = (id: string) => {
+    const next = form.product_id === id ? '' : id
+    set('product_id')(next)
+    if (next) formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+  const wa = waNumber(info.contact_whatsapp) ?? waNumber(info.phone)
 
   const signup = useMutation({
     mutationFn: async () => (await submitSignup(token, {
@@ -88,6 +131,10 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   )
 
   if (signup.data) {
+    const waCtx: WaContext | null = wa
+      ? { number: wa, business: titleCase(info.business_name), name: form.name.trim(), phone: form.phone.trim() }
+      : null
+    const chosen = info.plans.find((p) => p.id === form.product_id)
     return (
       <div className="min-h-screen bg-gray-50 pb-10">
         {header}
@@ -98,11 +145,18 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
             </div>
             <h1 className="text-base font-semibold text-gray-900">{t('signupDone')}</h1>
             {signup.data.renewal
-              ? <SignupPayment memberToken={signup.data.member_token} initial={signup.data.renewal} />
+              ? <SignupPayment memberToken={signup.data.member_token} initial={signup.data.renewal} wa={waCtx} />
               : (
                 <>
                   {signup.data.payment_note && <p className="text-sm text-amber-700">{signup.data.payment_note}</p>}
                   <p className="text-sm text-gray-600">{t('signupDoneNoPay')}</p>
+                  {/* Paket dipilih tapi QRIS belum bisa: tawarkan transfer lewat admin. */}
+                  {waCtx && chosen && (
+                    <WaButton primary label={t('signupTransferAsk')} href={waUrl(waCtx.number, t('signupWaTransferText', {
+                      business: waCtx.business, name: waCtx.name, phone: waCtx.phone,
+                      plan: titleCase(chosen.name), amount: formatMoney(chosen.price),
+                    }))} />
+                  )}
                 </>
               )}
             <a href={signup.data.member_url}
@@ -131,21 +185,35 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
         <div className="min-w-0 space-y-4">
           {info.plans.length > 0 && (
             <section className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4">
-              <h2 className="text-sm font-semibold text-gray-900 mb-2">{t('signupPlans')}</h2>
-              <ul className="divide-y divide-gray-100">
-                {info.plans.map((p) => (
-                  <li key={p.id}>
-                    <button type="button" onClick={() => set('product_id')(form.product_id === p.id ? '' : p.id)}
-                      className={`w-full flex items-start gap-3 py-2.5 text-left rounded-lg ${form.product_id === p.id ? 'bg-blue-50' : ''}`}>
-                      <div className="min-w-0 flex-1 px-1">
-                        <p className="text-sm font-semibold text-gray-900">{titleCase(p.name)}</p>
-                        <p className="text-xs text-gray-500">{planMeta(p)}</p>
-                        {p.description && <p className="text-xs text-gray-500 mt-0.5">{p.description}</p>}
-                      </div>
-                      <span className="text-sm font-bold text-gray-900 tabular-nums px-1">{formatMoney(p.price)}</span>
-                    </button>
-                  </li>
-                ))}
+              <h2 className="text-sm font-semibold text-gray-900 mb-3">{t('signupPlans')}</h2>
+              <ul className="grid grid-cols-2 gap-3">
+                {info.plans.map((p) => {
+                  const picked = form.product_id === p.id
+                  return (
+                    <li key={p.id} className="min-w-0">
+                      <button type="button" data-plan-card={p.id} aria-pressed={picked} onClick={() => pickPlan(p.id)}
+                        className={`relative w-full h-full flex flex-col text-left rounded-xl overflow-hidden bg-white ring-1 transition ${
+                          picked ? 'ring-2 ring-blue-600 shadow-md' : 'ring-gray-200 hover:ring-gray-300'}`}>
+                        <div className="aspect-[4/3] w-full bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center">
+                          {p.image_url
+                            ? <img src={p.image_url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                            : <Loka.MemberCard size={32} className="text-blue-300" accentOpacity={0} />}
+                        </div>
+                        {picked && (
+                          <span className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-semibold">
+                            <Loka.Check size={12} />{t('signupPicked')}
+                          </span>
+                        )}
+                        <div className="flex-1 flex flex-col p-2.5">
+                          <p className="text-sm font-semibold text-gray-900 leading-snug">{titleCase(p.name)}</p>
+                          <p className="text-[11px] text-gray-500 mt-0.5">{planMeta(p)}</p>
+                          {p.description && <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-3">{p.description}</p>}
+                          <p className="mt-auto pt-2 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(p.price)}</p>
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             </section>
           )}
@@ -162,13 +230,15 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
               </ul>
             </section>
           ))}
-          {info.phone && (
-            <a href={`https://wa.me/${info.phone.replace(/\D/g, '').replace(/^0/, '62')}`}
-              className="block text-center text-xs text-blue-700 font-semibold">{info.phone}</a>
+          {wa && (
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"
+              className="flex items-center justify-center gap-1.5 text-xs text-green-700 font-semibold">
+              <Loka.Whatsapp size={14} />{info.phone || `+${wa}`}
+            </a>
           )}
         </div>
 
-        <form onSubmit={submit} className="min-w-0 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4 space-y-3">
+        <form ref={formRef} onSubmit={submit} className="scroll-mt-4 min-w-0 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4 space-y-3">
           <div className="flex items-start gap-3 pb-1">
             <IconTile icon={Loka.UserAdd} size="sm" />
             <div>
@@ -224,8 +294,12 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   )
 }
 
-/** Tagihan QRIS paket: dipantau sampai lunas, atau ditandai sudah bayar. */
-function SignupPayment({ memberToken, initial }: { memberToken: string; initial: SignupRenewal }) {
+/**
+ * Tagihan QRIS paket: dipantau sampai lunas, atau ditandai sudah bayar.
+ * Dengan WhatsApp admin: "sudah bayar" sekaligus membuka chat admin untuk
+ * mengirim bukti, dan transfer bank ditawarkan lewat chat yang sama.
+ */
+function SignupPayment({ memberToken, initial, wa }: { memberToken: string; initial: SignupRenewal; wa: WaContext | null }) {
   const [qr, setQr] = useState<string | null>(initial.qris_image_url ?? null)
   useEffect(() => {
     if (!qr && initial.qris_payload) {
@@ -244,9 +318,22 @@ function SignupPayment({ memberToken, initial }: { memberToken: string; initial:
     onSuccess: () => status.refetch(),
   })
   const s = status.data?.status ?? initial.status
+  const vars = wa && {
+    business: wa.business, name: wa.name, phone: wa.phone,
+    plan: titleCase(initial.plan_name), amount: formatMoney(initial.amount),
+  }
+  const paidWa = wa && vars ? waUrl(wa.number, t('signupWaPaidText', vars)) : null
+  const transferWa = wa && vars ? waUrl(wa.number, t('signupWaTransferText', vars)) : null
 
   if (s === 'paid') return <p className="text-sm font-semibold text-green-700">{t('signupPaid')}</p>
-  if (s === 'claimed') return <p className="text-sm text-gray-600">{t('signupClaimed')}</p>
+  if (s === 'claimed') {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-gray-600">{t('signupClaimed')}</p>
+        {paidWa && <WaButton primary href={paidWa} label={t('signupWaConfirm')} />}
+      </div>
+    )
+  }
   return (
     <div className="space-y-3">
       <p className="text-sm font-semibold text-gray-900">
@@ -255,11 +342,18 @@ function SignupPayment({ memberToken, initial }: { memberToken: string; initial:
       {qr && <img src={qr} alt="QRIS" className="mx-auto w-60 h-60 rounded-xl ring-1 ring-gray-200" />}
       <p className="text-xs text-gray-500">{t('signupPayHint')}</p>
       {initial.mode === 'manual' && (
-        <button type="button" onClick={() => claim.mutate()} disabled={claim.isPending}
-          className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
-          {t('signupClaim')}
+        <button type="button" disabled={claim.isPending}
+          onClick={() => {
+            claim.mutate()
+            // Dibuka di dalam ketukan supaya tidak dicegat pemblokir pop-up.
+            if (paidWa) window.open(paidWa, '_blank', 'noopener,noreferrer')
+          }}
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
+          {paidWa && <Loka.Whatsapp size={18} />}
+          {paidWa ? t('signupClaimWa') : t('signupClaim')}
         </button>
       )}
+      {transferWa && <WaButton href={transferWa} label={t('signupTransferAsk')} />}
     </div>
   )
 }

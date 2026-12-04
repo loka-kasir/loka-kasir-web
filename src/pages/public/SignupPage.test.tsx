@@ -26,6 +26,22 @@ const type = (el: HTMLInputElement | HTMLSelectElement, value: string) => {
   el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
 }
 
+async function remount() {
+  act(() => root.unmount())
+  root = createRoot(host)
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  await act(async () => {
+    root.render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/daftar/tok']}>
+          <Routes><Route path="/daftar/:token" element={<SignupPage />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+  })
+  await act(async () => { await tick() })
+}
+
 beforeEach(async () => {
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   setActiveLocale('id')
@@ -93,4 +109,50 @@ it('tanpa paket: cukup terdaftar, bayar di kasir', async () => {
   })
   expect(host.textContent).toContain(t('signupDoneNoPay'))
   expect(vi.mocked(submitSignup).mock.calls[0][1].product_id).toBeUndefined()
+})
+
+it('paket tampil sebagai katalog bergambar; mengetuk kartu memilih paket', async () => {
+  vi.mocked(getSignupInfo).mockResolvedValue({ data: { data: {
+    ...info, plans: [{ ...info.plans[0], image_url: 'https://img/p8.jpg' }],
+  } } } as Awaited<ReturnType<typeof getSignupInfo>>)
+  await remount()
+  const card = host.querySelector('[data-plan-card="p8"]') as HTMLButtonElement
+  expect(card.querySelector('img')!.getAttribute('src')).toBe('https://img/p8.jpg')
+  await act(async () => { card.click(); await tick() })
+  expect(card.getAttribute('aria-pressed')).toBe('true')
+  expect((host.querySelector('#su-plan') as HTMLSelectElement).value).toBe('p8')
+})
+
+it('dengan WhatsApp admin: sudah bayar membuka chat admin berisi bukti, transfer ditawarkan', async () => {
+  vi.mocked(getSignupInfo).mockResolvedValue({ data: { data: { ...info, contact_whatsapp: '6281299998888' } } } as Awaited<ReturnType<typeof getSignupInfo>>)
+  await remount()
+  vi.mocked(submitSignup).mockResolvedValue({ data: { data: {
+    member_url: 'https://m/mt', member_token: 'mt',
+    renewal: { order_id: 'o1', plan_name: 'private 8x / 2 bulan', status: 'pending', amount: 800123, mode: 'manual',
+      qris_payload: '000201', expires_at: '2026-12-01T00:00:00Z' },
+  } } } as Awaited<ReturnType<typeof submitSignup>>)
+  vi.mocked(getSignupRenewal).mockResolvedValue({ data: { data: { order_id: 'o1', plan_name: 'x', status: 'pending', amount: 800123, expires_at: '' } } } as Awaited<ReturnType<typeof getSignupRenewal>>)
+  vi.mocked(claimSignupRenewal).mockResolvedValue({ data: { data: { order_id: 'o1', plan_name: 'x', status: 'claimed', amount: 800123, expires_at: '' } } } as Awaited<ReturnType<typeof claimSignupRenewal>>)
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  await act(async () => {
+    type(host.querySelector('#su-name') as HTMLInputElement, 'Raka')
+    type(host.querySelector('#su-phone') as HTMLInputElement, '0812345678')
+    type(host.querySelector('#su-plan') as HTMLSelectElement, 'p8')
+    await tick()
+  })
+  await act(async () => {
+    host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await tick()
+  })
+  const transfer = [...host.querySelectorAll('a')].find((a) => a.textContent === t('signupTransferAsk'))!
+  expect(transfer.href).toContain('https://wa.me/6281299998888?text=')
+  expect(decodeURIComponent(transfer.href)).toContain('transfer')
+  const claim = [...host.querySelectorAll('button')].find((b) => b.textContent === t('signupClaimWa'))!
+  await act(async () => { claim.click(); await tick() })
+  expect(vi.mocked(claimSignupRenewal)).toHaveBeenCalledWith('mt', 'o1')
+  const url = decodeURIComponent(open.mock.calls[0][0] as string)
+  expect(url).toContain('https://wa.me/6281299998888')
+  expect(url).toContain('Raka')
+  expect(url).toContain('Private 8x / 2 Bulan')
+  open.mockRestore()
 })

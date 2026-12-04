@@ -577,6 +577,8 @@ export interface SignupPlan {
   membership_days: number
   membership_visits: number
   description: string
+  /** Gambar produk paket untuk katalog; null bila belum diisi. */
+  image_url?: string | null
 }
 export interface SignupInfo {
   business_name: string
@@ -584,6 +586,8 @@ export interface SignupInfo {
   logo_url: string | null
   address: string
   phone: string
+  /** WhatsApp admin (62…) untuk konfirmasi bayar; null → pakai [phone]. */
+  contact_whatsapp?: string | null
   plans: SignupPlan[]
   prices: { name: string; price: number; category: string }[]
 }
