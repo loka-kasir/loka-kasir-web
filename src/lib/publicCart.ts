@@ -1,5 +1,5 @@
 import type { SelfOrderItem } from '@/api/public'
-import type { PriceTier } from '@/types'
+import type { PriceTier, Product } from '@/types'
 
 /** Satu baris keranjang menu publik, sebatas yang dibutuhkan untuk memesan. */
 export interface CartLineForOrder {
@@ -69,3 +69,40 @@ export const lineTotal = (l: PricedCartLine, member = false): number => lineUnit
 /** Baris ini memakai harga member (bukan harga biasa atau grosir). */
 export const lineUsesMemberPrice = (l: PricedCartLine, member: boolean): boolean =>
   lineBasePrice(l, member) < tierUnitPrice(l.tiers, l.qty, l.basePrice)
+
+/** Kunci barang untuk batas stok: produk dan varian dihitung terpisah. */
+export const stockKey = (p: Pick<SelfOrderItem, 'item_type' | 'reference_id'>): string =>
+  `${p.item_type}:${p.reference_id}`
+
+/**
+ * Jumlah terbanyak yang bisa dipesan pembeli per barang, menurut stok outlet
+ * di menu publik. Barang yang tidak ada di peta ini tidak dibatasi.
+ *
+ * Aturannya sama dengan pemeriksaan server saat memesan (checkPublicOrderStock):
+ * hanya barang yang dilacak stoknya dan tidak mengabaikan cek stok; varian
+ * mengikuti setelannya sendiri bila diisi, selain itu produknya. Produk
+ * timbang dilewati — stoknya tersimpan dalam gram.
+ *
+ * Dulu keranjang tidak membaca stok sama sekali: stok 1 bisa dimasukkan 10,
+ * dan pembeli baru tahu saat pesanannya ditolak di akhir.
+ */
+export const stockLimits = (products: Product[]): Map<string, number> => {
+  const limits = new Map<string, number>()
+  for (const p of products) {
+    if (p.is_weight_based) continue
+    if (p.has_variant) {
+      for (const v of p.variants ?? []) {
+        const tracked = v.track_stock ?? p.track_stock
+        const ignore = v.ignore_stock_check ?? p.ignore_stock_check
+        if (tracked && !ignore) limits.set(stockKey({ item_type: 'VARIANT', reference_id: v.id }), Math.max(0, v.stock ?? 0))
+      }
+    } else if (p.track_stock && !p.ignore_stock_check) {
+      limits.set(stockKey({ item_type: 'PRODUCT', reference_id: p.id }), Math.max(0, p.stock ?? 0))
+    }
+  }
+  return limits
+}
+
+/** Jumlah barang ini yang sudah ada di keranjang, semua baris (add-on beda) dijumlah. */
+export const qtyInCart = (lines: CartLineForOrder[], key: string): number =>
+  lines.reduce((sum, l) => (stockKey(l.payload) === key ? sum + l.qty : sum), 0)

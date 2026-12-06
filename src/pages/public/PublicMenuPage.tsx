@@ -39,7 +39,7 @@ import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
 import { loadOrders, saveOrder, removeOrders, loadContact, saveContact, phoneLooksValid, type SavedPublicOrder } from '@/lib/publicOrderHistory'
-import { orderItemsFromCart, lineTotal, lineUnitPrice, lineUsesMemberPrice } from '@/lib/publicCart'
+import { orderItemsFromCart, lineTotal, lineUnitPrice, lineUsesMemberPrice, qtyInCart, stockKey, stockLimits } from '@/lib/publicCart'
 import { memberPerks, memberPriceBelow, productPrice, variantPrice, type MemberPerks } from '@/lib/publicMenuPrice'
 import RentalCard, { type RentalDraft } from './RentalCard'
 import DepositPayForm from './DepositPay'
@@ -197,6 +197,8 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
     return acc
   }, {})
   const totalQty = lines.reduce((s, l) => s + l.qty, 0)
+  // Batas jumlah per barang dari stok outlet (lihat stockLimits).
+  const limits = useMemo(() => stockLimits((menu?.categories ?? []).flatMap((c) => c.products)), [menu])
 
   // Harga member di keranjang: server menjawab apakah nomor HP ini member.
   // Ditunda sebentar supaya tiap ketukan tidak menjadi satu permintaan, dan
@@ -339,16 +341,29 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
     },
   })
 
-  const addLine = (key: string, name: string, price: LinePrice, payload: SelfOrderItem, productId: string) => {
+  /** Masih ada stok untuk `extra` lagi? Bila tidak, pembeli diberi tahu sisanya. */
+  const hasRoom = (payload: SelfOrderItem, name: string, extra = 1): boolean => {
+    const k = stockKey(payload)
+    const cap = limits.get(k)
+    if (cap == null || qtyInCart(lines, k) + extra <= cap) return true
+    toast.error(cap <= 0 ? t('menuSoldOutToast', { name }) : t('menuStockLeftToast', { name, n: cap }))
+    return false
+  }
+
+  const addLine = (key: string, name: string, price: LinePrice, payload: SelfOrderItem, productId: string): boolean => {
+    if (!hasRoom(payload, name)) return false
     setCart((prev) => {
       const existing = prev[key]
       return { ...prev, [key]: existing
         ? { ...existing, qty: existing.qty + 1 }
         : { key, name, ...price, qty: 1, payload, productId } }
     })
+    return true
   }
 
   const changeQty = (key: string, delta: number) => {
+    const current = cart[key]
+    if (current && delta > 0 && !hasRoom(current.payload, current.name, delta)) return
     setCart((prev) => {
       const line = prev[key]
       if (!line) return prev
@@ -373,9 +388,10 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
       setCustomizing(p)
       return
     }
-    addLine(`p:${p.id}`, p.name, { unitPrice: productPrice(p), basePrice: productPrice(p), tiers: p.price_tiers, memberPrice: memberPriceBelow(p.member_price, productPrice(p)) }, {
+    const added = addLine(`p:${p.id}`, p.name, { unitPrice: productPrice(p), basePrice: productPrice(p), tiers: p.price_tiers, memberPrice: memberPriceBelow(p.member_price, productPrice(p)) }, {
       item_type: 'PRODUCT', reference_id: p.id, quantity: 1, attributes: [],
     }, p.id)
+    if (!added) return
     fly(source?.closest('[data-product-card]')?.querySelector('[data-thumb]') ?? source, { image: p.image, label: initials(p.name) })
     toast.success(t('menuItemAdded', { name: p.name }))
   }
@@ -635,6 +651,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
             <div className="space-y-2">
               {cat.products.map((p, i) => {
                 const qty = qtyByProduct[p.id] ?? 0
+                const left = limits.get(stockKey({ item_type: 'PRODUCT', reference_id: p.id }))
                 const Glyph = productGlyph(cat.name, p.name)
                 const needsChoice = p.has_variant || (p.attributes && p.attributes.length > 0)
                 return (
@@ -653,6 +670,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                       <button onClick={(e) => quickAdd(p, e.currentTarget)} className={`text-left ${p.sold_out ? 'opacity-50' : ''}`}>
                         <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{p.name}</p>
                         {p.description && <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{p.description}</p>}
+                        {!p.sold_out && left != null && left <= 10 && (
+                          <p className="text-[11px] font-medium text-amber-600 mt-0.5">{t('menuStockLeft', { n: left })}</p>
+                        )}
                       </button>
                       <div className="mt-auto pt-1 flex items-center justify-between gap-2">
                         <p className={`text-sm font-bold text-gray-900 ${p.sold_out ? 'opacity-50' : ''}`}>
@@ -754,8 +774,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
             product={customizing}
             onClose={() => setCustomizing(null)}
             onAdd={(key, name, price, payload, source) => {
-              addLine(key, name, price, payload, customizing.id)
+              if (!addLine(key, name, price, payload, customizing.id)) return false
               fly(source, { image: customizing.image, label: initials(customizing.name) })
+              return true
             }}
           />
         )}
@@ -928,7 +949,8 @@ function CustomizeSheet({
   product: Product
   onClose: () => void
   /** `source` = tombol tambah; titik awal bayangan yang terbang ke keranjang. */
-  onAdd: (key: string, name: string, price: LinePrice, payload: SelfOrderItem, source?: Element | null) => void
+  /** false = tidak masuk keranjang (stok tidak cukup); lembarnya tetap terbuka. */
+  onAdd: (key: string, name: string, price: LinePrice, payload: SelfOrderItem, source?: Element | null) => boolean
 }) {
   const addButtonRef = useRef<HTMLButtonElement>(null)
   // Varian habis ikut tampil (berlabel Habis, tidak bisa dipilih).
@@ -962,7 +984,7 @@ function CustomizeSheet({
     const chosenAddons = addons.filter((a) => selectedAddons.has(a.id))
     const key = `${variant ? `v:${variant.id}` : `p:${product.id}`}|${chosenAddons.map((a) => a.id).sort().join(',')}`
     const name = variant ? `${product.name} (${variant.name})` : product.name
-    onAdd(key, name, {
+    const added = onAdd(key, name, {
       unitPrice, basePrice: base, tiers: variant ? variant.price_tiers : product.price_tiers,
       memberPrice: memberPriceBelow(variant ? variant.member_price : product.member_price, base),
     }, {
@@ -971,6 +993,7 @@ function CustomizeSheet({
       quantity: 1,
       attributes: chosenAddons.map((a) => ({ product_attribute_id: a.id, additional_price: a.price })),
     }, addButtonRef.current)
+    if (!added) return
     toast.success(t('menuItemAdded', { name }))
     onClose()
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lineTotal, lineUnitPrice, lineUsesMemberPrice, orderItemsFromCart, tierUnitPrice } from './publicCart'
+import { lineTotal, lineUnitPrice, lineUsesMemberPrice, orderItemsFromCart, qtyInCart, stockKey, stockLimits, tierUnitPrice } from './publicCart'
 
 describe('orderItemsFromCart', () => {
   it('mengirim jumlah dari keranjang, bukan quantity awal payload', () => {
@@ -77,5 +77,43 @@ describe('harga member di keranjang menu publik', () => {
     const line = { qty: 10, unitPrice: 25000, basePrice: 25000, memberPrice: 22000, tiers: [{ min_qty: 10, price: 20000 }] }
     expect(lineUnitPrice(line, true)).toBe(20000)
     expect(lineUsesMemberPrice(line, true)).toBe(false)
+  })
+})
+
+describe('stockLimits', () => {
+  const product = (over: Record<string, unknown>) =>
+    ({ id: 'p', has_variant: false, track_stock: true, ignore_stock_check: null, stock: 1, is_weight_based: false, variants: null, ...over }) as never
+
+  it('membatasi barang yang dilacak sebanyak stok outlet', () => {
+    const limits = stockLimits([product({ id: 'kecap', stock: 1 }), product({ id: 'habis', stock: -2 })])
+    expect(limits.get('PRODUCT:kecap')).toBe(1)
+    expect(limits.get('PRODUCT:habis')).toBe(0)
+  })
+
+  it('tidak membatasi barang tanpa lacak stok, abaikan cek stok, atau timbang', () => {
+    const limits = stockLimits([
+      product({ id: 'a', track_stock: false }),
+      product({ id: 'b', ignore_stock_check: true }),
+      product({ id: 'c', is_weight_based: true, stock: 1200 }),
+    ])
+    expect(limits.size).toBe(0)
+  })
+
+  it('varian mengikuti setelannya sendiri, selain itu produknya', () => {
+    const limits = stockLimits([product({
+      id: 'air', has_variant: true, track_stock: true,
+      variants: [
+        { id: 'botol', stock: 3, track_stock: null, ignore_stock_check: null },
+        { id: 'sachet', stock: 0, track_stock: false, ignore_stock_check: null },
+      ],
+    })])
+    expect(limits.get('VARIANT:botol')).toBe(3)
+    expect(limits.has('VARIANT:sachet')).toBe(false)
+    expect(limits.has('PRODUCT:air')).toBe(false)
+  })
+
+  it('menjumlah semua baris keranjang barang yang sama', () => {
+    const line = (qty: number, id: string) => ({ qty, payload: { item_type: 'PRODUCT' as const, reference_id: id, quantity: 1, attributes: [] } })
+    expect(qtyInCart([line(2, 'kecap'), line(1, 'kecap'), line(5, 'lain')], stockKey({ item_type: 'PRODUCT', reference_id: 'kecap' }))).toBe(3)
   })
 })
