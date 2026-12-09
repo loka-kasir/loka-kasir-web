@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
@@ -16,13 +15,13 @@ export default function SalesHomePage() {
   const summary = useQuery({ queryKey: ['sales', 'summary'], queryFn: async () => (await getSalesSummary()).data.data, ...salesQueryOptions })
   const link = `${window.location.origin}/register?ref=${encodeURIComponent(profile.code)}`
   const canShare = profile.status === 'active'
-  const [qr, setQr] = useState('')
-  useEffect(() => {
-    if (!canShare) { setQr(''); return }
-    let alive = true
-    QRCode.toDataURL(link, { width: 480, margin: 1 }).then((url) => { if (alive) setQr(url) }).catch(() => setQr(''))
-    return () => { alive = false }
-  }, [link, canShare])
+  const qrQuery = useQuery({
+    queryKey: ['sales', 'qr', link],
+    queryFn: () => QRCode.toDataURL(link, { width: 480, margin: 1 }),
+    enabled: canShare,
+    staleTime: Infinity,
+  })
+  const qr = canShare ? qrQuery.data ?? '' : ''
 
   const copy = async (text: string, label: string) => {
     try { await navigator.clipboard.writeText(text); toast.success(`${label} disalin`) } catch { toast.error(`${label} tidak dapat disalin`) }

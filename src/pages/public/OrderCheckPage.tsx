@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import {
   getOrderCheck,
   lookupOrderCheck,
@@ -30,6 +31,7 @@ const clockOf = (iso: string) =>
  * atau nama lengkapnya — belanjaan orang lain tidak dipamerkan ke seisi toko.
  */
 export default function OrderCheckPage() {
+  usePublicLocale()
   const { token = '' } = useParams()
   const [params] = useSearchParams()
   const initialBill = params.get('bill') ?? ''

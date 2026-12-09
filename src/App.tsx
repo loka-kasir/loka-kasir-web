@@ -67,6 +67,20 @@ const ExpiryPage          = lazy(() => import('@/pages/inventory/ExpiryPage'))
 const CourtCalendarPage   = lazy(() => import('@/pages/booking/CourtCalendarPage'))
 const CourtsPage          = lazy(() => import('@/pages/booking/CourtsPage'))
 const CarUnitsPage        = lazy(() => import('@/pages/booking/CarUnitsPage'))
+const GymMembersPage      = lazy(() => import('@/pages/gym/GymMembersPage'))
+const GymMemberDetailPage = lazy(() => import('@/pages/gym/GymMemberDetailPage'))
+const GymPlansPage        = lazy(() => import('@/pages/gym/GymPlansPage'))
+const CreditPackagesPage  = lazy(() => import('@/pages/products/CreditPackagesPage'))
+const SaleUnitsPage       = lazy(() => import('@/pages/products/SaleUnitsPage'))
+const QuotationsPage      = lazy(() => import('@/pages/QuotationsPage'))
+const KitchenPage         = lazy(() => import('@/pages/KitchenPage'))
+const JobQueuePage        = lazy(() => import('@/pages/JobQueuePage'))
+const TimersPage          = lazy(() => import('@/pages/TimersPage'))
+const CarRentalBoardPage  = lazy(() => import('@/pages/booking/CarRentalBoardPage'))
+const TablesOpenOrdersPage = lazy(() => import('@/pages/TablesOpenOrdersPage'))
+const GymCoachesPage      = lazy(() => import('@/pages/gym/GymCoachesPage'))
+const GymClassesPage      = lazy(() => import('@/pages/gym/GymClassesPage'))
+const GymSignupSettingsPage = lazy(() => import('@/pages/gym/GymSignupSettingsPage'))
 const CourtRatesPage      = lazy(() => import('@/pages/booking/CourtRatesPage'))
 const RawMaterialsPage    = lazy(() => import('@/pages/inventory/RawMaterialsPage'))
 const SuppliersPage       = lazy(() => import('@/pages/inventory/SuppliersPage'))
@@ -96,6 +110,10 @@ const ReceivableAgingPage = lazy(() => import('@/pages/reports/ReceivableAgingPa
 const DepositReportPage   = lazy(() => import('@/pages/reports/DepositReportPage'))
 const MasterExportPage    = lazy(() => import('@/pages/reports/MasterExportPage'))
 const InventoryValuationPage = lazy(() => import('@/pages/reports/InventoryValuationPage'))
+const DeadStockPage = lazy(() => import('@/pages/reports/DeadStockPage'))
+const InvoiceSettingsPage = lazy(() => import('@/pages/settings/InvoiceSettingsPage'))
+const SalesChannelsPage = lazy(() => import('@/pages/settings/SalesChannelsPage'))
+const AttendanceSettingsPage = lazy(() => import('@/pages/settings/AttendanceSettingsPage'))
 const ProductionPage = lazy(() => import('@/pages/inventory/ProductionPage'))
 const ProductionReportPage = lazy(() => import('@/pages/reports/ProductionReportPage'))
 const PurchaseReportPage = lazy(() => import('@/pages/reports/PurchaseReportPage'))
@@ -438,6 +456,24 @@ export default function App() {
         <Route path="booking/calendar"          element={<Page element={<CourtCalendarPage />}   permission={PERMS.POS_CREATE_ORDER} />} />
         <Route path="booking/courts"            element={<Page element={<CourtsPage />}          permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="booking/car-units"         element={<Page element={<CarUnitsPage />}        permission={PERMS.SETTINGS_EDIT} />} />
+        <Route path="gym/members"               element={<Page element={<GymMembersPage />}      anyOf={[PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE]} />} />
+        <Route path="gym/members/:id"           element={<Page element={<GymMemberDetailPage />} anyOf={[PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE]} />} />
+        <Route path="booking/car-board"         element={<Page element={<CarRentalBoardPage />}  permission={PERMS.POS_CREATE_ORDER} />} />
+        <Route path="tables-board"              element={<Page element={<TablesOpenOrdersPage />} permission={PERMS.POS_VIEW_TABLES} />} />
+        <Route path="timers"                    element={<Page element={<TimersPage />}          permission={PERMS.POS_CREATE_ORDER} />} />
+        <Route path="job-queue"                 element={<Page element={<JobQueuePage />}        permission={PERMS.POS_CREATE_ORDER} />} />
+        <Route path="kitchen"                   element={<Page element={<KitchenPage />}         anyOf={[PERMS.POS_VIEW_KDS, PERMS.POS_UPDATE_KDS]} />} />
+        <Route path="quotations"                element={<Page element={<QuotationsPage />}      anyOf={[PERMS.POS_CREATE_ORDER, PERMS.REPORTS_VIEW]} />} />
+        <Route path="products/sale-units"       element={<Page element={<SaleUnitsPage />}       permission={PERMS.INVENTORY_EDIT} />} />
+        <Route path="products/session-packages" element={<Page element={<CreditPackagesPage kind="session" />} permission={PERMS.INVENTORY_EDIT} />} />
+        <Route path="products/time-packages"    element={<Page element={<CreditPackagesPage kind="time" />}    permission={PERMS.INVENTORY_EDIT} />} />
+        <Route path="gym/plans"                 element={<Page element={<GymPlansPage />}        anyOf={[PERMS.MEMBER_MANAGE, PERMS.INVENTORY_EDIT]} />} />
+        <Route path="gym/classes"               element={<Page element={<GymClassesPage />}      anyOf={[PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE]} />} />
+        <Route path="gym/coaches"               element={<Page element={<GymCoachesPage />}      anyOf={[PERMS.MEMBER_MANAGE, PERMS.REPORTS_VIEW]} />} />
+        <Route path="settings/sales-channels"   element={<Page element={<SalesChannelsPage />} permission={PERMS.SETTINGS_EDIT} />} />
+        <Route path="settings/invoice"          element={<Page element={<InvoiceSettingsPage />} permission={PERMS.SETTINGS_EDIT} />} />
+        <Route path="settings/attendance"       element={<Page element={<AttendanceSettingsPage />} />} />
+        <Route path="gym/signup-settings"       element={<Page element={<GymSignupSettingsPage />} permission={PERMS.MEMBER_MANAGE} />} />
         <Route path="booking/rates"             element={<Page element={<CourtRatesPage />}      permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="inventory/expiry"          element={<Page element={<ExpiryPage />}          permission={PERMS.INVENTORY_VIEW} />} />
         <Route path="inventory/transfers"       element={<Page element={<PlanGate require="pro" feature="Transfer Stok"><StockTransferPage /></PlanGate>}  permission={PERMS.INVENTORY_TRANSFER} />} />
@@ -499,6 +535,7 @@ export default function App() {
         <Route path="reports/master-export" element={<Page element={<MasterExportPage />} anyOf={[PERMS.INVENTORY_VIEW, PERMS.CUSTOMER_MANAGE, PERMS.INVENTORY_SUPPLIER, PERMS.EMPLOYEE_VIEW]} />} />
         {/* Nilai Persediaan: HPP × stok — reports.financial ATAU inventory.hpp. */}
         <Route path="reports/inventory-valuation" element={<Page element={<PlanGate require="pro" feature="Nilai Persediaan"><InventoryValuationPage /></PlanGate>} anyOf={[PERMS.REPORTS_FINANCIAL, PERMS.INVENTORY_HPP]} />} />
+        <Route path="reports/dead-stock" element={<Page element={<PlanGate require="pro" feature="Barang Tidak Laku"><DeadStockPage /></PlanGate>} anyOf={[PERMS.REPORTS_FINANCIAL, PERMS.INVENTORY_HPP]} />} />
         {/* Pembelian & hutang supplier: PO berpaket Pro; server menerima
             inventory.purchase_order ATAU reports.financial. */}
         <Route path="reports/purchases" element={<Page element={<PlanGate require="pro" feature="Laporan Pembelian"><PurchaseReportPage /></PlanGate>} anyOf={[PERMS.INVENTORY_PURCHASE_ORDER, PERMS.REPORTS_FINANCIAL]} />} />

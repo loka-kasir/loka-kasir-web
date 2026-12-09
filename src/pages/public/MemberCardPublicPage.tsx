@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import { getPublicMemberCard } from '@/api/public'
 import { formatMemberCardCode } from '@/api/memberCards'
 import { formatMoney } from '@/lib/money'
@@ -17,6 +18,7 @@ import { displayedText as titleCase } from '@/lib/textCase'
  * atau alamat, karena kartu fisik bisa terjatuh.
  */
 export default function MemberCardPublicPage() {
+  usePublicLocale()
   const { business = '', code = '' } = useParams()
   const { data, isLoading, isError } = useQuery({
     queryKey: ['public-member-card', business, code],

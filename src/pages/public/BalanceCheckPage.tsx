@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import { getPublicBalance } from '@/api/public'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
@@ -15,6 +16,7 @@ import BalanceView from './BalanceView'
  * yang ditampilkan; tautannya bisa diganti kasir bila terkirim ke orang lain.
  */
 export default function BalanceCheckPage() {
+  usePublicLocale()
   const { token = '' } = useParams()
   const { data, isLoading, isError } = useQuery({
     queryKey: ['public-balance', token],

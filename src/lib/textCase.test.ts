@@ -68,3 +68,10 @@ describe('catatan tidak diubah hurufnya', () => {
     expect(normalizeTextData(source, 'display')).toEqual(source)
   })
 })
+
+describe('nama bank tetap singkatan', () => {
+  it('BCA tidak menjadi Bca, nama pemilik rekening tetap seperti diketik', () => {
+    const source = { transfer: { bank_name: 'BCA', account_holder: 'Athena Swim Club', account_number: '123' } }
+    expect(normalizeTextData(source, 'display')).toEqual(source)
+  })
+})

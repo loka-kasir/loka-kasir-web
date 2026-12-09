@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, IconTile, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import type { PublicRatingInfo } from '@/api/public'
 import { getPublicRating, submitPublicRating } from '@/api/public'
 import { t } from '@/lib/i18n'
@@ -18,6 +19,7 @@ import { displayedText as titleCase } from '@/lib/textCase'
  * keluhan sampai ke toko sebelum ke ulasan publik.
  */
 export default function RatingPage() {
+  usePublicLocale()
   const { token = '' } = useParams()
   const [params] = useSearchParams()
   const bill = params.get('n') ?? ''

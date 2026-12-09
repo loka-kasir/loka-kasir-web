@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import { productGlyph } from './publicGlyph'
 import QRCode from 'qrcode'
 import { isAxiosError } from 'axios'
@@ -42,6 +43,7 @@ import { loadOrders, saveOrder, removeOrders, loadContact, saveContact, phoneLoo
 import { orderItemsFromCart, lineTotal, lineUnitPrice, lineUsesMemberPrice, qtyInCart, stockKey, stockLimits } from '@/lib/publicCart'
 import { memberPerks, memberPriceBelow, productPrice, variantPrice, type MemberPerks } from '@/lib/publicMenuPrice'
 import RentalCard, { type RentalDraft } from './RentalCard'
+import { PromoBanners, PromoPopup } from './MenuPromo'
 import DepositPayForm from './DepositPay'
 import { publicErrorText } from './publicErrors'
 import { formatQuantity } from '@/lib/money'
@@ -100,6 +102,7 @@ const isFinishedOrder = (o: PublicOrderResult) =>
 // Harga dari ekstra: produknya Rp0, totalnya dari pilihan ekstra.
 
 export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) {
+  usePublicLocale()
   const { token = '', bill = '' } = useParams()
   const addition = mode === 'addition'
   const [additionSent, setAdditionSent] = useState(false)
@@ -534,6 +537,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
     <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-gray-50 pb-28">
+      {/* Promo pemilik saat menu dibuka — bukan di tambahan pesanan, yang
+          dibuka pembeli yang sudah sedang makan. */}
+      {!addition && menu.promo_popup && <PromoPopup url={menu.promo_popup} scope={menu.outlet_id} />}
       {/* Kepala toko */}
       <PublicHeader
         logo={menu.business_logo}
@@ -629,6 +635,9 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
         {showMenu && (<>
         {categories.length === 0 && (
           <p className="text-center text-sm text-gray-500 py-16">{t('menuEmpty')}</p>
+        )}
+        {!addition && !q && activeCat === 'all' && (menu.promo_banners?.length ?? 0) > 0 && (
+          <PromoBanners urls={menu.promo_banners ?? []} />
         )}
         {perks && perks.count > 0 && !q && <MemberPerksCard perks={perks} />}
         {categories.length > 0 && sections.length === 0 && (

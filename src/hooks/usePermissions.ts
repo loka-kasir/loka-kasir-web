@@ -102,4 +102,8 @@ export const PERMS = {
   // Customer
   CUSTOMER_LOYALTY:  'customer.loyalty',
   CUSTOMER_MANAGE:   'customer.manage',
+
+  // Member gym & kursus renang
+  MEMBER_CHECKIN:    'member.checkin',
+  MEMBER_MANAGE:     'member.manage',
 } as const satisfies Record<string, PermissionCode>

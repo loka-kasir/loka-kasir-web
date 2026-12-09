@@ -21,11 +21,16 @@ const textFields = new Set([
  * aplikasi kasir menerima versi huruf kecilnya.
  */
 const freeTextFields = new Set(['notes', 'note', 'note_text'])
+/**
+ * Nama bank adalah singkatan ("BCA", "BRI", "BSI"), bukan nama orang/produk:
+ * huruf besar tiap kata membuatnya "Bca" di halaman daftar.
+ */
+const verbatimNameFields = new Set(['bank_name'])
 const lowerOnlyFields = new Set(['email', 'username', 'instagram_handle'])
 const protectedText = /(https?:\/\/[^\s]+|\b[^\s@]+@[^\s@]+\.[^\s@]+)/giu
 
 function humanTextField(key: string) {
-  if (freeTextFields.has(key)) return false
+  if (freeTextFields.has(key) || verbatimNameFields.has(key)) return false
   return textFields.has(key) || key.endsWith('_name')
 }
 

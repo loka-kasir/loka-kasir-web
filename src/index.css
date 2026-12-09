@@ -320,3 +320,10 @@ body {
   .app-main .data-table-cards th { padding-block: 0.625rem; }
   .app-main .data-table-cards td { padding-block: 0.625rem; }
 }
+
+/* Halaman daftar: tombol Cetak QR hanya mencetak kotak dua QR. */
+@media print {
+  body:has([data-print-area]) * { visibility: hidden; }
+  [data-print-area], [data-print-area] * { visibility: visible; }
+  [data-print-area] { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+}

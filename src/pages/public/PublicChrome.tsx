@@ -2,6 +2,7 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import * as Loka from '@/components/icons/loka'
 import type { LokaIconProps } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
+import { useLocaleStore } from '@/store/localeStore'
 
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')
@@ -53,10 +54,26 @@ export function PublicHeader({ logo, name, subtitle, motif: Motif = Loka.Store, 
             )}
           </div>
           {actions}
+          <LanguageToggle />
         </div>
         {children}
       </div>
     </header>
+  )
+}
+
+/**
+ * Tombol ID/EN di kepala halaman publik. Bawaannya Bahasa Indonesia; pilihan
+ * diingat di peramban ini (sama dengan dasbor). Sengaja tidak mengubah bahasa
+ * bisnis seperti menu bahasa dasbor — ini peramban pembeli, bukan pemilik.
+ */
+function LanguageToggle() {
+  const locale = useLocaleStore((s) => s.locale)
+  const setLocale = useLocaleStore((s) => s.setLocale)
+  return (
+    <HeaderChip icon={Loka.Globe} label={t('language')} onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}>
+      <span data-public-locale={locale}>{locale.toUpperCase()}</span>
+    </HeaderChip>
   )
 }
 

@@ -19,6 +19,7 @@ function QRScreen() {
     })
     // Axios captures response interceptors when a request starts. Mount the
     // page only after this guard is installed, including on the first visit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sinyal "penjaga sudah terpasang" dari sistem luar (axios), bukan state turunan.
     setReady(true)
     return () => publicApi.interceptors.response.eject(interceptor)
   }, [])

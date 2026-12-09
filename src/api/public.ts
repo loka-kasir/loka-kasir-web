@@ -18,6 +18,10 @@ export interface PublicMenu {
   /** "table" = QR meja, "pickup" = link pesan online (ambil sendiri). */
   mode?: 'table' | 'pickup' | 'addition'
   categories: PublicMenuCategory[]
+  /** Gambar promo yang bergeser di bawah kepala menu (maks. 5). */
+  promo_banners?: string[]
+  /** Satu gambar promo yang muncul sekali saat menu dibuka. */
+  promo_popup?: string | null
   /** Outlet siap menerima pembayaran QRIS langsung dari meja. */
   self_payment_enabled: boolean
   /** Mode pickup: "auto" | "manual"; kosong = bawa pulang tidak tersedia. */
@@ -590,6 +594,23 @@ export interface SignupInfo {
   contact_whatsapp?: string | null
   plans: SignupPlan[]
   prices: { name: string; price: number; category: string }[]
+  /** Coach yang bisa dipilih orang tua; kosong = tanpa langkah coach. */
+  coaches?: { id: string; name: string }[]
+  /** Rekening transfer toko; null = rekening ditanyakan lewat WhatsApp. */
+  transfer?: SignupBankAccount | null
+  /** Ada outlet ber-QRIS untuk membayar paket online. */
+  qris_available?: boolean
+}
+export interface SignupBankAccount {
+  bank_name: string
+  account_number: string
+  account_holder: string
+}
+/** Paket yang dibayar lewat transfer bank; notanya dibuat saat "sudah transfer". */
+export interface SignupTransfer {
+  product_id: string
+  plan_name: string
+  amount: number
 }
 export interface SignupRenewal {
   order_id: string
@@ -604,16 +625,24 @@ export interface SignupRenewal {
 export interface SignupResult {
   member_url: string
   member_token: string
+  /** Isi QR kartu absen cetak (kode kartu tetap, mis. "LKM:K7P2QXMA"). */
+  card_qr?: string
   renewal?: SignupRenewal
   /** Paket dipilih tapi belum bisa dibayar online (mis. QRIS belum aktif). */
   payment_note?: string
+  /** Paket dipilih dengan bayar transfer bank. */
+  transfer?: SignupTransfer
 }
 export const getSignupInfo = (token: string) =>
   publicApi.get<ApiResponse<SignupInfo>>(`/public/daftar/${encodeURIComponent(token)}`)
 export const submitSignup = (token: string, input: {
   name: string; phone: string; parent_name?: string; birth_date?: string; notes?: string; product_id?: string
+  coach_id?: string; pay_with?: 'qris' | 'transfer'
 }) => publicApi.post<ApiResponse<SignupResult>>(`/public/daftar/${encodeURIComponent(token)}`, input)
 export const getSignupRenewal = (memberToken: string, orderId: string) =>
   publicApi.get<ApiResponse<SignupRenewal>>(`/public/member/${encodeURIComponent(memberToken)}/renew/${encodeURIComponent(orderId)}`)
 export const claimSignupRenewal = (memberToken: string, orderId: string) =>
   publicApi.post<ApiResponse<SignupRenewal>>(`/public/member/${encodeURIComponent(memberToken)}/renew/${encodeURIComponent(orderId)}/claim`)
+/** Orang tua menandai sudah transfer bank untuk paket [productId]; nota dibuat & menunggu dicek admin. */
+export const claimSignupTransfer = (memberToken: string, productId: string) =>
+  publicApi.post<ApiResponse<SignupRenewal>>(`/public/member/${encodeURIComponent(memberToken)}/renew-transfer`, { product_id: productId })

@@ -108,3 +108,8 @@ export const updateOrderStatus = (id: string, fulfillment_status: string, change
  */
 export const updatePreOrderStatus = (id: string, status: 'WAITING' | 'READY' | 'PICKED_UP') =>
   api.put<ApiResponse<Transaction>>(`/transaction/${id}/pre-order-status`, { status })
+
+/** Pesanan terbuka (belum dibayar) per outlet — padanan layar Pesanan Terbuka aplikasi. */
+export const getOpenOrders = (outletId?: string) =>
+  api.get<ApiResponse<{ results: Transaction[]; total: number }>>('/transaction/open-orders', { params: { outlet_id: outletId, limit: 200 } })
+    .then(r => r.data.data?.results ?? [])

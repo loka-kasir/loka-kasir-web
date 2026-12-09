@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import {
   cancelPublicBooking,
   getBookingManage,
@@ -47,6 +48,7 @@ const statusLabel: Record<string, MessageKey> = {
  * pesanan berbeda yang harganya perlu disetujui toko.
  */
 export default function PublicBookingManagePage() {
+  usePublicLocale()
   const { token = '' } = useParams()
   const [date, setDate] = useState<string | null>(null)
   const [courtId, setCourtId] = useState<string | null>(null)

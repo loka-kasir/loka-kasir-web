@@ -14,8 +14,8 @@ interface LocaleState {
  * layar login juga perlu bahasa yang benar, dan itulah layar tempat pengguna
  * paling butuh membaca instruksinya. Pola persist-nya sama seperti `themeStore`.
  *
- * Bawaannya ditebak dari peramban dan lokasi — pengguna berbahasa Inggris tidak
- * perlu menemukan menu Pengaturan lebih dulu untuk bisa membaca dasbornya.
+ * Bawaannya Bahasa Indonesia; bahasa Inggris dipilih lewat menu bahasa dan
+ * diingat di peramban ini.
  */
 export const useLocaleStore = create<LocaleState>()(
   persist(
@@ -45,57 +45,15 @@ export const useLocaleStore = create<LocaleState>()(
 )
 
 /**
- * Zona waktu yang hanya ada di satu negara, dipetakan ke bahasanya.
+ * Bahasa untuk pengunjung yang belum pernah memilih apa pun: Bahasa
+ * Indonesia, apa pun bahasa peramban atau zona waktunya.
  *
- * Dipakai sebagai petunjuk LOKASI, bukan preferensi: pemilik warung di Jakarta
- * yang memasang Windows berbahasa Prancis tetap lebih terbantu oleh dasbor
- * berbahasa Indonesia daripada berbahasa Inggris.
- *
- * Sengaja hanya zona yang tidak ambigu. `Asia/Jakarta` menunjuk Indonesia
- * dan tidak ke tempat lain; sesuatu seperti `Asia/Bangkok` — yang juga dipakai
- * sebagian Vietnam dan Kamboja — tidak akan menolong dan tidak dimasukkan.
- */
-const TIMEZONE_LOCALE: Record<string, Locale> = {
-  'Asia/Jakarta': 'id',
-  'Asia/Pontianak': 'id',
-  'Asia/Makassar': 'id',
-  'Asia/Jayapura': 'id',
-}
-
-/**
- * Bahasa untuk pengunjung yang belum pernah memilih apa pun.
- *
- * Urutannya: bahasa peramban → negara dari zona waktu → bahasa Inggris.
- *
- * Bahasa peramban didahulukan karena ia satu-satunya petunjuk yang benar-benar
- * DIPILIH pengguna. Zona waktu baru dilihat ketika bahasa perambannya tidak
- * kami punya terjemahannya — di sanalah lokasi menjadi tebakan terbaik yang
- * tersisa.
- *
- * Cadangan terakhirnya bahasa Inggris, bukan Indonesia. Dasbor ini juga dibuka
- * dari luar Indonesia, dan menyambut mereka dengan bahasa yang tidak
- * mereka mengerti membuat layar masuk terasa seperti salah alamat — sementara
- * pengguna Indonesia hampir selalu sudah tertangkap oleh salah satu dari dua
- * petunjuk di atas.
+ * Dulu ditebak dari peramban lalu zona waktu, dengan cadangan bahasa Inggris.
+ * Pelanggan Loka Kasir hampir semuanya di Indonesia, dan banyak HP Android di
+ * sini berbahasa Inggris — tebakan itu membuat pemilik toko dan pembeli yang
+ * memindai QR disambut bahasa Inggris. Bahasa Inggris tetap bisa dipilih
+ * (menu bahasa, atau tombol ID/EN di halaman publik) dan pilihannya diingat.
  */
 export function initialLocale(): Locale {
-  if (typeof navigator !== 'undefined') {
-    // `languages` menghormati urutan pilihan pengguna; `language` hanya yang teratas.
-    for (const tag of navigator.languages ?? [navigator.language]) {
-      const matched = matchLocale(tag)
-      if (matched) return matched
-    }
-  }
-  return countryLocale() ?? 'en'
-}
-
-/** Bahasa yang disiratkan zona waktu perangkat, bila zonanya tidak ambigu. */
-function countryLocale(): Locale | null {
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    return TIMEZONE_LOCALE[zone] ?? null
-  } catch {
-    // Peramban lama tanpa `resolvedOptions().timeZone`. Bukan alasan untuk gagal.
-    return null
-  }
+  return 'id'
 }

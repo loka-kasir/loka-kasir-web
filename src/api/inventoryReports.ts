@@ -128,3 +128,32 @@ export const getStockCard = (params: StockCardParams) =>
 
 /** Halaman terbesar yang diterima server — dipakai saat ekspor CSV. */
 export const STOCK_CARD_EXPORT_LIMIT = 1000
+
+/** Barang berstok > 0 tanpa penjualan selama N hari (`GET /inventory-report/dead-stock`). */
+export interface DeadStockItem {
+  product_id: string
+  variant_id: string | null
+  name: string
+  variant_name: string
+  sku: string
+  category_name: string
+  quantity: number
+  is_weight_based: boolean
+  weight_unit: string
+  unit_cost: number
+  cost_source: string
+  value: number
+  last_sold_at: string | null
+  days_since_sale: number | null
+}
+
+export interface DeadStockReport {
+  days: number
+  generated_at: string
+  summary: { item_count: number; value: number; never_sold_count: number; missing_cost_count: number }
+  items: DeadStockItem[]
+}
+
+export const getDeadStock = (params: { days: number; outlet_id?: string }) =>
+  api.get<ApiResponse<DeadStockReport>>('/inventory-report/dead-stock', { params })
+

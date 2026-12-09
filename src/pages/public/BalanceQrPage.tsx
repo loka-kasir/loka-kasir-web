@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
 import { PublicHeader, HeaderChip, IconTile, PoweredByLoka } from './PublicChrome'
+import { usePublicLocale } from './publicLocale'
 import { checkBalance, getBalanceCheckStore, openMemberFromBalanceCheck } from '@/api/public'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
@@ -21,6 +22,7 @@ import { publicErrorText } from './publicErrors'
  * (QR masuk) lewat tombol kedua.
  */
 export default function BalanceQrPage() {
+  usePublicLocale()
   const { token = '' } = useParams()
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, Phone, Mail, MapPin, StickyNote, Gift, CreditCard, CalendarClock } from 'lucide-react'
+import { Search, Plus, Phone, Mail, MapPin, StickyNote, Gift, CreditCard, CalendarClock, Hourglass } from 'lucide-react'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge'
 import Pagination from '@/components/ui/Pagination'
 import CustomerFormModal from '@/components/customers/CustomerFormModal'
 import CustomerLoyaltyModal from '@/components/customers/CustomerLoyaltyModal'
+import PackageBalancesModal from '@/components/customers/PackageBalancesModal'
 import MemberCardPoolModal from '@/components/customers/MemberCardPoolModal'
 import Modal from '@/components/ui/Modal'
 import { getCustomersByBusiness, deleteCustomer, setCustomerRegisteredAt } from '@/api/customers'
@@ -35,6 +36,11 @@ export default function CustomersPage() {
   const [showForm, setShowForm] = useState(false)
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null)
   const [loyaltyCustomer, setLoyaltyCustomer] = useState<Customer | null>(null)
+  const [balanceCustomer, setBalanceCustomer] = useState<Customer | null>(null)
+  // Saldo paket: sesi untuk salon/jasa, jam untuk rental — sama dengan aplikasi.
+  const verticalCode = (user?.business?.business_vertical?.code ?? '').toUpperCase()
+  const balanceKind: 'session' | 'time' | null = ['PADEL', 'MINI_SOCCER', 'FUTSAL', 'BADMINTON', 'BILIAR', 'RENTAL_PS', 'RENTAL_LAINNYA'].includes(verticalCode)
+    ? 'time' : ['SALON', 'SERVICES_LAINNYA', 'LAUNDRY', 'BENGKEL'].includes(verticalCode) ? 'session' : null
   const [showCardPool, setShowCardPool] = useState(false)
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -139,6 +145,12 @@ export default function CustomersPage() {
               aria-label={t('customerManagePoints')}
               className="p-1.5 text-muted-foreground hover:text-teal-600 hover:bg-teal-50 rounded-lg transition">
               <Gift size={14} />
+            </button>
+          )}
+          {balanceKind && can(PERMS.CUSTOMER_MANAGE) && (
+            <button onClick={(e) => { e.stopPropagation(); setBalanceCustomer(row) }} title={t('pbOpen')} aria-label={t('pbOpen')}
+              className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition">
+              <Hourglass size={14} />
             </button>
           )}
           <EditButton onClick={() => openEdit(row)} />
@@ -259,6 +271,10 @@ export default function CustomersPage() {
         onSuccess={closeForm}
       />
 
+      {balanceCustomer && balanceKind && (
+        <PackageBalancesModal kind={balanceKind} customerId={balanceCustomer.id} customerName={balanceCustomer.name}
+          onClose={() => setBalanceCustomer(null)} />
+      )}
       {loyaltyCustomer && (
         <CustomerLoyaltyModal
           customerId={loyaltyCustomer.id}

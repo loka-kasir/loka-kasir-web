@@ -1,3 +1,84 @@
+# Release 1.17.0 — 7 Desember 2026
+
+Memerlukan backend **1.18.0** (rekening & coach di info daftar,
+`renew-transfer`, jadwal private, `coach_note` di daftar check-in); sejalan dengan aplikasi **1.68.0+16800**.
+
+**Daftar online bertahap** (`SignupPage.tsx`, `/daftar/:token`)
+- Wizard 4 langkah: data siswa & orang tua/wali → paket & coach → bayar →
+  selesai. Paket tampil sebagai baris dengan gambar 64px (atau ubin gradasi),
+  nama, keterangan, dan harga, seperti menu publik.
+- Bayar **QRIS** atau **transfer bank** (rekening dari pengaturan toko,
+  tombol salin, kirim bukti ke WhatsApp Admin). Tanpa rekening: pendaftar
+  diminta menanyakannya lewat WhatsApp.
+- Selesai: **2 QR** — QR absen (`LKM:<kode kartu>`, bisa dicetak) dan QR
+  data siswa ke halaman member.
+- `lib/textCase.ts`: `bank_name` tidak di-title-case ("BCA" tetap "BCA").
+
+**Promo di menu QR** (`MenuPromo.tsx`, `PublicMenuPage.tsx`): banner promo
+(geser, maks 5) di atas menu QR meja & pesan online, dan popup gambar yang
+tampil sekali per 12 jam per HP. Data dari `promo_banners`/`promo_popup` menu
+publik (service 1.18.0); kedua kolom opsional, jadi service lama tetap aman.
+Belum ada layar web untuk mengatur promo — diatur dari aplikasi kasir
+(Pengaturan → Toko → Promo Menu QR).
+
+**Paritas dengan aplikasi kasir — Gym & Renang** (menu hanya untuk vertikal
+`GYM`/`RENANG`, `MEMBERSHIP_VERTICALS`; izin `member.manage`/`member.checkin`
+ditambahkan ke `PERMS`)
+- `/gym/members` (Member & Murid): tab Aktif/Hampir habis/Kedaluwarsa/Cuti
+  dengan jumlah, cari nama/HP/kode kartu, paket, masa aktif, coach.
+- `/gym/members/:id`: paket per akses (status, masa aktif, kuota, coach,
+  **jadwal private**), Cuti, Tambah hari, Pasang/Ganti coach, **Atur jadwal**
+  (`PUT /gym/members/:id/private-slots`), akhiri cuti, batalkan periode,
+  riwayat latihan dengan **catatan coach** yang bisa ditulis pengelola
+  (`PUT /gym/checkins/:id/note`), kartu member (QR, buka halaman member,
+  ganti kartu).
+- `/gym/classes` (Kelas & Jadwal): templat kelas mingguan (hari, jam, durasi,
+  kuota, coach, khusus paket), buat jadwal 4 minggu, sesi 14 hari, batalkan.
+- `/gym/coaches`: rekap coach per bulan + **tarif honor** per paket & per kelas
+  (`GET/PUT /payroll/session-rates`, pemilik).
+- `/gym/plans` (Paket Member): masa aktif & kuota pertemuan per paket.
+- `/gym/signup-settings` (Daftar Online): rekening transfer & coach yang tampil.
+
+**Paritas — laporan & pengaturan**
+- `/reports/dead-stock` Barang Tidak Laku (30/60/90 hari, modal tertahan, CSV;
+  `GET /inventory-report/dead-stock`).
+- `/settings/invoice` Faktur & Surat Jalan per outlet (logo, kop, catatan kaki,
+  format nomor, termin, NPWP, salin ke semua outlet).
+- `/settings/attendance` Pengaturan Absensi (jam masuk/pulang, toleransi telat,
+  hari libur, uang hadir hangus, absen berbasis lokasi + koordinat outlet;
+  pemilik).
+- `/settings/sales-channels` Kanal Ojol (GoFood/GrabFood/ShopeeFood: nyala,
+  markup, pembulatan, komisi; harga khusus per produk tetap dari aplikasi).
+- `/products/sale-units` Satuan Jual (dus/pak: isi, harga, barcode;
+  `PUT /product-sale-unit/product/:id`).
+- `/products/session-packages` Paket Sesi (salon/jasa) dan
+  `/products/time-packages` Paket Jam (rental) — produk yang memberi saldo
+  sesi/menit.
+- `/quotations` Penawaran Harga (lihat isi, ubah penerima & masa berlaku,
+  batalkan; jadi nota tetap dari kasir).
+- Saldo sesi (salon/jasa) & saldo jam (rental) per pelanggan dengan
+  penyesuaian (`PackageBalancesModal` di Pelanggan).
+- Pemantauan operasional (aksi uang tetap di kasir karena butuh shift):
+  `/kitchen` Pesanan Dapur (ubah status item, semua siap, disajikan; muat
+  ulang 10 dtk), `/job-queue` Antrean Kerja (pindah status sesuai jenis
+  usaha; server menolak bila sudah diubah perangkat lain), `/timers` Timer Sewa
+  (berjalan + riwayat 7 hari, jeda/lanjut/hentikan), `/booking/car-board`
+  Papan Rental Mobil, `/tables-board` Meja & Pesanan Terbuka.
+- Batch produk apotek sudah ada di halaman Kedaluwarsa (terima, ubah,
+  sesuaikan, hapus).
+- Lint seluruh repo bersih: QR kode sales (`mitra/SalesHomePage`) dibuat lewat
+  `useQuery`, bukan setState di efek; `PublicQRAccess` diberi pengecualian
+  beralasan (sinyal penjaga axios terpasang).
+- Test: `src/pages/gym/gymPages.test.tsx`.
+
+**Bahasa halaman publik**
+- Bawaan selalu **Bahasa Indonesia** (`localeStore.initialLocale()` tidak
+  lagi menebak dari zona waktu/negara). Tombol **ID/EN** (`LanguageToggle`)
+  di header semua halaman publik; pilihan diingat. Halaman publik memanggil
+  `usePublicLocale()` supaya ikut berganti bahasa.
+
+---
+
 # Release 1.16.1 — 2 Desember 2026
 
 Memerlukan backend **1.17.1** (field `earn_step_idr`); sejalan dengan
