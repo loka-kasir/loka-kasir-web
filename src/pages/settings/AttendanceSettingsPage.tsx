@@ -34,6 +34,7 @@ function AttendanceForm({ data }: { data: AttendanceSettings }) {
   const [tolerance, setTolerance] = useState(data.attendance_late_tolerance_minutes)
   const [forfeit, setForfeit] = useState(data.attendance_allowance_forfeit_on_late)
   const [offDays, setOffDays] = useState(data.attendance_off_days)
+  const [autoOnShift, setAutoOnShift] = useState(data.attendance_auto_on_shift ?? false)
   const [coords, setCoords] = useState<Record<string, string>>(() =>
     Object.fromEntries(data.outlets.map(o => [o.id, o.lat != null && o.lng != null ? `${o.lat}, ${o.lng}` : ''])))
   const locale = activeLocale()
@@ -54,6 +55,7 @@ function AttendanceForm({ data }: { data: AttendanceSettings }) {
         ...(start ? { attendance_start_hour: sh, attendance_start_minute: sm } : { attendance_clear_start: true }),
         ...(end ? { attendance_end_hour: eh, attendance_end_minute: em } : { attendance_clear_end: true }),
         attendance_late_tolerance_minutes: tolerance, attendance_allowance_forfeit_on_late: forfeit, attendance_off_days: offDays,
+        attendance_auto_on_shift: autoOnShift,
       })
     },
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['attendance-settings'] }); toast.success(t('saved')) },
@@ -90,6 +92,10 @@ function AttendanceForm({ data }: { data: AttendanceSettings }) {
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={forfeit} onChange={e => setForfeit(e.target.checked)} />{t('attSetForfeit')}</label>
+      </section>
+      <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={autoOnShift} onChange={e => setAutoOnShift(e.target.checked)} />{t('attSetAutoOnShift')}</label>
+        <p className="text-xs text-muted-foreground">{t('attSetAutoOnShiftHint')}</p>
       </section>
       <section className="rounded-xl border border-border bg-card p-4 space-y-3">
         <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={geo} onChange={e => setGeo(e.target.checked)} />{t('attSetGeofence')}</label>

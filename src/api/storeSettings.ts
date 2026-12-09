@@ -45,6 +45,8 @@ export interface AttendanceSettings {
   attendance_allowance_forfeit_on_late: boolean
   /** Bit ke-n = hari libur time.Weekday(n) (0 = Minggu). */
   attendance_off_days: number
+  // Bawaannya mati. Server lama tidak mengirimnya — dianggap mati juga.
+  attendance_auto_on_shift?: boolean
   max_tolerance_minutes: number
   outlets: { id: string; name: string; lat: number | null; lng: number | null; has_coordinate: boolean }[]
 }
@@ -62,6 +64,7 @@ export interface AttendanceSettingsInput {
   attendance_late_tolerance_minutes?: number
   attendance_allowance_forfeit_on_late?: boolean
   attendance_off_days?: number
+  attendance_auto_on_shift?: boolean
   attendance_clear_start?: boolean
   attendance_clear_end?: boolean
 }
