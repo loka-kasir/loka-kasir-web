@@ -7,6 +7,7 @@ import { captionPlatforms, captions, downloadLinks, fillSalesTemplate, objection
 import { tutorialGroups, YOUTUBE_CHANNEL_URL, type TutorialVideo } from './salesVideos'
 import { useSalesProfile } from './salesPortal'
 import SalesContentGallery from './SalesContentGallery'
+import { allDemoAccountsText, DEMO_PASSWORD, DEMO_PIN, demoAccounts, demoAccountText } from './demoAccounts'
 
 const videoUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`
 const videosByKey = new Map(tutorialGroups.flatMap((g) => g.videos).map((v) => [v.key, v]))
@@ -55,7 +56,7 @@ export default function SalesKitPage() {
         <h1 className="text-xl font-bold tracking-tight">Bahan jualan</h1>
         <p className="text-sm text-muted-foreground">Gambar resmi, caption, jawaban untuk calon pelanggan, dan demo cara pakai Loka Kasir. {canShare ? <>Kode <strong className="text-foreground">{profile.code}</strong> dan tautan pribadi Anda sudah disiapkan.</> : <>Mulai dari galeri dan tutorial. Tautan referral pribadi tersedia setelah akun aktif.</>}</p>
         <nav className="flex gap-2 overflow-x-auto pb-1 text-sm" aria-label="Bagian bahan jualan">
-          {[['galeri', 'Gambar siap unduh'], ['caption', 'Caption'], ['poin', 'Poin jualan'], ['tutorial', 'Demo & tutorial'], ['video', 'Semua video']].map(([id, label]) => (
+          {[['galeri', 'Gambar siap unduh'], ['caption', 'Caption'], ['poin', 'Poin jualan'], ['akun-demo', 'Akun demo'], ['tutorial', 'Demo & tutorial'], ['video', 'Semua video']].map(([id, label]) => (
             <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-border px-3 py-1.5 font-medium text-muted-foreground hover:text-foreground">{label}</a>
           ))}
         </nav>
@@ -105,6 +106,28 @@ export default function SalesKitPage() {
               <p className="mt-2 text-sm text-muted-foreground">{fill(o.a)}</p>
               <Button variant="ghost" size="sm" className="mt-1 -ml-3" onClick={() => void copyText(fill(o.a), 'Jawaban')}><Copy />Salin jawaban</Button>
             </details>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="akun-demo" title="Akun demo" description="Masuk ke akun ini saat memperagakan Loka Kasir ke calon pelanggan. Akun dipakai bersama semua mitra: kata sandi, email, PIN, dan karyawan bawaannya tidak bisa diubah.">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-primary/5 p-3 text-sm">
+          <span>Password semua akun: <strong className="font-mono">{DEMO_PASSWORD}</strong></span>
+          <span>PIN semua akun: <strong className="font-mono">{DEMO_PIN}</strong></span>
+          <Button size="sm" className="sm:ml-auto" onClick={() => void copyText(allDemoAccountsText(), 'Semua akun demo')}><Copy />Salin semua untuk WhatsApp</Button>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {demoAccounts.map((a) => (
+            <article key={a.owner} className="flex flex-col rounded-xl border border-border bg-background p-4">
+              <h3 className="text-sm font-semibold">{a.name}</h3>
+              <p className="text-xs text-muted-foreground">{a.type}</p>
+              <dl className="mt-2 flex-1 space-y-1 text-sm">
+                <div><dt className="inline text-muted-foreground">Pemilik: </dt><dd className="inline break-all font-mono text-xs">{a.owner}</dd></div>
+                {a.staff.map((s) => <div key={s.username}><dt className="inline text-muted-foreground">{s.role}: </dt><dd className="inline break-all font-mono text-xs">{s.username}</dd></div>)}
+                {a.note && <p className="break-all text-xs text-muted-foreground">{a.note}</p>}
+              </dl>
+              <Button variant="outline" size="sm" className="mt-3 self-start" onClick={() => void copyText(demoAccountText(a), `Akun ${a.name}`)}><Copy />Salin</Button>
+            </article>
           ))}
         </div>
       </Section>

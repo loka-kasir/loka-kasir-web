@@ -37,3 +37,19 @@ describe('bahan jualan mitra', () => {
     for (const g of tutorialGroups) for (const v of g.videos) expect(v.phone ?? v.tablet).toMatch(/^[\w-]{11}$/)
   })
 })
+
+describe('akun demo mitra', () => {
+  it('teks WhatsApp memuat semua akun, password, dan PIN', async () => {
+    const { allDemoAccountsText, demoAccounts, demoAccountText } = await import('./demoAccounts')
+    const all = allDemoAccountsText()
+    expect(all).toContain('*admin123*')
+    expect(all).toContain('*3214*')
+    for (const a of demoAccounts) {
+      expect(all).toContain(a.owner)
+      expect(a.owner).toMatch(/^demo\.[a-z]+@lokakasir\.id$/)
+      for (const s of a.staff) expect(all).toContain(s.username)
+      expect(demoAccountText(a)).toContain('admin123')
+    }
+    expect(new Set(demoAccounts.map((a) => a.owner)).size).toBe(demoAccounts.length)
+  })
+})
