@@ -28,7 +28,7 @@ async function fill(id: string, value: string) {
 }
 it('sends new partners directly to the kit after saving their separate sales session', async () => {
   vi.mocked(getSalesRecruitment).mockResolvedValue({ data: { status: true, data: { limit: 100, reserved: 1, remaining: 99, registration_open: true, terms_version: '2026-11-23' } } } as Awaited<ReturnType<typeof getSalesRecruitment>>)
-  vi.mocked(registerSales).mockResolvedValue({ data: { status: true, data: { status: 'pending' } } } as Awaited<ReturnType<typeof registerSales>>)
+  vi.mocked(registerSales).mockResolvedValue({ data: { status: true, data: { status: 'active' } } } as Awaited<ReturnType<typeof registerSales>>)
   vi.mocked(loginSales).mockResolvedValue({ data: { data: { token: 'new-sales-session' } } } as Awaited<ReturnType<typeof loginSales>>)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   await act(async () => { root.render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/mitra/daftar']}><Routes><Route path="/mitra/daftar" element={<SalesRegisterPage />} /><Route path="/mitra/bahan" element={<p>Materials ready</p>} /><Route path="/mitra" element={<p>Unexpected home redirect</p>} /></Routes></MemoryRouter></QueryClientProvider>); await settle() })

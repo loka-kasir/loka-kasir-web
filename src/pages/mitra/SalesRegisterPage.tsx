@@ -86,14 +86,14 @@ export default function SalesRegisterPage() {
         </section>
 
         <section className="self-start rounded-[24px] border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="sales-register-title">
-          {registered ? <div className="space-y-4 py-8"><Check className="size-12 rounded-full bg-success/10 p-2 text-success" /><h2 id="sales-register-title" className="text-2xl font-bold">Pendaftaran diterima.</h2><p className="text-sm leading-relaxed text-muted-foreground">Masuk dengan email dan kata sandi yang baru Anda buat untuk mengambil materi jualan. Tim Loka Kasir akan memverifikasi akun sebelum kode referral diaktifkan.</p><Button asChild className="w-full"><Link to="/mitra/login">Masuk ke portal mitra<ArrowRight /></Link></Button></div> : <>
+          {registered ? <div className="space-y-4 py-8"><Check className="size-12 rounded-full bg-success/10 p-2 text-success" /><h2 id="sales-register-title" className="text-2xl font-bold">Pendaftaran diterima.</h2><p className="text-sm leading-relaxed text-muted-foreground">Akun dan kode referral Anda sudah aktif. Masuk dengan email dan kata sandi yang baru Anda buat untuk mengambil materi jualan dan mulai membagikan kode.</p><Button asChild className="w-full"><Link to="/mitra/login">Masuk ke portal mitra<ArrowRight /></Link></Button></div> : <>
             <h2 id="sales-register-title" className="text-2xl font-bold tracking-tight">Daftar jadi mitra sales</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Buat akun, pelajari bahan jualan, lalu tunggu aktivasi dari tim Loka Kasir.</p>
             <div className="mt-5 rounded-xl bg-muted/60 p-3.5 text-sm" aria-live="polite">
               {quota.isPending ? <p className="text-muted-foreground">Memuat kuota pendaftaran…</p> : quota.isError ? <div className="flex items-center justify-between gap-3"><p className="text-muted-foreground">Kuota belum dapat dimuat.</p><button type="button" className="font-semibold text-primary underline" onClick={() => void quota.refetch()}>Coba lagi</button></div> : capacity && <>
                 <div className="flex items-center justify-between gap-3"><span className="font-semibold">{capacity.registration_open ? `${capacity.remaining} tempat tersedia` : 'Kuota pendaftaran penuh'}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{capacity.reserved}/{capacity.limit} terisi</span></div>
                 <div role="progressbar" aria-label="Kuota mitra terisi" aria-valuenow={Math.min(capacity.reserved, capacity.limit)} aria-valuemin={0} aria-valuemax={capacity.limit} className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, capacity.reserved / capacity.limit * 100)}%` }} /></div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Pendaftaran yang menunggu verifikasi sudah termasuk kuota.</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Mitra yang sudah terdaftar termasuk dalam kuota.</p>
               </>}
             </div>
             {capacity && !termsCurrent && <p role="alert" className="mt-3 text-sm text-destructive">Ketentuan program diperbarui. Muat ulang halaman untuk membacanya sebelum mendaftar.</p>}
@@ -111,7 +111,7 @@ export default function SalesRegisterPage() {
               {CAPTCHA_ENABLED && <Turnstile ref={captchaRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken('')} onError={() => setCaptchaToken('')} options={{ size: 'flexible' }} />}
               <Button type="submit" disabled={loading || !canRegister || !accepted || !captchaToken} className="h-12 w-full rounded-xl text-base font-semibold">{loading ? 'Mendaftarkan akun…' : capacity && !capacity.registration_open ? 'Kuota sudah penuh' : 'Daftar & buka materi jualan'}<ArrowRight size={18} /></Button>
             </Form>
-            <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0" /><p>Kode referral aktif setelah tim memeriksa rekening bank atas nama Anda. Data rekening dilengkapi bersama tim setelah pendaftaran. Kode dilarang dipakai untuk toko sendiri atau rekening pinjaman.</p></div>
+            <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0" /><p>Kode referral langsung aktif setelah mendaftar. Untuk pencairan komisi, lengkapi rekening bank atas nama Anda bersama tim. Kode dilarang dipakai untuk toko sendiri atau rekening pinjaman.</p></div>
             <div className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">Perlu tanya sebelum daftar? <a href={whatsappContactUrlWith('Halo Loka Kasir, saya ingin bertanya tentang pendaftaran mitra sales.')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><MessageCircle size={14} />Hubungi tim Loka Kasir</a></div>
           </>}
         </section>
