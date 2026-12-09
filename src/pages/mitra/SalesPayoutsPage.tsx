@@ -14,7 +14,7 @@ export default function SalesPayoutsPage() {
         <h1 className="text-xl font-bold tracking-tight">Pencairan</h1>
         <p className="mt-1 text-sm text-muted-foreground">Komisi yang siap dicairkan ditransfer setiap bulan sekitar tanggal 10, minimal Rp100.000.</p>
       </div>
-      {!profile.kyc_complete && <p className="rounded-xl border border-warning/20 bg-warning-subtle p-3 text-sm text-warning">Data KTP atau rekening Anda belum lengkap, jadi komisi belum bisa ditransfer. Kirim datanya ke tim Loka Kasir.</p>}
+      {!profile.kyc_complete && <p className="rounded-xl border border-warning/20 bg-warning-subtle p-3 text-sm text-warning">Data rekening Anda belum lengkap, jadi komisi belum bisa ditransfer. Kirim datanya ke tim Loka Kasir.</p>}
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <DataTable<SalesPayout>
           data={query.data ?? []}
