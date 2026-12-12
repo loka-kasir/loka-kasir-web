@@ -324,6 +324,32 @@ export interface PublicOrderCheck {
 export const getOrderCheck = (token: string) =>
   publicApi.get<ApiResponse<PublicOrderCheck>>(`/public/order-check/${token}`)
 
+/** Status unit di papan QR "Unit Kosong". */
+export type RentalBoardStatus = 'available' | 'in_use' | 'paused' | 'finishing' | 'pending' | 'reserved'
+
+export interface PublicRentalBoardUnit {
+  name: string
+  product: string | null
+  status: RentalBoardStatus
+  /** Perkiraan selesai paket berdurasi (jeda sudah dihitung). */
+  ends_at: string | null
+  /** Mulai main, untuk tarif per jam yang tidak punya ends_at. */
+  started_at: string | null
+}
+
+export interface PublicRentalBoard {
+  business_name: string
+  business_logo: string | null
+  outlet_name: string
+  server_time: string
+  available: number
+  units: PublicRentalBoardUnit[]
+}
+
+/** Semua unit sewa outlet dari QR "Unit Kosong" — tanpa autentikasi. */
+export const getRentalBoard = (token: string) =>
+  publicApi.get<ApiResponse<PublicRentalBoard>>(`/public/rental-board/${token}`)
+
 /** Buka detail pesanan dengan nomor nota/antrean atau nama lengkap pemesan. */
 export const lookupOrderCheck = (token: string, query: string) =>
   publicApi.post<ApiResponse<PublicOrderCheckLookup>>(`/public/order-check/${token}/lookup`, { query })

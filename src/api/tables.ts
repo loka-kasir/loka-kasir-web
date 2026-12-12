@@ -70,3 +70,16 @@ export const setTableFreeToday = (id: string, free: boolean) =>
 /** Pilih acak satu meja rental kosong di outlet dan gratiskan hari ini. */
 export const randomFreeTableToday = (outletId: string) =>
   api.post<ApiResponse<Table>>(`/table/outlet/${outletId}/random-free-today`)
+
+/** QR "Unit Kosong" outlet rental: satu link per outlet, dibuat saat pertama diminta. */
+export interface RentalBoardLink {
+  token: string
+  url: string
+}
+
+export const getRentalBoardLink = (outletId: string) =>
+  api.get<ApiResponse<RentalBoardLink>>(`/outlet/${outletId}/rental-board`)
+
+/** Ganti link QR "Unit Kosong"; QR lama yang sudah dicetak langsung mati. */
+export const regenerateRentalBoardLink = (outletId: string) =>
+  api.post<ApiResponse<RentalBoardLink>>(`/outlet/${outletId}/rental-board/regenerate`)

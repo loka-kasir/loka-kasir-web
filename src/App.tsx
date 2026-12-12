@@ -27,6 +27,7 @@ const PracticeSalePage = lazy(() => import('@/pages/PracticeSalePage'))
 const GetStartedPage       = lazy(() => import('@/pages/GetStartedPage'))
 const PublicMenuPage       = lazy(() => import('@/pages/public/PublicMenuPage'))
 const OrderCheckPage       = lazy(() => import('@/pages/public/OrderCheckPage'))
+const RentalBoardPage      = lazy(() => import('@/pages/public/RentalBoardPage'))
 const BalanceCheckPage     = lazy(() => import('@/pages/public/BalanceCheckPage'))
 const BalanceQrPage        = lazy(() => import('@/pages/public/BalanceQrPage'))
 const SignupPage           = lazy(() => import('@/pages/public/SignupPage'))
@@ -331,6 +332,18 @@ export default function App() {
           <ErrorBoundary>
             <Suspense fallback={<PageFallback />}>
               <OrderCheckPage />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+
+      {/* QR "Unit Kosong": pembeli melihat unit sewa (PS, biliar) yang kosong — no auth */}
+      <Route
+        path="/unit/:token"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<PageFallback />}>
+              <RentalBoardPage />
             </Suspense>
           </ErrorBoundary>
         }
