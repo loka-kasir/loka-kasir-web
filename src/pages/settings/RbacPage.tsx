@@ -86,10 +86,10 @@ const moduleLabels = (): Record<string, string> => ({
 
 /**
  * System roles that cannot be deleted — mirrors entity/role.go in the backend.
- * Order: OWNER, ADMIN, MANAGER, WAREHOUSE, STOCK_IN, KASIR, WAITERS, STAFF
+ * Order: OWNER, ADMIN, MANAGER, WAREHOUSE, STOCK_IN, KASIR, WAITERS, STAFF, KITCHEN, SCALE
  */
 const SYSTEM_ROLE_CODES = [
-  'OWNER', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'STOCK_IN', 'KASIR', 'WAITERS', 'STAFF', 'KITCHEN',
+  'OWNER', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'STOCK_IN', 'KASIR', 'WAITERS', 'STAFF', 'KITCHEN', 'SCALE',
 ]
 
 const ROLE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
@@ -101,6 +101,7 @@ const ROLE_COLORS: Record<string, { bg: string; text: string; border: string }> 
   KASIR:     { bg: 'bg-green-50 dark:bg-green-500/10',   text: 'text-green-700 dark:text-green-400',   border: 'border-green-200 dark:border-green-500/20'  },
   WAITERS:   { bg: 'bg-orange-50 dark:bg-orange-500/10',  text: 'text-orange-700 dark:text-orange-400',  border: 'border-orange-200 dark:border-orange-500/20' },
   STAFF:     { bg: 'bg-muted',    text: 'text-muted-foreground',    border: 'border-border'   },
+  SCALE:     { bg: 'bg-lime-50 dark:bg-lime-500/10',    text: 'text-lime-700 dark:text-lime-400',    border: 'border-lime-200 dark:border-lime-500/20'   },
 }
 
 function roleColor(code?: string) {
