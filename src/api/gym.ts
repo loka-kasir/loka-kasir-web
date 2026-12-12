@@ -155,12 +155,15 @@ export interface SignupSettings {
   coaches: SignupCoach[]
 }
 
-/** Tarif honor coach: per pertemuan paket (ACCESS) atau per kelas (CLASS). */
+/** Tarif honor coach: paket (ACCESS) per pertemuan atau per murid hadir,
+ *  atau per kelas (CLASS). */
 export interface SessionRate {
   target_type: 'ACCESS' | 'CLASS'
   target_id: string
   name?: string
   rate: number
+  /** Paket saja. Server lama tidak mengirimnya: anggap MEETING. */
+  rate_basis?: 'MEETING' | 'STUDENT'
   meeting_minutes: number
   late_penalty: number
   late_after_minutes: number
