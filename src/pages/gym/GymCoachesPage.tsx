@@ -47,8 +47,9 @@ export default function GymCoachesPage() {
   )
 }
 
-/** Tarif honor coach per pertemuan paket private dan per kelas terjadwal
- *  (PUT /payroll/session-rates mengganti seluruh daftar; hanya pemilik). */
+/** Tarif honor coach per paket private (per pertemuan atau per murid hadir)
+ *  dan per kelas terjadwal (PUT /payroll/session-rates mengganti seluruh
+ *  daftar; hanya pemilik). */
 function SessionRatesEditor() {
   const { data } = useQuery({ queryKey: ['payroll-session-rates'], queryFn: getSessionRates })
   return data ? <RatesForm data={data} /> : null
@@ -65,7 +66,7 @@ function RatesForm({ data }: { data: SessionRates }) {
   const rateOf = (type: SessionRate['target_type'], id: string) => rates.find(r => r.target_type === type && r.target_id === id)
   const set = (type: SessionRate['target_type'], id: string, patch: Partial<SessionRate>) => setRates(rs => {
     const cur = rs.find(r => r.target_type === type && r.target_id === id)
-    const base: SessionRate = cur ?? { target_type: type, target_id: id, rate: 0, meeting_minutes: 60, late_penalty: 0, late_after_minutes: 0 }
+    const base: SessionRate = cur ?? { target_type: type, target_id: id, rate: 0, rate_basis: 'MEETING', meeting_minutes: 60, late_penalty: 0, late_after_minutes: 0 }
     return [...rs.filter(r => r !== cur), { ...base, ...patch }]
   })
   const row = (type: SessionRate['target_type'], o: { id: string; name: string }) => {
@@ -76,8 +77,11 @@ function RatesForm({ data }: { data: SessionRates }) {
         <NumericInput type="number" min={0} className={inputCls} placeholder={t('gmRate')} value={r?.rate ?? 0}
           onChange={e => set(type, o.id, { rate: Number(e.target.value) })} />
         {type === 'ACCESS' ? (
-          <NumericInput type="number" min={1} className={inputCls} value={r?.meeting_minutes ?? 60} title={t('gmMeetingMinutes')}
-            onChange={e => set(type, o.id, { meeting_minutes: Number(e.target.value) })} />
+          <select className={inputCls} value={r?.rate_basis ?? 'MEETING'} title={t('gmRateBasis')} data-rate-basis
+            onChange={e => set(type, o.id, { rate_basis: e.target.value as 'MEETING' | 'STUDENT' })}>
+            <option value="MEETING">{t('gmRateBasisMeeting')}</option>
+            <option value="STUDENT">{t('gmRateBasisStudent')}</option>
+          </select>
         ) : (
           <NumericInput type="number" min={0} className={inputCls} value={r?.late_penalty ?? 0} title={t('gmLatePenalty')}
             onChange={e => set(type, o.id, { late_penalty: Number(e.target.value) })} />
@@ -85,6 +89,9 @@ function RatesForm({ data }: { data: SessionRates }) {
         {type === 'CLASS' ? (
           <NumericInput type="number" min={0} className={inputCls} value={r?.late_after_minutes ?? 0} title={t('gmLateAfter')}
             onChange={e => set(type, o.id, { late_after_minutes: Number(e.target.value) })} />
+        ) : (r?.rate_basis ?? 'MEETING') === 'MEETING' ? (
+          <NumericInput type="number" min={1} className={inputCls} value={r?.meeting_minutes ?? 60} title={t('gmMeetingMinutes')}
+            onChange={e => set(type, o.id, { meeting_minutes: Number(e.target.value) })} />
         ) : <span />}
       </div>
     )
@@ -97,7 +104,7 @@ function RatesForm({ data }: { data: SessionRates }) {
       </div>
       {data.accesses.length > 0 && (
         <div className="hidden gap-2 text-xs font-semibold uppercase text-muted-foreground md:grid md:grid-cols-[1fr_160px_160px_160px]">
-          <span>{t('gmRatesPackages')}</span><span>{t('gmRate')}</span><span>{t('gmMeetingMinutes')}</span><span />
+          <span>{t('gmRatesPackages')}</span><span>{t('gmRate')}</span><span>{t('gmRateBasis')}</span><span>{t('gmMeetingMinutes')}</span>
         </div>
       )}
       {data.accesses.map(o => row('ACCESS', o))}

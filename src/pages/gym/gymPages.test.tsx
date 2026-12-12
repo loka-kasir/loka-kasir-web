@@ -26,12 +26,25 @@ vi.mock('@/api/gym', async (orig) => ({
   setGymPrivateSlots: vi.fn(async () => ({})),
   getSignupSettings: vi.fn(async () => ({ bank_name: 'BCA', account_number: '123', account_holder: 'Athena',
     coaches: [{ id: 'e1', name: 'coach andi', visible: true }, { id: 'e2', name: 'coach bela', visible: false }] })),
+  getCoachRecap: vi.fn(async () => []),
+  getSessionRates: vi.fn(async () => ({
+    rates: [
+      { target_type: 'ACCESS', target_id: 'p2', name: 'private 2', rate: 45000, rate_basis: 'STUDENT', meeting_minutes: 60, late_penalty: 0, late_after_minutes: 0 },
+      // Server lama: tanpa rate_basis.
+      { target_type: 'ACCESS', target_id: 'p1', name: 'private 1', rate: 65000, meeting_minutes: 60, late_penalty: 0, late_after_minutes: 0 },
+    ],
+    accesses: [{ id: 'p1', name: 'private 1' }, { id: 'p2', name: 'private 2' }],
+    classes: [],
+  })),
+  saveSessionRates: vi.fn(async () => ({ rates: [], accesses: [], classes: [] })),
 }))
 
 const api = await import('@/api/gym')
 const { default: GymMembersPage } = await import('./GymMembersPage')
 const { default: GymMemberDetailPage } = await import('./GymMemberDetailPage')
 const { default: GymSignupSettingsPage } = await import('./GymSignupSettingsPage')
+const { default: GymCoachesPage } = await import('./GymCoachesPage')
+const { useAuthStore } = await import('@/store/authStore')
 
 const detail: MemberDetail = {
   customer_id: 'c1', name: 'raka pratama', phone: '0813', card_code: 'ZQWX', photo_url: null,
@@ -90,4 +103,21 @@ it('pengaturan daftar online: rekening dan coach yang tampil', async () => {
   const boxes = host.querySelectorAll<HTMLInputElement>('[data-signup-coach] input')
   expect([...boxes].map(b => b.checked)).toEqual([true, false])
   expect(host.querySelector<HTMLInputElement>('input')!.value).toBe('BCA')
+})
+
+it('tarif honor: paket per murid hadir tampil dan terkirim', async () => {
+  useAuthStore.setState({ user: { role: { code: 'OWNER' } } } as never)
+  await mount('/gym/coaches', '/gym/coaches', <GymCoachesPage />)
+  const selects = host.querySelectorAll<HTMLSelectElement>('[data-rate-basis]')
+  // Urutan baris = urutan paket: private 1 (server lama → per pertemuan), private 2 (per murid).
+  expect([...selects].map(s => s.value)).toEqual(['MEETING', 'STUDENT'])
+  // Ubah private 1 ke per murid hadir, lalu simpan.
+  await act(async () => {
+    selects[0].value = 'STUDENT'
+    selects[0].dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const save = host.querySelector<HTMLButtonElement>('[data-session-rates] > button')!
+  await act(async () => { save.click(); await tick() })
+  const sent = vi.mocked(api.saveSessionRates).mock.calls[0][0]
+  expect(Object.fromEntries(sent.map(r => [r.target_id, r.rate_basis]))).toEqual({ p1: 'STUDENT', p2: 'STUDENT' })
 })
