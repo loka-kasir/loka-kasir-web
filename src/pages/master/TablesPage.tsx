@@ -1,10 +1,11 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Clock, LayoutGrid, List, GitBranch, QrCode, BookmarkCheck, BookmarkX, CheckCheck, Gift, Dices } from 'lucide-react'
+import { Plus, Clock, LayoutGrid, List, GitBranch, QrCode, BookmarkCheck, BookmarkX, CheckCheck, Gift, Dices, Gamepad2 } from 'lucide-react'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import TableQrModal from '@/components/tables/TableQrModal'
 import RentalPromoModal from '@/components/tables/RentalPromoModal'
+import RentalBoardQrModal from '@/components/tables/RentalBoardQrModal'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
@@ -66,6 +67,7 @@ export default function TablesPage() {
   const [tableNumber, setTableNumber] = useState('')
   const [qrTable, setQrTable] = useState<Table | null>(null)
   const [promoTable, setPromoTable] = useState<Table | null>(null)
+  const [showBoardQr, setShowBoardQr] = useState(false)
   // Meja gratis hari ini: sesi pertama di meja itu tercatat gratis, dan QR
   // mejanya memberi tahu pelanggan. Pemilik memilihnya (acak) tiap hari.
   const freeTodayMut = useMutation({
@@ -275,6 +277,8 @@ export default function TablesPage() {
 
   const isPending = createMut.isPending || updateMut.isPending
   const selectedOutletName = outlets.find(o => o.id === selectedOutletId)?.name
+  // QR Unit Kosong hanya berguna di outlet yang punya unit sewa.
+  const hasRentalUnits = tables.some((row) => row.kind === 'RENTAL')
 
   return (
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
@@ -319,6 +323,16 @@ export default function TablesPage() {
             <p className="text-sm text-muted-foreground ml-auto shrink-0">
               {t('totalColon')} <span className="font-semibold text-foreground">{pagination?.total ?? 0}</span>
             </p>
+            {hasRentalUnits && (
+              <button
+                onClick={() => setShowBoardQr(true)}
+                disabled={!selectedOutletId}
+                title={t('ubQrHint')}
+                className="flex items-center gap-2 px-3 py-2 border border-border text-sm font-medium rounded-xl hover:bg-muted disabled:opacity-50 transition shrink-0"
+              >
+                <Gamepad2 size={15} /> {t('ubQrAction')}
+              </button>
+            )}
             {canManageRentalPromos && (
               <button
                 onClick={() => randomFreeMut.mutate()}
@@ -483,6 +497,9 @@ export default function TablesPage() {
       </Modal>
 
       {canManageRentalPromos && promoTable && <RentalPromoModal tableId={promoTable.id} rentalProductIds={promoTable.rental_product_ids?.length ? promoTable.rental_product_ids : promoTable.rental_product_id ? [promoTable.rental_product_id] : []} onClose={() => setPromoTable(null)} />}
+      {showBoardQr && selectedOutletId && (
+        <RentalBoardQrModal outletId={selectedOutletId} outletName={selectedOutletName} onClose={() => setShowBoardQr(false)} />
+      )}
       {qrTable && (
         <TableQrModal
           table={qrTable}
