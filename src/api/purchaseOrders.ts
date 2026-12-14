@@ -38,6 +38,9 @@ export interface ReceivePOPayload {
   items: ReceiveItemPayload[]
   /** Harga modal produk diganti harga beli. Bawaan server: ya. */
   update_cost?: boolean
+  /** YYYY-MM-DD; kosong/hari ini = saat ini. Tanggal lampau mencatat stok,
+   *  hutang, dan jurnal pembelian pada tanggal itu (bukan sebelum tanggal PO). */
+  received_date?: string
 }
 
 export interface RestockSuggestion {

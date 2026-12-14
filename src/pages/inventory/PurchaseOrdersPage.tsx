@@ -763,6 +763,9 @@ function ViewPOModal({
   const [receiveCosts, setReceiveCosts] = useState<Record<string, string>>({})
   const [receiveUnits, setReceiveUnits] = useState<Record<string, string>>({})
   const [updateCost, setUpdateCost] = useState(true)
+  // Tanggal barang datang; bawaan hari ini. PO bertanggal lampau yang baru
+  // dicatat sekarang perlu tanggal aslinya supaya Neraca per tanggal itu benar.
+  const [receivedDate, setReceivedDate] = useState(() => todayISODate())
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['purchase-order', poId],
@@ -774,8 +777,8 @@ function ViewPOModal({
   const hasProducts = po?.items.some(isProductItem) ?? false
 
   const receiveMut = useMutation({
-    mutationFn: ({ id, items, update_cost }: { id: string; items: ReceiveItemPayload[]; update_cost?: boolean }) =>
-      receivePurchaseOrder(id, { items, update_cost }),
+    mutationFn: ({ id, items, update_cost, received_date }: { id: string; items: ReceiveItemPayload[]; update_cost?: boolean; received_date?: string }) =>
+      receivePurchaseOrder(id, { items, update_cost, received_date }),
     onSuccess: () => {
       toast.success(t('poReceived'))
       qc.invalidateQueries({ queryKey: ['purchase-order', poId] })
@@ -820,6 +823,7 @@ function ViewPOModal({
       id: po.id,
       items: items.filter(item => item.quantity_received > 0),
       update_cost: hasProducts ? updateCost : undefined,
+      received_date: receivedDate || undefined,
     })
   }
 
@@ -840,6 +844,7 @@ function ViewPOModal({
     setReceiveQtys(qtys)
     setReceiveCosts(costs)
     setUpdateCost(true)
+    setReceivedDate(todayISODate())
     setShowReceive(true)
   }
 
@@ -1070,6 +1075,18 @@ function ViewPOModal({
                   )
                 })}
               </div>
+              <label className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 border-t border-border">
+                <span className="text-sm font-medium text-foreground">{t('poReceivedDate')}</span>
+                <input
+                  type="date"
+                  value={receivedDate}
+                  min={po.order_date?.slice(0, 10)}
+                  max={todayISODate()}
+                  onChange={(e) => setReceivedDate(e.target.value)}
+                  className="px-3 py-1.5 text-sm rounded-lg border border-border bg-card text-foreground"
+                />
+                <span className="basis-full text-xs text-muted-foreground">{t('poReceivedDateHint')}</span>
+              </label>
               {hasProducts && (
                 <label className="flex items-start gap-3 px-4 py-3 border-t border-border cursor-pointer">
                   <input
