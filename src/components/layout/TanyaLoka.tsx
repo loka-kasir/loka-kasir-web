@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { GripHorizontal, GripVertical, MessageCircle, RotateCcw, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { whatsappContactUrl } from '@/lib/constants'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { floatingChatStyle, useTanyaLokaPosition } from './useTanyaLokaPosition'
@@ -147,9 +146,6 @@ export default function TanyaLoka() {
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-3 text-sm font-semibold text-primary underline underline-offset-2">
                   <a href={supportOrigin + '/panduan'} target="_blank" rel="noopener noreferrer">
                     {t('supportChatOpenGuide')}
-                  </a>
-                  <a href={whatsappContactUrl()} target="_blank" rel="noopener noreferrer">
-                    WhatsApp
                   </a>
                 </div>
               </div>
