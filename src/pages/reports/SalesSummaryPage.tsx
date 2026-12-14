@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
-import { BadgePercent, DollarSign, Download, Info, Landmark, Receipt } from 'lucide-react'
+import { BadgePercent, DollarSign, Download, Info, Landmark, ListOrdered, Receipt } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { DataTable } from '@/components/ui/Table'
 import ReportDateRange from '@/components/reports/ReportDateRange'
 import {
-  getSalesSummary, SALES_SUMMARY_GROUPS,
-  type SalesSummaryGroup, type SalesSummaryRow,
+  getSalesItems, getSalesSummary, SALES_SUMMARY_GROUPS,
+  type SalesItemRow, type SalesSummaryGroup, type SalesSummaryRow,
 } from '@/api/salesReports'
 import { useOutletStore } from '@/store/outletStore'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
 import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { businessTodayISO, isReportDate } from '@/lib/reportRange'
@@ -25,6 +26,7 @@ const GROUP_LABEL: Record<SalesSummaryGroup, MessageKey> = {
   outlet: 'ssmGroupOutlet',
   terminal: 'ssmGroupTerminal',
   cashier: 'ssmGroupCashier',
+  product: 'ssmGroupProduct',
   category: 'ssmGroupCategory',
   customer: 'ssmGroupCustomer',
   payment: 'ssmGroupPayment',
@@ -39,6 +41,7 @@ const NONE_LABEL: Record<Exclude<SalesSummaryGroup, 'day' | 'hour'>, MessageKey>
   terminal: 'ssmNoneTerminal',
   cashier: 'ssmNoneCashier',
   customer: 'ssmNoneCustomer',
+  product: 'ssmNoneProduct',
   category: 'ssmNoneCategory',
   order_type: 'ssmNoneOrderType',
   channel: 'ssmNoneChannel',
@@ -51,6 +54,7 @@ const CSV_SLUG: Record<SalesSummaryGroup, string> = {
   outlet: 'outlet',
   terminal: 'perangkat',
   cashier: 'kasir',
+  product: 'produk',
   category: 'kategori',
   customer: 'pelanggan',
   payment: 'metode-bayar',
@@ -74,6 +78,37 @@ const exportButtonClass =
   'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 const pct = (value: number) => `${value.toFixed(1)}%`
+
+const ITEM_TYPE_LABEL: Record<string, MessageKey> = {
+  PRODUCT: 'sicTypeProduct',
+  VARIANT: 'sicTypeProduct',
+  BUNDLE: 'sicTypeBundle',
+  CUSTOM: 'sicTypeCustom',
+  BOOKING: 'sicTypeBooking',
+}
+
+/** Baris CSV Rincian Item: satu barang di satu nota. */
+function salesItemCsvRow(r: SalesItemRow) {
+  const type = ITEM_TYPE_LABEL[r.item_type]
+  return {
+    [t('rcpColBill')]: r.bill_number,
+    [t('rcpColTime')]: formatDateTime(r.created_at),
+    [t('labelOutlet')]: r.outlet_name,
+    [t('labelCashier')]: r.cashier_name,
+    [t('rcpColCustomer')]: r.customer_name || t('rcpWalkIn'),
+    [t('sicType')]: type ? t(type) : r.item_type,
+    [t('sicItem')]: r.name,
+    [t('ssmGroupCategory')]: r.category,
+    [t('sicQty')]: Math.round(r.qty * 1000) / 1000,
+    [t('sicUnit')]: r.unit,
+    [t('sicPrice')]: r.unit_price,
+    [t('labelDiscount')]: r.discount,
+    [t('sicSubtotal')]: r.subtotal,
+    [t('labelTax')]: r.tax,
+    [t('labelTotal')]: r.total,
+    [t('sicNote')]: r.note,
+  }
+}
 
 export default function SalesSummaryPage() {
   const { selected: selectedOutlet } = useOutletStore()
@@ -103,6 +138,27 @@ export default function SalesSummaryPage() {
   // Baris TOTAL ditulis dari `totals` server, bukan dijumlah ulang: di
   // kategori & metode bayar satu nota muncul di beberapa baris, jadi jumlah
   // kolom "nota" akan melebihi jumlah nota yang sebenarnya.
+  // Rincian diminta saat tombol ditekan, bukan ikut dimuat bersama tabel:
+  // isinya bisa puluhan ribu baris dan tidak bergantung pada pengelompokan.
+  const [exportingItems, setExportingItems] = useState(false)
+  const handleExportItems = async () => {
+    setExportingItems(true)
+    try {
+      const res = await getSalesItems({ start_date: range.from, end_date: range.to, outlet_id: selectedOutlet?.id })
+      const report = res.data.data
+      if (!report?.items.length) {
+        toast(t('ssmItemsEmpty'))
+        return
+      }
+      exportToCSV(report.items.map(salesItemCsvRow), csvFilename(`rincian-item-${range.from}-${range.to}`), { withTotal: false })
+      if (report.truncated) toast.error(t('ssmItemsTruncated', { count: report.items.length }), { duration: 8000 })
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setExportingItems(false)
+    }
+  }
+
   const handleExport = () => {
     if (!totals) return
     const groupCol = t(GROUP_LABEL[group])
@@ -184,6 +240,10 @@ export default function SalesSummaryPage() {
             <button type="button" onClick={handleExport} disabled={!rows.length} className={exportButtonClass}>
               <Download size={14} />
               {t('exportCsv')}
+            </button>
+            <button type="button" onClick={handleExportItems} disabled={exportingItems || !totals?.transaction_count} className={exportButtonClass}>
+              <ListOrdered size={14} />
+              {t('ssmExportItems')}
             </button>
           </div>
           <DataTable

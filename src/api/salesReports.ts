@@ -52,7 +52,7 @@ export const getReceiptProfit = (params: ReceiptProfitParams) =>
 // ── Ringkasan Penjualan ──────────────────────────────────────────────────────
 
 export const SALES_SUMMARY_GROUPS = [
-  'day', 'hour', 'outlet', 'terminal', 'cashier', 'category', 'customer', 'payment', 'order_type', 'channel',
+  'day', 'hour', 'outlet', 'terminal', 'cashier', 'product', 'category', 'customer', 'payment', 'order_type', 'channel',
 ] as const
 export type SalesSummaryGroup = (typeof SALES_SUMMARY_GROUPS)[number]
 
@@ -80,7 +80,7 @@ export interface SalesSummaryReport {
   end_date: string
   totals: SalesSummaryFigures
   rows: SalesSummaryRow[]
-  /** Kategori & metode bayar membagi satu nota ke beberapa baris. */
+  /** Produk, kategori & metode bayar membagi satu nota ke beberapa baris. */
   overlapping_counts: boolean
 }
 
@@ -91,3 +91,40 @@ export async function getSalesSummary(params: Range & { group_by: SalesSummaryGr
   }
   return response
 }
+
+// ── Rincian Item Penjualan ───────────────────────────────────────────────────
+
+export interface SalesItemRow {
+  bill_number: string
+  created_at: string
+  outlet_name: string
+  cashier_name: string
+  customer_name: string
+  item_type: 'PRODUCT' | 'VARIANT' | 'BUNDLE' | 'CUSTOM' | 'BOOKING' | string
+  name: string
+  category: string
+  /** Kiloan sudah dalam kg, dengan `unit_price` per kg. */
+  qty: number
+  unit: string
+  /** Harga jual per unit sebelum diskon. */
+  unit_price: number
+  /** Diskon barang untuk seluruh baris. */
+  discount: number
+  /** total − pajak. */
+  subtotal: number
+  tax: number
+  total: number
+  note: string
+}
+
+export interface SalesItemsReport {
+  start_date: string
+  end_date: string
+  items: SalesItemRow[]
+  /** Melebihi batas satu unduhan: hanya baris-baris pertama yang dikirim. */
+  truncated: boolean
+}
+
+/** Satu baris per barang per nota terjual — saringan nota sama dengan Ringkasan Penjualan. */
+export const getSalesItems = (params: Range) =>
+  api.get<ApiResponse<SalesItemsReport>>('/sales-report/items', { params })
