@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, Download, Info, Landmark, Printer, Scale, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
@@ -21,7 +21,12 @@ import { t } from '@/lib/i18n'
  */
 export default function BalanceSheetPage() {
   const navigate = useNavigate()
-  const [asOf, setAsOf] = useState(() => todayISODate())
+  const [searchParams] = useSearchParams()
+  // ?as_of= dari tautan Nilai Persediaan, supaya tanggalnya langsung sama.
+  const [asOf, setAsOf] = useState(() => {
+    const fromUrl = searchParams.get('as_of') ?? ''
+    return /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayISODate()
+  })
   const [printing, setPrinting] = useState(false)
   const stopPrinting = useCallback(() => setPrinting(false), [])
 

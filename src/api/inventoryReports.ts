@@ -46,8 +46,19 @@ export interface InventoryValuationCategory {
   value: number
 }
 
+/** Saldo perkiraan Persediaan di pembukuan per tanggal yang sama. */
+export interface InventoryLedgerBalance {
+  as_of: string
+  accounts: { role: 'inventory_goods' | 'inventory_raw'; account_id: string; code: string; name: string; balance: number }[]
+  total: number
+}
+
 export interface InventoryValuationReport {
   outlet_id: string | null
+  /** Terisi bila stok dihitung per akhir hari lampau; null = stok sekarang. */
+  as_of: string | null
+  /** Hanya untuk pemegang laporan keuangan dan bila semua outlet. */
+  ledger: InventoryLedgerBalance | null
   generated_at: string
   summary: {
     /** Produk milik toko + bahan baku; barang titipan di luar. */
@@ -66,7 +77,7 @@ export interface InventoryValuationReport {
   raw_materials: InventoryValuationRawMaterial[]
 }
 
-export const getInventoryValuation = (params?: { outlet_id?: string }) =>
+export const getInventoryValuation = (params?: { outlet_id?: string; as_of?: string }) =>
   api.get<ApiResponse<InventoryValuationReport>>('/inventory-report/valuation', { params })
 
 export interface StockCardEntry {

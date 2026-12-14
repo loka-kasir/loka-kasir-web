@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Boxes, Download, HandHeart, HelpCircle, Info, Package, Search, Warehouse } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlertTriangle, Boxes, CheckCircle2, Download, HandHeart, HelpCircle, Info, Package, Scale, Search, Warehouse } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -11,7 +12,8 @@ import {
   type InventoryValuationRawMaterial,
 } from '@/api/inventoryReports'
 import { useOutletStore } from '@/store/outletStore'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, todayISODate } from '@/lib/utils'
+import { formatAccDate } from '@/lib/accounting'
 import { formatQuantity, formatStockQuantity, pricePerWeightUnit, weightUnitLabel, weightUnitScale } from '@/lib/money'
 import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
@@ -49,12 +51,19 @@ export default function InventoryValuationPage() {
   // '' = semua kategori; '__none__' = tanpa kategori.
   const [categoryId, setCategoryId] = useState('')
   const [shown, setShown] = useState(PAGE)
+  // Tanggal kosong atau hari ini = stok sekarang; tanggal lampau = stok per
+  // akhir hari itu (dihitung mundur di server dari mutasi stok).
+  const today = todayISODate()
+  const [asOf, setAsOf] = useState(today)
+  const pastDate = asOf !== '' && asOf < today ? asOf : undefined
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['inventory-valuation', selectedOutlet?.id ?? null],
-    queryFn: () => getInventoryValuation({ outlet_id: selectedOutlet?.id }),
+    queryKey: ['inventory-valuation', selectedOutlet?.id ?? null, pastDate ?? null],
+    queryFn: () => getInventoryValuation({ outlet_id: selectedOutlet?.id, as_of: pastDate }),
     select: (res) => res.data.data,
   })
+  const ledger = data?.ledger ?? null
+  const ledgerDiff = ledger && data ? Math.round((data.summary.total_value - ledger.total) * 100) / 100 : 0
 
   const summary = data?.summary
   const q = search.trim().toLowerCase()
@@ -105,7 +114,7 @@ export default function InventoryValuationPage() {
     const total = Object.fromEntries(Object.keys(rows[0]).map((k) => [k, '' as string | number]))
     total[t('ivrColCategory')] = t('exportTotalRow')
     total[t('ivrColValue')] = summary.total_value
-    exportToCSV([...rows, total], csvFilename('nilai-persediaan'), { withTotal: false })
+    exportToCSV([...rows, total], csvFilename(data?.as_of ? `nilai-persediaan-${data.as_of}` : 'nilai-persediaan'), { withTotal: false })
   }
 
   const columns = [
@@ -201,6 +210,27 @@ export default function InventoryValuationPage() {
       />
 
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-muted-foreground">{t('ivrAsOfLabel')}</span>
+            <input
+              type="date"
+              value={asOf}
+              max={today}
+              onChange={(e) => { setAsOf(e.target.value); setShown(PAGE) }}
+              className="px-3 py-1.5 text-sm rounded-lg border border-border bg-card text-foreground"
+            />
+          </label>
+          {pastDate && (
+            <button type="button" onClick={() => setAsOf(today)} className="px-3 py-1.5 text-sm font-medium text-primary hover:underline">
+              {t('ivrAsOfToday')}
+            </button>
+          )}
+          <p className="text-xs text-muted-foreground pb-2">
+            {data?.as_of ? t('ivrAsOfShowing', { date: formatAccDate(data.as_of) }) : t('ivrAsOfNow')}
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard title={t('ivrTotalValue')} value={formatCurrency(summary?.total_value ?? 0)} icon={<Warehouse size={18} />} color="blue" loading={isLoading} />
           <StatCard title={t('ivrProductValue')} value={formatCurrency(productValue)} icon={<Package size={18} />} color="green" loading={isLoading} />
@@ -221,6 +251,43 @@ export default function InventoryValuationPage() {
         )}
         {(summary?.negative_stock_count ?? 0) > 0 && (
           <Note tone="warning" icon={<AlertTriangle size={16} />}>{t('ivrNegativeWarn', { count: summary?.negative_stock_count ?? 0 })}</Note>
+        )}
+        {ledger && summary && (
+          <div className="bg-card rounded-2xl border border-border p-5 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2">
+                <Scale size={16} className="mt-0.5 text-muted-foreground shrink-0" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{t('ivrLedgerTitle')}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{t('ivrLedgerDesc', { date: formatAccDate(ledger.as_of) })}</p>
+                </div>
+              </div>
+              <Link to={`/accounting/balance-sheet?as_of=${ledger.as_of}`} className="text-xs font-medium text-primary hover:underline shrink-0">
+                {t('ivrLedgerOpen')}
+              </Link>
+            </div>
+            <div className="divide-y divide-border text-sm">
+              <div className="flex justify-between py-2">
+                <span className="text-muted-foreground">{t('ivrLedgerStock')}</span>
+                <span className="font-semibold text-foreground">{formatCurrency(summary.total_value)}</span>
+              </div>
+              {ledger.accounts.map((a) => (
+                <div key={a.account_id} className="flex justify-between py-2">
+                  <span className="text-muted-foreground">{t('ivrLedgerAccount', { code: a.code, name: a.name })}</span>
+                  <span className="font-semibold text-foreground">{formatCurrency(a.balance)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between py-2">
+                <span className="font-medium text-foreground">{t('ivrLedgerDiff')}</span>
+                <span className={`font-semibold ${Math.abs(ledgerDiff) < 1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
+                  {formatCurrency(ledgerDiff)}
+                </span>
+              </div>
+            </div>
+            {Math.abs(ledgerDiff) < 1
+              ? <p className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={14} />{t('ivrLedgerMatch')}</p>
+              : <p className="text-xs leading-relaxed text-muted-foreground">{t('ivrLedgerDiffHint')}</p>}
+          </div>
         )}
         {(summary?.consignment_count ?? 0) > 0 && (
           <Note tone="muted" icon={<HandHeart size={16} />}>
@@ -308,7 +375,7 @@ export default function InventoryValuationPage() {
           </div>
         )}
 
-        <Note tone="muted" icon={<Info size={16} />}>{t('ivrNote')}</Note>
+        <Note tone="muted" icon={<Info size={16} />}>{data?.as_of ? `${t('ivrNote')} ${t('ivrAsOfNote')}` : t('ivrNote')}</Note>
       </div>
     </div>
   )
