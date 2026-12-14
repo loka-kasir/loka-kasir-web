@@ -15,6 +15,8 @@ export interface CashAccount {
   account_number: string | null
   account_holder: string | null
   opening_balance: number
+  /** "YYYY-MM-DD" saldo awal berlaku; null = sejak akun dibuat. Server lama tidak mengirimnya. */
+  opening_date?: string | null
   is_active: boolean
   sort_order: number
   /** null bila pemanggil tidak memegang finance.cash_book. */
@@ -29,6 +31,8 @@ export interface CashAccountPayload {
   account_number?: string | null
   account_holder?: string | null
   opening_balance?: number
+  /** "" = kembali ke tanggal akun dibuat. */
+  opening_date?: string
   is_active?: boolean
 }
 

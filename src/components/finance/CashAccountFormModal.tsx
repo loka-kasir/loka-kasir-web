@@ -8,7 +8,7 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 import Switch from '@/components/ui/Switch'
 import { createCashAccount, updateCashAccount } from '@/api/cashAccounts'
 import type { CashAccount, CashAccountKind, CashAccountPayload } from '@/api/cashAccounts'
-import { getErrorMessage } from '@/lib/utils'
+import { getErrorMessage, todayISODate } from '@/lib/utils'
 import { parseNumericInput } from '@/lib/materialUnits'
 import { activeMoney } from '@/lib/money'
 import { t } from '@/lib/i18n'
@@ -28,6 +28,7 @@ export default function CashAccountFormModal({ account, onClose, onSaved }: {
   const [accountNumber, setAccountNumber] = useState(account?.account_number ?? '')
   const [holder, setHolder] = useState(account?.account_holder ?? '')
   const [opening, setOpening] = useState(String(account?.opening_balance ?? 0))
+  const [openingDate, setOpeningDate] = useState(account?.opening_date ?? '')
   const [active, setActive] = useState(account?.is_active ?? true)
 
   const payload = (): CashAccountPayload => {
@@ -39,6 +40,7 @@ export default function CashAccountFormModal({ account, onClose, onSaved }: {
       account_number: bank ? accountNumber.trim() || null : null,
       account_holder: bank ? holder.trim() || null : null,
       opening_balance: parseNumericInput(opening) || 0,
+      opening_date: openingDate,
       is_active: active,
     }
   }
@@ -91,6 +93,11 @@ export default function CashAccountFormModal({ account, onClose, onSaved }: {
           <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccOpeningBalance')} ({activeMoney().currency})</label>
           <NumericInput min={0} step="any" value={opening} onChange={event => setOpening(event.target.value)} className={inputClass} />
           <p className="mt-1 text-xs text-muted-foreground">{t('cashAccOpeningBalanceHint')}</p>
+        </div>
+        <div>
+          <label htmlFor="cash-opening-date" className="block text-sm font-medium text-foreground mb-1">{t('cashAccOpeningDate')}</label>
+          <input id="cash-opening-date" type="date" value={openingDate} max={todayISODate()} onChange={event => setOpeningDate(event.target.value)} className={inputClass} />
+          <p className="mt-1 text-xs text-muted-foreground">{t('cashAccOpeningDateHint')}</p>
         </div>
         <div className="flex items-start justify-between gap-3">
           <div>
