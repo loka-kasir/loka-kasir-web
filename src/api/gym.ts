@@ -146,6 +146,8 @@ export interface SignupCoach {
   id: string
   name: string
   visible: boolean
+  /** Foto coach di halaman daftar; diunggah dari aplikasi. */
+  photo_url?: string | null
 }
 
 export interface SignupSettings {
@@ -231,6 +233,10 @@ export interface GymClassTemplate {
   outlet_id: string | null
   name: string
   description: string | null
+  /** Lokasi latihan bawaan kelas; bisa diganti per sesi. */
+  location: string | null
+  /** Link peta lokasi kelas (Google Maps, Apple Maps, Waze). */
+  location_url: string | null
   trainer_id: string | null
   trainer_name: string | null
   access_id: string | null
@@ -249,6 +255,13 @@ export interface GymClassSession {
   id: string
   template_id: string
   name: string
+  /** Lokasi yang berlaku: pengganti sesi, atau lokasi kelas. */
+  location: string | null
+  /** Pengganti khusus sesi ini; null = ikut lokasi kelas. */
+  session_location: string | null
+  /** Link peta yang berlaku, dan link pengganti khusus sesi ini. */
+  location_url: string | null
+  session_location_url: string | null
   trainer_id: string | null
   trainer_name: string | null
   date: string
@@ -272,6 +285,10 @@ export const getClassSessions = (from: string, to: string) =>
 export const cancelClassSession = (id: string, reason: string) => api.post(`/gym/class-sessions/${id}/cancel`, { reason })
 export const setClassSessionTrainer = (id: string, trainerId: string | null) =>
   api.put(`/gym/class-sessions/${id}/trainer`, { trainer_id: trainerId })
+/** Lokasi latihan satu sesi dan link petanya; keduanya null/'' = kembali
+ *  ikut lokasi kelas. Server menerima teks bagikan Google Maps utuh. */
+export const setClassSessionLocation = (id: string, location: string | null, locationUrl: string | null = null) =>
+  api.put(`/gym/class-sessions/${id}/location`, { location, location_url: locationUrl })
 
 /** Kode jenis usaha bermember: kolam & kursus renang, gym. */
 export const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']

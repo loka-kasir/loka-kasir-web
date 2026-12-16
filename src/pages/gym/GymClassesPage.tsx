@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Plus, Trash2 } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -10,7 +10,7 @@ import { DataTable } from '@/components/ui/Table'
 import { getEmployees } from '@/api/employees'
 import {
   cancelClassSession, deleteClassTemplate, generateClassSessions, getClassSessions, getClassTemplates, getGymPlans,
-  minuteLabel, saveClassTemplate, weekdayShort, type GymClassSession, type GymClassTemplate, type GymClassTemplateInput,
+  minuteLabel, saveClassTemplate, setClassSessionLocation, weekdayShort, type GymClassSession, type GymClassTemplate, type GymClassTemplateInput,
 } from '@/api/gym'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { activeLocale, t } from '@/lib/i18n'
@@ -25,6 +25,7 @@ export default function GymClassesPage() {
   const { can } = usePermissions()
   const canManage = can(PERMS.MEMBER_MANAGE)
   const [editing, setEditing] = useState<GymClassTemplate | 'new' | null>(null)
+  const [moving, setMoving] = useState<GymClassSession | null>(null)
   const range = useMemo(() => {
     const from = new Date(); const to = new Date(); to.setDate(to.getDate() + 14)
     return { from: ymd(from), to: ymd(to) }
@@ -59,6 +60,7 @@ export default function GymClassesPage() {
               { key: 'days', label: t('gcDays'), render: r => r.weekdays.map(d => weekdayShort(d, locale)).join(', ') },
               { key: 'time', label: t('gcTime'), render: r => `${minuteLabel(r.start_minute)}–${minuteLabel(r.start_minute + r.duration_minutes)}` },
               { key: 'coach', label: t('gmCoach'), render: r => r.trainer_name ? toTitleCase(r.trainer_name) : '–' },
+              { key: 'location', label: t('gcLocation'), render: r => <LocationCell name={r.location} url={r.location_url} /> },
               { key: 'cap', label: t('gcCapacity'), render: r => r.capacity },
               { key: 'actions', label: '', render: r => canManage ? (
                 <div className="flex gap-1">
@@ -80,17 +82,28 @@ export default function GymClassesPage() {
               { key: 'time', label: t('gcTime'), render: r => `${r.start_time}–${r.end_time}` },
               { key: 'name', label: t('gcName'), render: r => <span className={r.status === 'CANCELLED' ? 'line-through opacity-60' : ''}>{toTitleCase(r.name)}</span> },
               { key: 'coach', label: t('gmCoach'), render: r => r.trainer_name ? toTitleCase(r.trainer_name) : '–' },
+              { key: 'location', label: t('gcLocation'), render: r => (
+                <LocationCell name={r.location} url={r.location_url} moved={!!(r.session_location || r.session_location_url)} />
+              ) },
               { key: 'booked', label: t('gcBooked'), render: r => `${r.booked}/${r.capacity}` },
               { key: 'actions', label: '', render: r => canManage && r.status !== 'CANCELLED' ? (
-                <button type="button" className={`${outlineBtn} text-red-600`} onClick={() => {
-                  const reason = window.prompt(t('gcCancelReason'))
-                  if (reason?.trim()) run.mutate(() => cancelClassSession(r.id, reason.trim()))
-                }}>{t('gcCancel')}</button>
+                <div className="flex gap-1">
+                  <button type="button" className={outlineBtn} onClick={() => setMoving(r)}>{t('gcSessionLocation')}</button>
+                  <button type="button" className={`${outlineBtn} text-red-600`} onClick={() => {
+                    const reason = window.prompt(t('gcCancelReason'))
+                    if (reason?.trim()) run.mutate(() => cancelClassSession(r.id, reason.trim()))
+                  }}>{t('gcCancel')}</button>
+                </div>
               ) : r.status === 'CANCELLED' ? t('gcCancelled') : null },
             ]}
           />
         </section>
       </div>
+      {moving && (
+        <SessionLocationDialog session={moving} busy={run.isPending} onClose={() => setMoving(null)}
+          fallback={templates.data?.find(tp => tp.id === moving.template_id)?.location || t('gcLocationNone')}
+          onSave={(name, url) => run.mutate(async () => { await setClassSessionLocation(moving.id, name, url); setMoving(null) })} />
+      )}
       {editing && (
         <TemplateDialog template={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
           onSave={(body, id) => run.mutate(async () => { await saveClassTemplate(body, id); setEditing(null) })} busy={run.isPending} />
@@ -112,6 +125,7 @@ function TemplateDialog({ template, onClose, onSave, busy }: {
   const accesses = [...new Map(plans.map(p => [p.access_id, p.access_name])).entries()]
   const [form, setForm] = useState<GymClassTemplateInput>(() => ({
     outlet_id: template?.outlet_id ?? null, name: template?.name ?? '', description: template?.description ?? null,
+    location: template?.location ?? null, location_url: template?.location_url ?? null,
     trainer_id: template?.trainer_id ?? null, access_id: template?.access_id ?? null, capacity: template?.capacity ?? 10,
     duration_minutes: template?.duration_minutes ?? 60, weekdays: template?.weekdays ?? [], start_minute: template?.start_minute ?? 16 * 60,
     cancel_cutoff_hours: template?.cancel_cutoff_hours ?? 2, is_active: template?.is_active ?? true,
@@ -120,9 +134,18 @@ function TemplateDialog({ template, onClose, onSave, busy }: {
   const valid = form.name.trim() && form.weekdays.length > 0 && form.capacity > 0 && form.duration_minutes > 0
   return (
     <Modal open onClose={onClose} title={template ? toTitleCase(template.name) : t('gcAdd')}>
-      <Form onSubmit={e => { e.preventDefault(); if (valid) onSave({ ...form, name: form.name.trim() }, template?.id) }} className="space-y-3">
+      <Form onSubmit={e => { e.preventDefault(); if (valid) onSave({ ...form, name: form.name.trim(), location: form.location?.trim() ?? '', location_url: form.location_url?.trim() ?? '' }, template?.id) }} className="space-y-3">
         <label className="block text-xs font-semibold text-muted-foreground">{t('gcName')}
           <input className={`${inputCls} mt-1`} value={form.name} onChange={e => set('name', e.target.value)} />
+        </label>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcLocation')}
+          <input className={`${inputCls} mt-1`} maxLength={120} value={form.location ?? ''} onChange={e => set('location', e.target.value)} />
+          <span className="mt-1 block font-normal">{t('gcLocationHint')}</span>
+        </label>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcLocationUrl')}
+          <input className={`${inputCls} mt-1`} type="url" inputMode="url" placeholder="https://maps.app.goo.gl/…"
+            value={form.location_url ?? ''} onChange={e => set('location_url', e.target.value)} />
+          <span className="mt-1 block font-normal">{t('gcLocationUrlHint')}</span>
         </label>
         <div>
           <p className="mb-1 text-xs font-semibold text-muted-foreground">{t('gcDays')}</p>
@@ -161,6 +184,48 @@ function TemplateDialog({ template, onClose, onSave, busy }: {
         </label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_active} onChange={e => set('is_active', e.target.checked)} />{t('gcActive')}</label>
         <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || !valid}>{t('actionSave')}</button>
+      </Form>
+    </Modal>
+  )
+}
+
+/** Nama tempat, tautan "Buka di Maps" bila ada link peta. Tebal = lokasi
+ *  khusus sesi ini (pindah tempat). */
+function LocationCell({ name, url, moved = false }: { name: string | null; url: string | null; moved?: boolean }) {
+  if (!name && !url) return <>–</>
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2">
+      {name && <span className={moved ? 'font-semibold text-primary' : ''}>{name}</span>}
+      {url && (
+        <a href={url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+          <ExternalLink className="size-3" />{t('gcOpenMap')}
+        </a>
+      )}
+    </span>
+  )
+}
+
+/** Ganti lokasi satu sesi: nama tempat dan link petanya. */
+function SessionLocationDialog({ session, fallback, busy, onClose, onSave }: {
+  session: GymClassSession; fallback: string; busy: boolean; onClose: () => void
+  onSave: (name: string | null, url: string | null) => void
+}) {
+  const [name, setName] = useState(session.session_location ?? '')
+  const [url, setUrl] = useState(session.session_location_url ?? '')
+  return (
+    <Modal open onClose={onClose} title={t('gcSessionLocation')}>
+      <Form onSubmit={e => { e.preventDefault(); onSave(name.trim() || null, url.trim() || null) }} className="space-y-3">
+        <p className="text-sm text-muted-foreground">{t('gcSessionLocationFollow', { place: fallback })}</p>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcLocation')}
+          <input className={`${inputCls} mt-1`} maxLength={120} value={name} onChange={e => setName(e.target.value)} autoFocus />
+        </label>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcLocationUrl')}
+          <input className={`${inputCls} mt-1`} type="url" inputMode="url" placeholder="https://maps.app.goo.gl/…"
+            value={url} onChange={e => setUrl(e.target.value)} />
+          <span className="mt-1 block font-normal">{t('gcLocationUrlHint')}</span>
+        </label>
+        <button type="submit" className={`${primaryBtn} w-full`} disabled={busy}>{t('actionSave')}</button>
       </Form>
     </Modal>
   )

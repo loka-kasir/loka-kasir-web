@@ -899,6 +899,8 @@ export interface ProductPerformance {
   is_weight_based: boolean
   /** Satuan jual produknya saat ini (kg/ons/gram) — hanya untuk tampilan. */
   weight_unit?: 'kg' | 'ons' | 'gram' | 'meter' | 'cm' | 'm2'
+  /** Satuan produk tidak terukur ("jam", "botol"); kosong = pcs. Server lama tidak mengirimnya. */
+  unit_name?: string
   total_revenue: number
   growth_percentage: number | null
   is_slow_moving: boolean
@@ -1413,6 +1415,8 @@ export interface POItem {
   unit_name?: string | null
   unit_conversion?: number
   is_weight_based?: boolean
+  /** Baris produk yang Lacak Stok-nya mati: diterima tanpa menambah stok. Server lama tidak mengirimnya. */
+  stock_untracked?: boolean
   /** Harga modal (produk) / HPP rata-rata (bahan) saat ini per satuan dasar. */
   current_cost?: number
   quantity_ordered: number

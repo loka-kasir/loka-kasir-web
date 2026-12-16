@@ -74,6 +74,33 @@ function waNumber(raw: string | null | undefined): string | null {
   return n.length >= 11 && n.length <= 15 ? n : null
 }
 
+/** Foto paket, atau ikon kartu member di atas gradasi bila tanpa foto. */
+/** Foto coach (persegi) agar orang tua mengenali coach-nya; inisial nama bila
+ * pemilik belum memasang foto. */
+function CoachPhoto({ coach }: { coach: { name: string; photo_url?: string | null } }) {
+  if (coach.photo_url) {
+    return <img src={coach.photo_url} alt="" loading="lazy" data-coach-photo
+      className="w-full aspect-square rounded-lg object-cover bg-gray-100" />
+  }
+  const initials = titleCase(coach.name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
+  return (
+    <span aria-hidden data-coach-initials
+      className="w-full aspect-square rounded-lg bg-blue-50 text-blue-700 grid place-items-center text-2xl font-semibold">
+      {initials}
+    </span>
+  )
+}
+
+function PlanImage({ plan, className, icon }: { plan: { image_url?: string | null }; className: string; icon: number }) {
+  return plan.image_url
+    ? <img src={plan.image_url} alt="" loading="lazy" className={`${className} object-cover bg-gray-100`} />
+    : (
+      <span className={`${className} bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 flex items-center justify-center`}>
+        <Loka.MemberCard size={icon} />
+      </span>
+    )
+}
+
 const waUrl = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 
 /** Data untuk menyusun pesan WhatsApp ke admin setelah mendaftar. */
@@ -157,6 +184,7 @@ function WaButton({ href, label, primary }: { href: string; label: string; prima
 }
 
 const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4'
+const sheetCard = 'rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 overflow-hidden'
 const primaryBtn = 'w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50'
 const backBtn = 'shrink-0 flex items-center justify-center gap-1 px-4 py-3 rounded-xl bg-white ring-1 ring-gray-200 text-sm font-semibold text-gray-700'
 
@@ -169,6 +197,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   })
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }))
   const [step, setStep] = useState<Step>('data')
+  const [detailId, setDetailId] = useState('')
   const wa = waNumber(info.contact_whatsapp) ?? waNumber(info.phone)
   const coaches = info.coaches ?? []
   const account = info.transfer ?? null
@@ -181,6 +210,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   const hasPlans = info.plans.length > 0
   const chosen = info.plans.find((p) => p.id === form.product_id)
   const coach = coaches.find((c) => c.id === form.coach_id)
+  const detail = step === 'plan' ? info.plans.find((p) => p.id === detailId) : undefined
 
   const signup = useMutation({
     mutationFn: async (withPlan: boolean) => (await submitSignup(token, {
@@ -205,7 +235,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
   }, [info.prices])
 
   // Pindah langkah: mulai dari atas halaman (di HP katalog panjang).
-  useEffect(() => { window.scrollTo?.({ top: 0 }) }, [step])
+  useEffect(() => { window.scrollTo?.({ top: 0 }) }, [step, detailId, form.product_id])
 
   const header = (
     <PublicHeader logo={info.logo_url} name={titleCase(info.business_name)} motif={Loka.MemberCard}
@@ -317,53 +347,81 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
         </button>
       </form>
     )
+  } else if (step === 'plan' && detail) {
+    // Detail paket sebagai halaman sendiri: gambar besar dan deskripsi
+    // lengkap. Dulu deskripsi dibuka di dalam baris katalog, jadi daftar
+    // memanjang dan paket lain terdorong jauh ke bawah.
+    body = (
+      <section className={sheetCard} data-plan-detail={detail.id}>
+        <PlanImage plan={detail} className="w-full aspect-[4/3]" icon={48} />
+        <div className="p-4 space-y-3">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900 leading-snug">{titleCase(detail.name)}</h2>
+            <p className="text-xs text-gray-500 mt-0.5">{planMeta(detail)}</p>
+            <p className="mt-2 text-lg font-bold text-blue-700 tabular-nums">{formatMoney(detail.price)}</p>
+          </div>
+          {detail.description && (
+            <p data-plan-description className="pt-3 border-t border-gray-100 text-sm text-gray-700 whitespace-pre-line">
+              {detail.description}
+            </p>
+          )}
+          <div className="flex gap-2 pt-1">
+            <button type="button" onClick={() => setDetailId('')} className={backBtn}>
+              <Loka.ChevronLeft size={16} />{t('signupBack')}
+            </button>
+            <button type="button" data-plan-choose
+              onClick={() => { set('product_id')(detail.id); setDetailId('') }} className={primaryBtn}>
+              {t('signupChoosePlan')}
+            </button>
+          </div>
+        </div>
+      </section>
+    )
   } else if (step === 'plan') {
     body = (
       <div className="space-y-4">
-        <section className={card}>
-          <h2 className="text-sm font-semibold text-gray-900 mb-3">{t('signupPlans')}</h2>
-          {/* Baris seperti kartu produk di menu online: gambar kecil (atau
-              ikon) di kiri. Petak 4:3 dua kolom dulu menyisakan kotak kosong
-              besar untuk paket tanpa foto — dan kebanyakan paket tanpa foto. */}
-          <ul className="space-y-2">
-            {info.plans.map((p) => {
-              const picked = form.product_id === p.id
-              return (
+        {chosen ? (
+          <section className={card} data-plan-chosen={chosen.id}>
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">{t('signupPlanChosen')}</h2>
+            <div className="flex items-start gap-3">
+              <button type="button" onClick={() => setDetailId(chosen.id)} className="flex-1 min-w-0 flex gap-3 text-left">
+                <PlanImage plan={chosen} className="shrink-0 w-16 h-16 rounded-xl" icon={30} />
+                <span className="min-w-0 flex flex-col">
+                  <span className="text-sm font-semibold text-gray-900 leading-snug">{titleCase(chosen.name)}</span>
+                  <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(chosen)}</span>
+                  <span className="mt-1 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
+                </span>
+              </button>
+              <button type="button" data-plan-change onClick={() => set('product_id')('')}
+                className="shrink-0 px-3 py-1.5 rounded-lg ring-1 ring-gray-200 text-xs font-semibold text-blue-700">
+                {t('signupChangePlan')}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section className={card}>
+            <h2 className="text-sm font-semibold text-gray-900">{t('signupPlans')}</h2>
+            <p className="text-xs text-gray-500 mt-0.5 mb-3">{t('signupPlansHint')}</p>
+            {/* Katalog petak dua kolom seperti etalase produk; ketuk untuk
+                membuka detailnya. Paket tanpa foto memakai ikon di atas
+                gradasi, bukan kotak kosong. */}
+            <ul className="grid grid-cols-2 gap-3">
+              {info.plans.map((p) => (
                 <li key={p.id}>
-                  <button type="button" data-plan-card={p.id} aria-pressed={picked}
-                    onClick={() => set('product_id')(picked ? '' : p.id)}
-                    className={`w-full flex gap-3 p-2.5 text-left rounded-2xl bg-white transition ${
-                      picked ? 'ring-2 ring-blue-600 bg-blue-50/40' : 'ring-1 ring-gray-200/70 hover:ring-gray-300'}`}>
-                    {p.image_url
-                      ? <img src={p.image_url} alt="" loading="lazy" className="shrink-0 w-16 h-16 rounded-xl object-cover bg-gray-100" />
-                      : (
-                        <span className="shrink-0 w-16 h-16 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 flex items-center justify-center">
-                          <Loka.MemberCard size={30} />
-                        </span>
-                      )}
-                    <span className="flex-1 min-w-0 flex flex-col">
-                      <span className="flex items-start gap-2">
-                        <span className="flex-1 text-sm font-semibold text-gray-900 leading-snug">{titleCase(p.name)}</span>
-                        <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${
-                          picked ? 'bg-blue-600 text-white' : 'ring-1 ring-gray-300'}`} aria-hidden>
-                          {picked && <Loka.Check size={12} />}
-                        </span>
-                        {picked && <span className="sr-only">{t('signupPicked')}</span>}
-                      </span>
+                  <button type="button" data-plan-card={p.id} onClick={() => setDetailId(p.id)}
+                    className="w-full h-full flex flex-col text-left rounded-2xl bg-white ring-1 ring-gray-200/70 hover:ring-gray-300 overflow-hidden transition">
+                    <PlanImage plan={p} className="w-full aspect-square" icon={36} />
+                    <span className="flex-1 flex flex-col p-2.5">
+                      <span className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{titleCase(p.name)}</span>
                       <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(p)}</span>
-                      {p.description && (
-                        <span data-plan-description className={`text-[11px] text-gray-600 mt-1 whitespace-pre-line ${picked ? '' : 'line-clamp-2'}`}>
-                          {p.description}
-                        </span>
-                      )}
-                      <span className="mt-1 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(p.price)}</span>
+                      <span className="mt-auto pt-1.5 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(p.price)}</span>
                     </span>
                   </button>
                 </li>
-              )
-            })}
-          </ul>
-        </section>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {chosen && coaches.length > 0 && (
           <section className={card} data-coach-section>
@@ -375,10 +433,13 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
                 return (
                   <li key={c.id}>
                     <button type="button" data-coach={c.id} aria-pressed={picked} onClick={() => set('coach_id')(c.id)}
-                      className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-sm ring-1 transition ${
+                      className={`w-full flex flex-col items-stretch gap-2 p-2 rounded-xl text-left text-sm ring-1 transition ${
                         picked ? 'ring-2 ring-blue-600 bg-blue-50 font-semibold text-blue-800' : 'ring-gray-200 text-gray-800'}`}>
-                      {picked ? <Loka.UserCheck size={18} /> : <Loka.User size={18} className="text-gray-400" />}
-                      <span className="min-w-0 truncate">{titleCase(c.name)}</span>
+                      <CoachPhoto coach={c} />
+                      <span className="flex items-center gap-1.5 min-w-0 px-1">
+                        {picked ? <Loka.UserCheck size={16} className="shrink-0" /> : <Loka.User size={16} className="shrink-0 text-gray-400" />}
+                        <span className="min-w-0 truncate">{titleCase(c.name)}</span>
+                      </span>
                     </button>
                   </li>
                 )
@@ -387,7 +448,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
           </section>
         )}
 
-        {prices.map(([category, items]) => (
+        {!chosen && prices.map(([category, items]) => (
           <section key={category} className={card}>
             <h2 className="text-sm font-semibold text-gray-900 mb-2">{titleCase(category)}</h2>
             <ul className="space-y-1.5">

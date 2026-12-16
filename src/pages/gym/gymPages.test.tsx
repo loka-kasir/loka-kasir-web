@@ -37,6 +37,16 @@ vi.mock('@/api/gym', async (orig) => ({
     classes: [],
   })),
   saveSessionRates: vi.fn(async () => ({ rates: [], accesses: [], classes: [] })),
+  getGymPlans: vi.fn(async () => []),
+  getClassTemplates: vi.fn(async () => [{ id: 't1', outlet_id: null, name: 'renang dewasa', description: null, location: 'Kolam Senayan',
+    location_url: 'https://maps.app.goo.gl/senayan', trainer_id: null, trainer_name: null, access_id: null, access_name: null, capacity: 10, duration_minutes: 60, weekdays: [6],
+    start_minute: 420, cancel_cutoff_hours: 2, is_active: true }]),
+  getClassSessions: vi.fn(async () => [{ id: 's1', template_id: 't1', name: 'renang dewasa', location: 'Kolam GBK', session_location: 'Kolam GBK',
+    location_url: 'https://maps.app.goo.gl/gbk', session_location_url: 'https://maps.app.goo.gl/gbk',
+    trainer_id: null, trainer_name: null, date: '2026-12-19', start_time: '07:00', end_time: '08:00', capacity: 10, booked: 2, attended: 0,
+    spots_left: 8, status: 'SCHEDULED' }]),
+  saveClassTemplate: vi.fn(async () => ({})),
+  setClassSessionLocation: vi.fn(async () => ({})),
 }))
 
 const api = await import('@/api/gym')
@@ -44,6 +54,7 @@ const { default: GymMembersPage } = await import('./GymMembersPage')
 const { default: GymMemberDetailPage } = await import('./GymMemberDetailPage')
 const { default: GymSignupSettingsPage } = await import('./GymSignupSettingsPage')
 const { default: GymCoachesPage } = await import('./GymCoachesPage')
+const { default: GymClassesPage } = await import('./GymClassesPage')
 const { useAuthStore } = await import('@/store/authStore')
 
 const detail: MemberDetail = {
@@ -120,4 +131,35 @@ it('tarif honor: paket per murid hadir tampil dan terkirim', async () => {
   await act(async () => { save.click(); await tick() })
   const sent = vi.mocked(api.saveSessionRates).mock.calls[0][0]
   expect(Object.fromEntries(sent.map(r => [r.target_id, r.rate_basis]))).toEqual({ p1: 'STUDENT', p2: 'STUDENT' })
+})
+
+it('kelas: lokasi latihan dan link peta tampil, tersimpan, dan bisa diganti per sesi', async () => {
+  const { t } = await import('@/lib/i18n')
+  await mount('/gym/classes', '/gym/classes', <GymClassesPage />)
+  expect(host.textContent).toContain('Kolam Senayan')
+  expect(host.textContent).toContain('Kolam GBK')
+  const links = [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+  expect(links).toContain('https://maps.app.goo.gl/senayan')
+  expect(links).toContain('https://maps.app.goo.gl/gbk')
+  // Ganti lokasi sesi: kosongkan keduanya = ikut lokasi kelas.
+  const change = [...host.querySelectorAll('button')].find((b) => b.textContent === t('gcSessionLocation'))!
+  await act(async () => { change.click(); await tick() })
+  const setInput = (el: HTMLInputElement, v: string) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v)
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const dialogInputs = () => [...document.querySelectorAll('input')].filter((i) => i.value === 'Kolam GBK' || i.value === 'https://maps.app.goo.gl/gbk')
+  await act(async () => { for (const i of dialogInputs()) setInput(i, ''); await tick() })
+  const save = [...document.querySelectorAll('button[type=submit]')].at(-1) as HTMLButtonElement
+  await act(async () => { save.click(); await tick() })
+  expect(api.setClassSessionLocation).toHaveBeenCalledWith('s1', null, null)
+  // Form kelas mengirim nama dan link.
+  const row = [...host.querySelectorAll('tr')].find((r) => r.textContent?.includes('Kolam Senayan'))!
+  await act(async () => { (row as HTMLElement).click(); await tick() })
+  expect([...document.querySelectorAll('input')].some((i) => i.value === 'https://maps.app.goo.gl/senayan')).toBe(true)
+  const submit = [...document.querySelectorAll('button[type=submit]')].at(-1) as HTMLButtonElement
+  await act(async () => { submit.click(); await tick() })
+  expect(vi.mocked(api.saveClassTemplate).mock.calls[0][0]).toMatchObject({
+    location: 'Kolam Senayan', location_url: 'https://maps.app.goo.gl/senayan',
+  })
 })

@@ -65,6 +65,18 @@ export interface LedgerEntry {
   voided_by_name: string | null
   /** Hanya manual & transfer yang belum batal. */
   voidable: boolean
+  /** Akun lawan pilihan catatan ini; null = mengikuti pemetaan kategori. Server lama tidak mengirimnya. */
+  counter_account_id?: string | null
+  counter_account_code?: string | null
+  counter_account_name?: string | null
+}
+
+/** Perkiraan yang boleh dipilih sebagai akun lawan Uang Masuk/Keluar. */
+export interface CashCounterAccount {
+  id: string
+  code: string
+  name: string
+  type: string
 }
 
 export interface CashLedgerPage {
@@ -96,6 +108,8 @@ export interface CashEntryPayload {
   category: ManualEntryCategory
   description?: string | null
   occurred_at?: string
+  /** Kosong = mengikuti pemetaan kategori. */
+  counter_account_id?: string | null
 }
 
 export interface CashTransferPayload {
@@ -136,6 +150,9 @@ export const getCashLedger = (id: string, params: CashLedgerParams) =>
 
 export const createCashEntry = (accountId: string, data: CashEntryPayload, idempotencyKey?: string) =>
   api.post<ApiResponse<LedgerEntry>>(`/finance/cash-accounts/${accountId}/entries`, data, idempotent(idempotencyKey))
+
+export const getCashCounterAccounts = () =>
+  api.get<ApiResponse<CashCounterAccount[]>>('/finance/cash-counter-accounts')
 
 export const createCashTransfer = (data: CashTransferPayload, idempotencyKey?: string) =>
   api.post<ApiResponse<CashTransferResult>>('/finance/cash-transfers', data, idempotent(idempotencyKey))

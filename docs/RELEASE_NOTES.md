@@ -1,3 +1,89 @@
+# Release 1.19.0 — 14 Desember 2026
+
+Memerlukan backend **1.20.0** (akun lawan kas, lokasi kelas, `stock_untracked`,
+`unit_name`); sejalan dengan aplikasi **1.70.0+17000**. Field baru semuanya
+opsional, jadi web ini tetap jalan di service lama. Bagian bertanda *sudah
+live* ter-deploy lebih dulu dari `main`.
+
+**Tanya Loka AI**
+- Panel Tanya Loka di header kini chat sendiri (`TanyaLokaChat.tsx`,
+  `api/tanyaLoka.ts`), bukan iframe situs. Pertanyaan dikirim ke
+  `POST /tanya-loka` (backend 1.20.0) dengan token dan outlet aktif; jawaban
+  AI dialirkan lewat `fetch` dan bisa membaca angka toko sesuai izin akun.
+  Batas 30 pertanyaan/jam per usaha (429) dan galat lain menampilkan tautan
+  Buku Panduan. Di service lama (tanpa rute) panel menampilkan pesan galat.
+- Jatah 50 pertanyaan AI per pengguna per bulan: "Sisa N dari 50" di atas
+  kolom ketik (`GET /tanya-loka/quota`, header `X-Tanya-Loka-Remaining`).
+  Habis (429 `TANYA_LOKA_QUOTA`) = keterangan tanggal isi ulang plus tautan
+  Buku Panduan, FAQ, dan WhatsApp admin berisi pertanyaannya.
+- Tautan WhatsApp di panel dihapus *sudah live* (`ba19bd2`).
+
+**Daftar Online**
+- Kartu pilihan coach di halaman daftar (`SignupPage.tsx`) kini menampilkan
+  foto coach (`coaches[].photo_url`, backend 1.20.0); tanpa foto = inisial
+  nama. Pengaturan Daftar Online menampilkan foto kecil di tiap coach;
+  unggahnya dari aplikasi 1.70.0.
+
+**Kas & Rekening**
+- **Akun lawan** di modal Catat Uang Masuk/Keluar (`CashEntryModal.tsx`):
+  pemilih perkiraan dari `GET /finance/cash-counter-accounts`; kosong = ikut
+  pemetaan kategori. Rincian mutasi menampilkan "Akun lawan: kode · nama".
+- **Tanggal saldo awal** di form akun (`CashAccountFormModal.tsx`,
+  `opening_date`), *sudah live* (`6b909e5`). Kosong = tanggal akun dibuat;
+  jurnal saldo awal ikut bertanggal itu. Dari pertanyaan pelanggan yang
+  memindahkan neraca per 31 Oktober.
+
+**Laporan**
+- **Tanggal terima** di form Terima Barang (`received_date`, bawaan hari ini,
+  paling awal tanggal PO), *sudah live* (`b25f643`).
+- **Nilai Persediaan per tanggal** (`InventoryValuationPage.tsx`), *sudah live*
+  (`447b8c4`): pilihan
+  Per tanggal (`as_of`), kotak **Cocokkan dengan Neraca** (nilai stok, saldo
+  akun Persediaan, selisih + penyebab umum) bila server mengirim `ledger`
+  (pemegang laporan keuangan, semua outlet), CSV `nilai-persediaan-<tanggal>`.
+  Neraca menerima `?as_of=` dari tautan Buka Neraca.
+- **Kartu stok** memberi nama mutasi peminjaman barang dari aplikasi: "Dipinjam
+  pelanggan" (`LOAN`) dan "Kembali dari pinjaman" (`LOAN_RETURN`), dengan
+  nomor nota PJ sebagai referensi. Layar peminjaman sendiri hanya di aplikasi.
+- **Ringkasan Penjualan: tab Produk + Unduh rincian item**, *sudah live*
+  (`ddfb9b0`): `group_by=product` dan `/sales-report/items` (satu baris per
+  barang per nota, peringatan bila terpotong).
+- **Produk terlaris memakai satuan produk** (`ReportsPage.tsx`,
+  `unit_name`): "12 jam", "56 kg"; tanpa satuan tetap "pcs".
+
+**Pembelian**
+- **Peringatan Lacak Stok mati** di Terima Barang (kotak peringatan + catatan
+  per baris) dan di baris form PO baru (`stock_untracked`).
+
+**Gym & Renang**
+- **Lokasi latihan kelas** (`GymClassesPage.tsx`): nama tempat & link peta di
+  form kelas, tautan Buka di Maps di tabel, dialog **Ganti lokasi** per sesi
+  (`PUT /gym/class-sessions/:id/location`).
+- **Daftar online**: detail paket dibuka sebagai halaman sendiri (gambar besar
+  + deskripsi lengkap), daftar paket tidak lagi memanjang.
+
+---
+
+# Release 1.18.0 — 12 Desember 2026
+
+Memerlukan backend **1.19.0**; sejalan dengan aplikasi **1.69.0+16900**.
+
+- **QR Unit Kosong** (`/unit/:token`, `RentalBoardPage.tsx`): papan publik
+  unit sewa per outlet (kosong, dipakai + perkiraan selesai, jeda, dipesan),
+  diperbarui tiap 20 detik. Pemilik membuka **QR Unit Kosong** di halaman Meja
+  (bila outlet punya unit sewa) untuk mencetak, mengunduh, menyalin, atau
+  mengganti link.
+- **Petugas Timbang (SCALE)** tampil sebagai peran sistem di Hak Akses.
+- **Honor coach per murid hadir**: tarif paket bisa per pertemuan atau per
+  murid yang check-in (`rate_basis`).
+- **Absen otomatis saat buka kasir** di Pengaturan Absensi
+  (`attendance_auto_on_shift`, bawaan mati).
+- **Mitra**: kode aktif begitu mendaftar, verifikasi cukup rekening (tanpa
+  KTP), dan bagian **Akun demo** di Bahan Jualan dengan tombol salin ke
+  WhatsApp.
+
+---
+
 # Release 1.17.0 — 7 Desember 2026
 
 Memerlukan backend **1.18.0** (rekening & coach di info daftar,

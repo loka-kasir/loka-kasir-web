@@ -82,6 +82,10 @@ const click = async (el: Element | null | undefined) => {
 }
 const button = (label: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes(label))
 const link = (label: string) => [...host.querySelectorAll('a')].find((a) => a.textContent?.includes(label))
+const pickPlan = async (id = 'p8') => {
+  await click(host.querySelector(`[data-plan-card="${id}"]`))
+  await click(host.querySelector('[data-plan-choose]'))
+}
 const steps = () => host.querySelector('[data-signup-steps]')?.getAttribute('data-signup-steps')
 const submitData = async (name = 'Nadia', phone = '0812345679', extra: Record<string, string> = {}) => {
   await fill({ 'su-name': name, 'su-phone': phone, ...extra })
@@ -92,7 +96,7 @@ const submitData = async (name = 'Nadia', phone = '0812345679', extra: Record<st
 }
 const pending = (amount = 800000) => ({ order_id: 'o1', plan_name: 'private 8x / 2 bulan', status: 'pending' as const, amount,
   mode: 'manual' as const, qris_payload: '000201', expires_at: '2026-12-01T00:00:00Z' })
-const coaches = [{ id: 'c1', name: 'coach firdzan' }, { id: 'c2', name: 'coach dina' }]
+const coaches = [{ id: 'c1', name: 'coach firdzan', photo_url: 'https://img/coach-firdzan.jpg' }, { id: 'c2', name: 'coach dina' }]
 
 it('langkah 1 hanya data; Lanjutkan membuka katalog paket berdeskripsi dan harga lain', async () => {
   await withInfo({ plans: [{ ...info.plans[0], description: 'Kelas privat 1 murid 1 coach' }] })
@@ -104,9 +108,34 @@ it('langkah 1 hanya data; Lanjutkan membuka katalog paket berdeskripsi dan harga
   expect(host.textContent).toContain('Private 8x / 2 Bulan')
   expect(host.textContent).toContain(t('signupDays', { days: 60 }))
   expect(host.textContent).toContain(t('signupVisits', { visits: 8 }))
-  expect(host.querySelector('[data-plan-description]')!.textContent).toBe('Kelas privat 1 murid 1 coach')
+  expect(host.querySelector('[data-plan-description]')).toBeNull()
   expect(host.textContent).toContain('Tiket Masuk Anak')
   expect(vi.mocked(submitSignup)).not.toHaveBeenCalled()
+})
+
+it('katalog petak: ketuk paket membuka detail berdeskripsi lengkap; Kembali tanpa memilih, Ganti kembali ke katalog', async () => {
+  await withInfo({ plans: [
+    { ...info.plans[0], description: 'Kelas privat\n1 murid 1 coach' },
+    { id: 'g1', name: 'klub grup a', price: 300000, membership_days: 30, membership_visits: 24, description: '' },
+  ], coaches })
+  await submitData()
+  expect(host.querySelectorAll('[data-plan-card]').length).toBe(2)
+  await click(host.querySelector('[data-plan-card="p8"]'))
+  const detail = host.querySelector('[data-plan-detail="p8"]')!
+  expect(detail.querySelector('[data-plan-description]')!.textContent).toBe('Kelas privat\n1 murid 1 coach')
+  expect(host.querySelector('[data-plan-card]')).toBeNull()
+  expect(button(t('signupSkipPlan'))).toBeUndefined()
+  await click(button(t('signupBack')))
+  expect(steps()).toBe('2')
+  expect(host.querySelectorAll('[data-plan-card]').length).toBe(2)
+  expect(host.querySelector('[data-coach-section]')).toBeNull()
+  await pickPlan('g1')
+  expect(host.querySelector('[data-plan-chosen="g1"]')).not.toBeNull()
+  expect(host.querySelector('[data-coach-section]')).not.toBeNull()
+  expect(host.textContent).not.toContain('Tiket Masuk Anak')
+  await click(host.querySelector('[data-plan-change]'))
+  expect(host.querySelectorAll('[data-plan-card]').length).toBe(2)
+  expect(host.querySelector('[data-coach-section]')).toBeNull()
 })
 
 it('tanpa paket online: langkah data langsung mendaftar, bayar di kasir', async () => {
@@ -124,10 +153,15 @@ it('paket bergambar; coach wajib dipilih setelah paket, lalu ringkasan memuat pa
   const card = host.querySelector('[data-plan-card="p8"]') as HTMLButtonElement
   expect(card.querySelector('img')!.getAttribute('src')).toBe('https://img/p8.jpg')
   expect(host.querySelector('[data-coach-section]')).toBeNull()
-  await click(card)
-  expect(card.getAttribute('aria-pressed')).toBe('true')
+  await pickPlan()
+  expect(host.querySelector('[data-plan-chosen="p8"]')).not.toBeNull()
+  expect(host.querySelector('[data-plan-card]')).toBeNull()
   expect(host.querySelector('[data-coach-section]')).not.toBeNull()
   expect(button(t('signupPickCoachFirst'))!.disabled).toBe(true)
+  // Foto coach tampil; coach tanpa foto memakai inisial.
+  expect(host.querySelector('[data-coach="c1"] [data-coach-photo]')!.getAttribute('src')).toBe('https://img/coach-firdzan.jpg')
+  expect(host.querySelector('[data-coach="c2"] [data-coach-photo]')).toBeNull()
+  expect(host.querySelector('[data-coach="c2"] [data-coach-initials]')!.textContent).toBe('CD')
   await click(host.querySelector('[data-coach="c1"]'))
   await click(button(t('signupNext')))
   expect(steps()).toBe('3')
@@ -146,7 +180,7 @@ it('QRIS: daftar dengan coach, tampil QR, sudah bayar membuka WhatsApp berisi da
   vi.mocked(claimSignupRenewal).mockResolvedValue({ data: { data: { ...pending(), status: 'claimed' } } } as Res<typeof claimSignupRenewal>)
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   await submitData('Nadia', '0812345679', { 'su-parent': 'Bu Sari', 'su-birth': '2016-03-09' })
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(host.querySelector('[data-coach="c1"]'))
   await click(button(t('signupNext')))
   expect(button(t('signupSubmitPay'))!.disabled).toBe(true)
@@ -179,7 +213,7 @@ it('transfer bank: rekening tampil, sudah transfer membuat nota menunggu dicek &
   vi.mocked(getSignupRenewal).mockResolvedValue({ data: { data: claimed } } as Res<typeof getSignupRenewal>)
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   await submitData('Raka', '0812345678')
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(button(t('signupNext')))
   // Hanya transfer yang tersedia → langsung terpilih.
   expect(host.querySelector('[data-pay-with="qris"]')).toBeNull()
@@ -202,7 +236,7 @@ it('transfer tanpa rekening: tanya rekening ke Admin lewat WhatsApp', async () =
   vi.mocked(submitSignup).mockResolvedValue({ data: { data: { member_url: 'https://m/mt', member_token: 'mt',
     transfer: { product_id: 'p8', plan_name: 'private 8x / 2 bulan', amount: 800000 } } } } as Res<typeof submitSignup>)
   await submitData('Raka', '0812345678')
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(button(t('signupNext')))
   await click(host.querySelector('[data-pay-with="transfer"]'))
   await click(button(t('signupSubmitPay')))
@@ -215,7 +249,7 @@ it('transfer tanpa rekening: tanya rekening ke Admin lewat WhatsApp', async () =
 it('tanpa WhatsApp & rekening: transfer tidak ditawarkan, langkah kirim bukti tetap tampil di atas', async () => {
   await withInfo({ phone: '', transfer: null })
   await submitData('Raka', '0812345678')
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(button(t('signupNext')))
   expect(host.querySelector('[data-pay-with="transfer"]')).toBeNull()
   expect(host.querySelector('[data-pay-with="qris"]')!.getAttribute('aria-pressed')).toBe('true')
@@ -225,7 +259,7 @@ it('paket dipilih tapi server tak bisa menagih online: tanya cara bayar lewat Wh
   await withInfo({ contact_whatsapp: '6281299998888' })
   vi.mocked(submitSignup).mockResolvedValue({ data: { data: { member_url: 'https://m/x', member_token: 'x', payment_note: 'QRIS belum aktif' } } } as Res<typeof submitSignup>)
   await submitData('Raka', '0812345678')
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(button(t('signupNext')))
   await click(host.querySelector('[data-pay-with="qris"]'))
   await click(button(t('signupSubmitPay')))
@@ -239,7 +273,7 @@ it('paket dipilih tapi server tak bisa menagih online: tanya cara bayar lewat Wh
 it('lewati paket: daftar saja tanpa paket', async () => {
   vi.mocked(submitSignup).mockResolvedValue({ data: { data: { member_url: 'https://m/x', member_token: 'x' } } } as Res<typeof submitSignup>)
   await submitData()
-  await click(host.querySelector('[data-plan-card="p8"]'))
+  await pickPlan()
   await click(button(t('signupSkipPlan')))
   expect(vi.mocked(submitSignup).mock.calls[0][1]).toMatchObject({ product_id: undefined, coach_id: undefined, pay_with: undefined })
   expect(host.textContent).toContain(t('signupDoneNoPay'))

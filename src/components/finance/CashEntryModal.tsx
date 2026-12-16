@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
-import { createCashEntry } from '@/api/cashAccounts'
+import { createCashEntry, getCashCounterAccounts } from '@/api/cashAccounts'
 import type { CashAccount, CashFlowType, ManualEntryCategory } from '@/api/cashAccounts'
 import { getErrorMessage, todayISODate } from '@/lib/utils'
 import { parseNumericInput } from '@/lib/materialUnits'
@@ -31,7 +31,14 @@ export default function CashEntryModal({ account, type, onClose }: {
   const [category, setCategory] = useState<ManualEntryCategory>(type === 'IN' ? 'income' : 'expense')
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
+  // Akun lawan pilihan (Hutang Pinjaman, Beban Transport). Kosong = kategori.
+  const [counterAccountId, setCounterAccountId] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const { data: counterAccounts = [] } = useQuery({
+    queryKey: ['cash-counter-accounts'],
+    queryFn: () => getCashCounterAccounts().then(res => res.data.data ?? []),
+    staleTime: 60_000,
+  })
   const money = activeMoney()
   const value = parseNumericInput(amount)
   const valid = Number.isFinite(value) && value > 0
@@ -43,6 +50,7 @@ export default function CashEntryModal({ account, type, onClose }: {
       category,
       description: description.trim() || null,
       occurred_at: occurredAtFor(date),
+      counter_account_id: counterAccountId || null,
     }, idempotencyKey),
     onSuccess: () => {
       toast.success(t('cashAccEntrySaved'))
@@ -79,6 +87,13 @@ export default function CashEntryModal({ account, type, onClose }: {
           {submitted && !valid
             ? <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{t('cashAccAmountRequired')}</p>
             : valid && <p className="mt-1 text-xs italic text-muted-foreground">{amountInWords(value, activeLocale(), money.currency, money.decimals)}</p>}
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccCounterAccount')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <SearchableSelect value={counterAccountId} onChange={setCounterAccountId} label={t('cashAccCounterAccount')} className="w-full"
+            placeholder={t('cashAccCounterAccountDefault')}
+            options={counterAccounts.map(a => ({ value: a.id, label: `${a.code} · ${a.name}` }))} />
+          <p className="mt-1 text-xs text-muted-foreground">{t('cashAccCounterAccountHint')}</p>
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>

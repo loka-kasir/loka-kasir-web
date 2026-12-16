@@ -54,6 +54,8 @@ const TYPE_LABELS: Record<string, MessageKey> = {
   PRODUCTION_OUT: 'ivrTypeProduction',
   PRODUCTION_VOID: 'ivrTypeProductionVoid',
   RETURN_TO_CONSIGNOR: 'ivrTypeConsignmentReturn',
+  LOAN: 'ivrTypeLoan',
+  LOAN_RETURN: 'ivrTypeLoanReturn',
 }
 
 /** Jenis yang belum dikenal (mis. jenis baru dari server) tampil dengan kodenya. */

@@ -19,6 +19,16 @@ vi.mock('@/lib/axios', () => {
     ],
     created_at: '2026-10-30T03:00:00Z',
   }
+  // PO dipesan: Amidis belum melacak stok, Aqua sudah.
+  const po2Detail = {
+    id: 'po2', po_number: 'PO-LAMA', status: 'ordered', order_date: '2026-10-01', total_amount: 50000,
+    received_amount: 0, paid_amount: 0, payable_balance: 0, payment_status: 'none',
+    items: [
+      { id: 'item2', item_type: 'product', product_id: 'prod2', name: 'Amidis 330 ml', raw_material_name: 'Amidis 330 ml', unit_alias: 'pcs', unit_conversion: 1, stock_untracked: true, quantity_ordered: 1, quantity_received: 0, unit_cost: 1520, subtotal: 1520 },
+      { id: 'item3', item_type: 'product', product_id: 'prod1', name: 'Aqua 600ml', raw_material_name: 'Aqua 600ml', unit_alias: 'pcs', unit_conversion: 1, stock_untracked: false, quantity_ordered: 10, quantity_received: 0, unit_cost: 2917, subtotal: 29170 },
+    ],
+    created_at: '2026-10-01T03:00:00Z',
+  }
   const list = {
     status: true, message: '!OK',
     data: [
@@ -39,6 +49,8 @@ vi.mock('@/lib/axios', () => {
   const byUrl = (url: string) => {
     if (url === '/purchase-order') return list
     if (url === '/purchase-order/po1') return { status: true, data: po1Detail }
+    if (url === '/purchase-order/po2') return { status: true, data: po2Detail }
+    if (url === '/purchase-order/po2/payments') return { status: true, data: { purchase_order_id: 'po2', received_amount: 0, paid_amount: 0, balance: 0, payment_status: 'none', days_overdue: 0, payments: [] } }
     if (url === '/purchase-order/po1/payments') return { status: true, data: { purchase_order_id: 'po1', received_amount: 240000, paid_amount: 0, balance: 240000, payment_status: 'unpaid', days_overdue: 0, payments: [] } }
     if (url === '/purchase-order/products') return productSearch
     return { status: true, data: [] }
@@ -89,6 +101,23 @@ const buttons = () => Array.from(document.querySelectorAll('button'))
 const poNav = NAV_ITEMS.find(item => item.path === '/inventory/purchase-orders')!
 
 describe('Pakai Purchase Order', () => {
+  it('Terima Barang memperingatkan produk yang Lacak Stok-nya mati', async () => {
+    login(true)
+    await render(<PurchaseOrdersPage />)
+    const row = Array.from(document.querySelectorAll('tr')).find(tr => tr.textContent?.includes('PO-LAMA'))!
+    const viewBtn = Array.from(row.querySelectorAll('button')).find(b => b.textContent?.includes(t('actionView')))!
+    await act(async () => { viewBtn.click() })
+    await act(async () => { await new Promise(r => setTimeout(r, 50)) })
+    expect(document.querySelector('[role="dialog"] [role="alert"]')).toBeNull()
+
+    const receiveBtn = buttons().find(b => b.textContent?.trim() === t('poReceiveGoods'))!
+    await act(async () => { receiveBtn.click() })
+    const alert = document.querySelector('[role="dialog"] [role="alert"]')
+    expect(alert?.textContent).toContain(t('poUntrackedWarnTitle'))
+    expect(alert?.textContent).toContain('Amidis 330 ml')
+    expect(alert?.textContent).not.toContain('Aqua 600ml')
+  })
+
   it('nyala (bawaan, juga sesi lama tanpa kolomnya): halaman PO apa adanya', async () => {
     login(undefined)
     await render(<PurchaseOrdersPage />)

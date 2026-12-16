@@ -190,6 +190,11 @@ export default function CashAccountsPage() {
             {(row.description || reference) && (
               <p className={cn('text-xs text-muted-foreground', struck(row))}>{[row.description, reference].filter(Boolean).join(' · ')}</p>
             )}
+            {row.counter_account_name && (
+              <p className={cn('text-xs text-muted-foreground', struck(row))}>
+                {t('cashAccCounterAccount')}: {[row.counter_account_code, row.counter_account_name].filter(Boolean).join(' · ')}
+              </p>
+            )}
             {row.voided && (
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <Badge variant="red">{t('cashAccVoided')}</Badge>

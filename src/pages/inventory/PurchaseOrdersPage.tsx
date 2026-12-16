@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, ShoppingCart, Sparkles } from 'lucide-react'
+import { AlertTriangle, Plus, ShoppingCart, Sparkles } from 'lucide-react'
 import { ActionButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -115,6 +115,8 @@ interface CreatePORow {
    * jumlah × harga.
    */
   subtotal?: string
+  /** Produk tanpa varian yang Lacak Stok-nya mati — penerimaannya tidak menambah stok. */
+  stock_untracked?: boolean
 }
 
 /** Satu entri di daftar pencarian produk — varian ditampilkan satu per satu. */
@@ -270,6 +272,7 @@ function CreatePOModal({
       unitKey: units.find(unit => unit.factor === 1)?.key ?? units[0].key,
       quantity_ordered: '1',
       unit_cost: String(cost),
+      stock_untracked: !variant && !option.has_variant && !option.track_stock,
     })
   }
 
@@ -589,6 +592,9 @@ function CreatePOModal({
                       <td data-label={t('labelItem')} className="px-3 py-2">
                         <p className="font-medium text-foreground">{row.name}</p>
                         <p className="text-xs text-muted-foreground">{row.kind === 'product' ? t('poKindProduct') : t('poKindMaterial')}</p>
+                        {row.stock_untracked && (
+                          <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">{t('poUntrackedRowNote')}</p>
+                        )}
                       </td>
                       <td data-label={t('labelUnit')} className="px-3 py-2 text-muted-foreground text-xs">
                         {row.units.length > 1 ? (
@@ -861,6 +867,10 @@ function ViewPOModal({
   const receiveValid = po && po.items.every(item => validNumericInput(receiveQtys[item.id] ?? '', 0) && validNumericInput(receiveCosts[item.id] ?? '') && (parseNumericInput(receiveCosts[item.id] ?? '') > 0 || item.unit_cost === 0))
     && po.items.some(item => validNumericInput(receiveQtys[item.id] ?? '', 0, true))
 
+  // Produk yang Lacak Stok-nya mati tetap bisa diterima, tetapi stoknya tidak
+  // bertambah: tanpa peringatan pemilik mengira barangnya sudah masuk stok.
+  const untrackedItems = po ? po.items.filter(item => isProductItem(item) && item.stock_untracked && item.quantity_received < item.quantity_ordered) : []
+
   const canReceive = po
     ? po.status === 'draft' || po.status === 'ordered' || po.status === 'partial_received'
     : false
@@ -1025,6 +1035,15 @@ function ViewPOModal({
                 <p className="text-sm font-semibold text-green-800 dark:text-green-300">{t('poReceiveGoods')}</p>
                 <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">{t('poReceiveHint')}</p>
               </div>
+              {untrackedItems.length > 0 && (
+                <div role="alert" className="flex items-start gap-2 px-4 py-3 border-b border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+                  <div className="text-xs">
+                    <p className="font-semibold text-sm">{t('poUntrackedWarnTitle')}</p>
+                    <p className="mt-0.5">{t('poUntrackedWarnBody', { items: untrackedItems.map(poItemName).join(', ') })}</p>
+                  </div>
+                </div>
+              )}
               <div className="divide-y divide-border">
                 {po.items.map((item) => {
                   const units = poItemUnitOptions(item)
@@ -1038,6 +1057,9 @@ function ViewPOModal({
                             received: formatPOQuantity(item, item.quantity_received, formatQuantity),
                           })}
                         </p>
+                        {item.stock_untracked && (
+                          <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">{t('poUntrackedRowNote')}</p>
+                        )}
                         {costPreview(item)}
                       </div>
                       <div className="sm:col-span-4">

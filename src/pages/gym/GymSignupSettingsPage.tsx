@@ -52,6 +52,9 @@ function SettingsForm({ data }: { data: SignupSettings }) {
               <label key={c.id} className="flex items-center gap-2 text-sm" data-signup-coach={c.id}>
                 <input type="checkbox" checked={!hidden.includes(c.id)}
                   onChange={e => setHidden(h => e.target.checked ? h.filter(x => x !== c.id) : [...h, c.id])} />
+                {c.photo_url
+                  ? <img src={c.photo_url} alt="" loading="lazy" className="size-8 rounded-md object-cover bg-muted" />
+                  : <span aria-hidden className="size-8 rounded-md bg-muted" />}
                 {toTitleCase(c.name)}
               </label>
             ))}

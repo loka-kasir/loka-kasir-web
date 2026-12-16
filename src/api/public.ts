@@ -621,7 +621,7 @@ export interface SignupInfo {
   plans: SignupPlan[]
   prices: { name: string; price: number; category: string }[]
   /** Coach yang bisa dipilih orang tua; kosong = tanpa langkah coach. */
-  coaches?: { id: string; name: string }[]
+  coaches?: { id: string; name: string; photo_url?: string | null }[]
   /** Rekening transfer toko; null = rekening ditanyakan lewat WhatsApp. */
   transfer?: SignupBankAccount | null
   /** Ada outlet ber-QRIS untuk membayar paket online. */

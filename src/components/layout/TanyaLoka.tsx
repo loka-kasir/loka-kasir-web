@@ -1,25 +1,20 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { GripHorizontal, GripVertical, MessageCircle, RotateCcw, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import TanyaLokaChat from './TanyaLokaChat'
 import { floatingChatStyle, useTanyaLokaPosition } from './useTanyaLokaPosition'
-
-const supportOrigin = 'https://www.lokakasir.id'
-const embedUrl = supportOrigin + '/tanya-loka/embed'
 
 export default function TanyaLoka() {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [timedOut, setTimedOut] = useState(false)
   const panelId = useId()
   const moveHelpId = useId()
   const launcher = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
   const panelHandle = useRef<HTMLButtonElement>(null)
-  const frame = useRef<HTMLIFrameElement>(null)
   const launcherMove = useTanyaLokaPosition(launcher, 'loka.tanya-loka.launcher')
   const panelMove = useTanyaLokaPosition(panel, 'loka.tanya-loka.panel')
   const launcherStyle = floatingChatStyle(launcherMove.position, 'var(--chat-launcher-width)', '2.75rem')
@@ -34,26 +29,6 @@ export default function TanyaLoka() {
     setOpen(false)
     launcher.current?.focus({ preventScroll: true })
   }, [])
-
-  useEffect(() => {
-    function handleMessage(event: MessageEvent) {
-      if (event.origin !== supportOrigin || event.source !== frame.current?.contentWindow) return
-      if (event.data === 'loka:support-chat:ready') setReady(true)
-      if (open && event.data === 'loka:support-chat:close') closeChat()
-    }
-    window.addEventListener('message', handleMessage)
-    return () => window.removeEventListener('message', handleMessage)
-  }, [open, closeChat])
-
-  useEffect(() => {
-    if (!mounted || ready) return
-    const timer = window.setTimeout(() => setTimedOut(true), 8000)
-    return () => window.clearTimeout(timer)
-  }, [mounted, ready])
-
-  useEffect(() => {
-    if (open && ready) frame.current?.focus({ preventScroll: true })
-  }, [open, ready])
 
   return (
     <div
@@ -132,24 +107,7 @@ export default function TanyaLoka() {
             </Button>
           </div>
           <div className="relative min-h-0 flex-1">
-            <iframe
-              ref={frame}
-              src={embedUrl}
-              title="Tanya Loka"
-              referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-              className={cn('block size-full border-0', !ready && 'invisible')}
-            />
-            {!ready && (
-              <div className="absolute inset-0 overflow-y-auto bg-card p-4">
-                <p role="status" className="text-sm text-muted-foreground">{t(timedOut ? 'supportChatUnavailable' : 'supportChatLoading')}</p>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-3 text-sm font-semibold text-primary underline underline-offset-2">
-                  <a href={supportOrigin + '/panduan'} target="_blank" rel="noopener noreferrer">
-                    {t('supportChatOpenGuide')}
-                  </a>
-                </div>
-              </div>
-            )}
+            <TanyaLokaChat open={open} />
           </div>
         </section>
       )}
