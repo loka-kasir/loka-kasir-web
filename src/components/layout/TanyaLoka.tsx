@@ -4,10 +4,13 @@ import { GripHorizontal, GripVertical, MessageCircle, RotateCcw, X } from 'lucid
 import { Button } from '@/components/ui/button'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import type { TanyaLokaAudience } from '@/api/tanyaLoka'
 import TanyaLokaChat from './TanyaLokaChat'
 import { floatingChatStyle, useTanyaLokaPosition } from './useTanyaLokaPosition'
 
-export default function TanyaLoka() {
+export default function TanyaLoka({ audience = 'owner' }: { audience?: TanyaLokaAudience }) {
+  // Posisi tombol mitra disimpan terpisah dari dasbor pemilik.
+  const storageKey = audience === 'mitra' ? 'loka.tanya-loka-mitra' : 'loka.tanya-loka'
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const panelId = useId()
@@ -15,8 +18,8 @@ export default function TanyaLoka() {
   const launcher = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
   const panelHandle = useRef<HTMLButtonElement>(null)
-  const launcherMove = useTanyaLokaPosition(launcher, 'loka.tanya-loka.launcher')
-  const panelMove = useTanyaLokaPosition(panel, 'loka.tanya-loka.panel')
+  const launcherMove = useTanyaLokaPosition(launcher, `${storageKey}.launcher`)
+  const panelMove = useTanyaLokaPosition(panel, `${storageKey}.panel`)
   const launcherStyle = floatingChatStyle(launcherMove.position, 'var(--chat-launcher-width)', '2.75rem')
   const panelStyle = floatingChatStyle(panelMove.position, 'var(--chat-width)', 'var(--chat-height)') ?? (
     launcherStyle && {
@@ -107,7 +110,7 @@ export default function TanyaLoka() {
             </Button>
           </div>
           <div className="relative min-h-0 flex-1">
-            <TanyaLokaChat open={open} />
+            <TanyaLokaChat open={open} audience={audience} />
           </div>
         </section>
       )}

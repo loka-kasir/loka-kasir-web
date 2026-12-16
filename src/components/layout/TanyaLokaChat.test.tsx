@@ -45,6 +45,22 @@ describe('TanyaLokaChat', () => {
     })
   }
 
+  it('mode mitra: sapaan dan saran untuk mitra, jatah dan pertanyaan lewat jalur mitra', async () => {
+    ask.mockImplementationOnce(async (_messages, onText) => {
+      onText('Komisi 50% dari nilai bersih.')
+      return ''
+    })
+    await act(async () => root.render(<TanyaLokaChat open audience="mitra" />))
+    expect(quota).toHaveBeenLastCalledWith('mitra')
+    expect(container.textContent).toContain('asisten AI untuk mitra')
+    expect(container.textContent).not.toContain('angka toko')
+    const suggestion = [...container.querySelectorAll('button')].find(b => b.textContent?.includes('komisi saya'))!
+    await act(async () => suggestion.click())
+    expect(ask.mock.calls[0][0]).toEqual([{ role: 'user', content: 'Bagaimana cara komisi saya dihitung?' }])
+    expect(ask.mock.calls[0][4]).toBe('mitra')
+    expect(container.textContent).toContain('Komisi 50% dari nilai bersih.')
+  })
+
   it('mengalirkan jawaban AI dan mengirim percakapan sebelumnya', async () => {
     ask.mockImplementationOnce(async (_messages, onText, _signal, onRemaining) => {
       onRemaining?.(39)

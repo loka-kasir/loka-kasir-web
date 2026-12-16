@@ -1,4 +1,5 @@
 import api from '@/lib/axios'
+import { salesToken } from '@/api/sales'
 import { activeLocale } from '@/lib/i18n'
 import { useOutletStore } from '@/store/outletStore'
 
@@ -22,7 +23,17 @@ export class TanyaLokaError extends Error {
   }
 }
 
-export async function getTanyaLokaQuota() {
+/** owner: pengguna usaha di dasbor; mitra: mitra sales di portal /mitra. */
+export type TanyaLokaAudience = 'owner' | 'mitra'
+
+export async function getTanyaLokaQuota(audience: TanyaLokaAudience = 'owner') {
+  if (audience === 'mitra') {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/sales/tanya-loka/quota`, {
+      headers: { Authorization: `Bearer ${salesToken.get() ?? ''}` },
+    })
+    if (!res.ok) throw new TanyaLokaError(res.status)
+    return (await res.json() as { data: TanyaLokaQuota }).data
+  }
   const { data } = await api.get<{ data: TanyaLokaQuota }>('/tanya-loka/quota')
   return data.data
 }
@@ -36,10 +47,13 @@ export async function askTanyaLoka(
   onText: (text: string) => void,
   signal?: AbortSignal,
   onRemaining?: (remaining: number) => void,
+  audience: TanyaLokaAudience = 'owner',
 ) {
-  const outlet = useOutletStore.getState().selected
-  const token = localStorage.getItem('token')
-  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/tanya-loka`, {
+  const mitra = audience === 'mitra'
+  // Mitra tidak punya usaha: tanpa outlet, dengan token sesi sales.
+  const outlet = mitra ? null : useOutletStore.getState().selected
+  const token = mitra ? salesToken.get() : localStorage.getItem('token')
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}${mitra ? '/sales/tanya-loka' : '/tanya-loka'}`, {
     method: 'POST',
     signal,
     headers: {

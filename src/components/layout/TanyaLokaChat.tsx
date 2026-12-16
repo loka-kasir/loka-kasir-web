@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Send } from 'lucide-react'
 
-import { askTanyaLoka, getTanyaLokaQuota, TanyaLokaError, type TanyaLokaQuota, type TanyaLokaTurn } from '@/api/tanyaLoka'
+import { askTanyaLoka, getTanyaLokaQuota, TanyaLokaError, type TanyaLokaAudience, type TanyaLokaQuota, type TanyaLokaTurn } from '@/api/tanyaLoka'
 import { Button } from '@/components/ui/button'
 import { whatsappContactUrlWith } from '@/lib/constants'
 import { activeLocale, t } from '@/lib/i18n'
@@ -12,6 +12,16 @@ const guideUrl = 'https://www.lokakasir.id/panduan'
 const faqUrl = 'https://www.lokakasir.id/faq'
 const linkClass = 'font-semibold text-primary underline underline-offset-2'
 const suggestions: MessageKey[] = ['supportChatSuggestSales', 'supportChatSuggestTop', 'supportChatSuggestRefund', 'supportChatSuggestPrinter']
+
+// Portal mitra seluruhnya berbahasa Indonesia (lihat salesPortal.ts), jadi
+// teksnya tidak lewat i18n.
+const mitraWelcome = 'Halo! Saya Tanya Loka, asisten AI untuk mitra. Tanya fitur dan harga Loka Kasir, minta dibuatkan pesan WhatsApp untuk calon pelanggan, cara menjawab keberatan, atau ketentuan komisi.'
+const mitraSuggestions = [
+  'Buatkan pesan WhatsApp untuk menawarkan Loka Kasir ke pemilik kafe',
+  'Bagaimana menjawab calon pelanggan yang bilang aplikasinya mahal?',
+  'Fitur apa yang paling cocok untuk laundry?',
+  'Bagaimana cara komisi saya dihitung?',
+]
 
 type Turn = TanyaLokaTurn & { failed?: 'limit' | 'quota' | 'error' }
 
@@ -43,7 +53,9 @@ function resetDate(quota?: TanyaLokaQuota) {
 }
 
 /** Percakapan Tanya Loka AI di Web Admin, atas nama akun yang sedang login. */
-export default function TanyaLokaChat({ open }: { open: boolean }) {
+export default function TanyaLokaChat({ open, audience = 'owner' }: { open: boolean; audience?: TanyaLokaAudience }) {
+  const mitra = audience === 'mitra'
+  const suggestionTexts = mitra ? mitraSuggestions : suggestions.map(key => t(key))
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -60,8 +72,8 @@ export default function TanyaLokaChat({ open }: { open: boolean }) {
 
   useEffect(() => {
     // Sisa jatah tidak tampil bila gagal dibaca; pertanyaannya tetap bisa dikirim.
-    getTanyaLokaQuota().then(setQuota, () => {})
-  }, [])
+    getTanyaLokaQuota(audience).then(setQuota, () => {})
+  }, [audience])
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
@@ -75,7 +87,7 @@ export default function TanyaLokaChat({ open }: { open: boolean }) {
     const answer = (patch: Partial<Turn>) => setTurns(current => [...current.slice(0, -1), { ...current[current.length - 1], ...patch }])
     try {
       await askTanyaLoka(history, content => answer({ content }), abort.current.signal,
-        remaining => setQuota(current => current && { ...current, remaining }))
+        remaining => setQuota(current => current && { ...current, remaining }), audience)
     } catch (error) {
       if ((error as Error).name === 'AbortError') return
       if (error instanceof TanyaLokaError && error.quota) setQuota(error.quota)
@@ -104,12 +116,12 @@ export default function TanyaLokaChat({ open }: { open: boolean }) {
   return (
     <div className="flex size-full flex-col">
       <div ref={log} role="log" aria-label="Tanya Loka" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-muted/40 p-4">
-        <p className={cn(bubble, 'rounded-tl-sm border border-border bg-card')}>{t('supportChatWelcome')}</p>
+        <p className={cn(bubble, 'rounded-tl-sm border border-border bg-card')}>{mitra ? mitraWelcome : t('supportChatWelcome')}</p>
         {turns.length === 0 && (
           <div className="flex flex-wrap gap-2">
-            {suggestions.map(key => (
-              <Button key={key} type="button" variant="outline" size="sm" className="h-auto whitespace-normal rounded-full py-1.5 text-left" onClick={() => void ask(t(key))}>
-                {t(key)}
+            {suggestionTexts.map(text => (
+              <Button key={text} type="button" variant="outline" size="sm" className="h-auto whitespace-normal rounded-full py-1.5 text-left" onClick={() => void ask(text)}>
+                {text}
               </Button>
             ))}
           </div>

@@ -8,6 +8,7 @@ import QueryErrorState from '@/components/ui/QueryErrorState'
 import { acceptSalesTerms, getSalesProfile, salesToken } from '@/api/sales'
 import { cn, getErrorMessage } from '@/lib/utils'
 import { useThemeStore } from '@/store/themeStore'
+import TanyaLoka from '@/components/layout/TanyaLoka'
 import SalesTerms from './SalesTerms'
 
 const tabs = [
@@ -48,6 +49,7 @@ export default function SalesLayout() {
           <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Mitra</span>
           <div className="ml-auto flex items-center gap-1">
             {p && <span className="mr-2 hidden text-sm text-muted-foreground sm:inline">{p.name}</span>}
+            {p && p.terms_version === p.current_terms_version && <TanyaLoka audience="mitra" />}
             <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Tema terang' : 'Tema gelap'}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
