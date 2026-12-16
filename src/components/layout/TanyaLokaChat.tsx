@@ -32,9 +32,14 @@ function AnswerText({ text }: { text: string }) {
   return <p className="whitespace-pre-line">{parts}</p>
 }
 
+// Tanggal isi ulang dibaca dari tanggal yang ditulis server (zona usaha,
+// mis. 2027-01-01T00:00:00+07:00), bukan dari zona waktu browser: dulu
+// browser ber-UTC menampilkan "31 Desember".
 function resetDate(quota?: TanyaLokaQuota) {
   if (!quota) return '-'
-  return new Date(quota.resets_at).toLocaleDateString(activeLocale() === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'long' })
+  const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(quota.resets_at)
+  const date = day ? new Date(Date.UTC(+day[1], +day[2] - 1, +day[3], 12)) : new Date(quota.resets_at)
+  return date.toLocaleDateString(activeLocale() === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'long', timeZone: day ? 'UTC' : undefined })
 }
 
 /** Percakapan Tanya Loka AI di Web Admin, atas nama akun yang sedang login. */
