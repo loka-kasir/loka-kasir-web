@@ -203,7 +203,7 @@ vi.mock('@/lib/axios', () => {
       { id: 'a1', code: '1-1100', name: 'Kas Laci (Kasir)', type: 'asset', normal_balance: 'debit', parent_id: 'g1', is_group: false, is_system: true, is_active: true,
         cash_account_id: null, system_key: 'cash_drawer', description: null, postable: true, balance: 4200000, created_at: '2026-10-01T00:00:00Z' },
       { id: 'a2', code: '1-1201', name: 'BCA Usaha', type: 'asset', normal_balance: 'debit', parent_id: 'g1', is_group: false, is_system: true, is_active: true,
-        cash_account_id: 'ca1', system_key: null, description: null, postable: false, balance: 250000, created_at: '2026-10-01T00:00:00Z' },
+        cash_account_id: 'a2', system_key: null, description: null, postable: false, balance: 400000, created_at: '2026-10-01T00:00:00Z' },
       { id: 'e1', code: '6-1100', name: 'Beban Gaji', type: 'expense', normal_balance: 'debit', parent_id: null, is_group: false, is_system: false, is_active: true,
         cash_account_id: null, system_key: null, description: 'Gaji karyawan', postable: true, balance: 1000000, created_at: '2026-10-01T00:00:00Z' },
       { id: 'e2', code: '6-9900', name: 'Beban Lama', type: 'expense', normal_balance: 'debit', parent_id: null, is_group: false, is_system: false, is_active: false,
@@ -305,6 +305,7 @@ import BundlesPage from './products/BundlesPage'
 import BundleFormModal from '@/components/products/BundleFormModal'
 import StaffCommissionPage from './reports/StaffCommissionPage'
 import CashAccountsPage from './finance/CashAccountsPage'
+import { formatCurrency } from '@/lib/utils'
 import ReceiptProfitPage from './reports/ReceiptProfitPage'
 import SalesSummaryPage from './reports/SalesSummaryPage'
 import InventoryValuationPage from './reports/InventoryValuationPage'
@@ -364,6 +365,16 @@ describe('smoke halaman baru', () => {
     await render(<StaffCommissionPage />)
     expect(document.body.textContent).toContain('Budi')
     expect(document.body.textContent).toContain(t('scmNoEmployee'))
+  })
+  it('CashAccountsPage: saldo yang beda dengan Neraca dijelaskan sebabnya', async () => {
+    await render(<CashAccountsPage />)
+    await act(async () => {
+      await vi.waitFor(() => expect(document.body.textContent).toContain(t('cashGapLedger', { amount: formatCurrency(400000) })))
+    })
+    expect(document.body.textContent).not.toContain(t('cashGapOpenLedger'))
+    const row = Array.from(document.querySelectorAll('tr')).find(tr => tr.textContent?.includes('1234567890'))!
+    await act(async () => { row.click() })
+    expect(document.body.textContent).toContain(t('cashGapMapped', { roles: 'Penerimaan QRIS' }))
   })
   it('CashAccountsPage', async () => {
     await render(<CashAccountsPage />)
@@ -535,6 +546,9 @@ describe('smoke halaman baru', () => {
     const text = document.body.textContent ?? ''
     expect(text).toContain('Kas laci kasir')
     expect(text).toContain('1-1201 · BCA Usaha')
+    // Hanya peran yang diarahkan ke akun Kas & Rekening yang diperingatkan.
+    expect(text.split(t('accMappingCashWarning', { name: 'BCA Usaha' }))).toHaveLength(2)
+    expect(text).not.toContain(t('accMappingCashWarning', { name: 'Kas Laci (Kasir)' }))
   })
   it('JournalPage: entri otomatis & jurnal umum batal, baris D/K bisa dibuka', async () => {
     await render(<JournalPage />)

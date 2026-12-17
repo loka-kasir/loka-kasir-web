@@ -79,6 +79,7 @@ export default function AccountMappingPage() {
                 options.unshift({ value: mapping.account_id, label: accountOptionLabel({ code: mapping.account_code, name: mapping.account_name }), group: '' })
               }
               const changed = value !== mapping.account_id
+              const cashTwin = accounts.find(account => account.id === value && account.cash_account_id)
               return (
                 <div key={mapping.role} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center">
                   <div className="min-w-0">
@@ -87,6 +88,7 @@ export default function AccountMappingPage() {
                     {mapping.allowed_types.length > 0 && (
                       <p className="text-[11px] text-muted-foreground mt-0.5">{t('accMappingAllowed', { types: mapping.allowed_types.map(typeLabel).join(', ') })}</p>
                     )}
+                    {cashTwin && <p className="mt-1 text-xs text-warning">{t('accMappingCashWarning', { name: cashTwin.name })}</p>}
                   </div>
                   <SearchableSelect value={value} onChange={next => next && setDraft(current => ({ ...current, [mapping.role]: next }))}
                     options={options} clearable={false} searchable disabled={!canWrite} label={mapping.label} className="w-full" />

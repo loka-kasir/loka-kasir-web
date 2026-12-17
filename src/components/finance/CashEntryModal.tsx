@@ -7,6 +7,8 @@ import NumericInput from '@/components/ui/NumericInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createCashEntry, getCashCounterAccounts } from '@/api/cashAccounts'
 import type { CashAccount, CashFlowType, ManualEntryCategory } from '@/api/cashAccounts'
+import { getAccMappings } from '@/api/accounting'
+import { PERMS, usePermissions } from '@/hooks/usePermissions'
 import { getErrorMessage, todayISODate } from '@/lib/utils'
 import { parseNumericInput } from '@/lib/materialUnits'
 import { activeMoney } from '@/lib/money'
@@ -39,6 +41,17 @@ export default function CashEntryModal({ account, type, onClose }: {
     queryFn: () => getCashCounterAccounts().then(res => res.data.data ?? []),
     staleTime: 60_000,
   })
+  const { canAny } = usePermissions()
+  const { data: mappings = [] } = useQuery({
+    queryKey: ['cash-accounts', 'mappings'],
+    queryFn: () => getAccMappings().then(res => res.data.data ?? []),
+    enabled: canAny(PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL),
+    retry: false,
+  })
+  // Catatan kas hanya menyentuh pembukuan; saldo membernya sendiri tetap utuh
+  // dan masih bisa dibelanjakan.
+  const touchesMemberBalance = !!counterAccountId
+    && mappings.some(mapping => mapping.role === 'customer_deposit' && mapping.account_id === counterAccountId)
   const money = activeMoney()
   const value = parseNumericInput(amount)
   const valid = Number.isFinite(value) && value > 0
@@ -94,6 +107,7 @@ export default function CashEntryModal({ account, type, onClose }: {
             placeholder={t('cashAccCounterAccountDefault')}
             options={counterAccounts.map(a => ({ value: a.id, label: `${a.code} · ${a.name}` }))} />
           <p className="mt-1 text-xs text-muted-foreground">{t('cashAccCounterAccountHint')}</p>
+          {touchesMemberBalance && <p role="alert" className="mt-1 text-xs text-warning">{t('cashAccMemberBalanceWarning')}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>

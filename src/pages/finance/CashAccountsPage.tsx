@@ -13,12 +13,15 @@ import Pagination from '@/components/ui/Pagination'
 import EmptyState from '@/components/ui/EmptyState'
 import { ActionButton, DeleteButton, EditButton } from '@/components/ui/RowActions'
 import CashAccountFormModal from '@/components/finance/CashAccountFormModal'
+import CashLedgerGapNotice from '@/components/finance/CashLedgerGapNotice'
 import CashEntryModal from '@/components/finance/CashEntryModal'
 import CashTransferModal from '@/components/finance/CashTransferModal'
 import VoidReasonModal from '@/components/finance/VoidReasonModal'
 import { categoryLabel, entryReference, kindLabel } from '@/components/finance/cashLabels'
 import { deleteCashAccount, getCashAccounts, getCashLedger, voidCashEntry } from '@/api/cashAccounts'
 import type { CashAccount, CashFlowType, LedgerEntry } from '@/api/cashAccounts'
+import { getAccAccounts, getAccMappings } from '@/api/accounting'
+import { cashLedgerGaps } from '@/lib/cashLedgerGap'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
 import { defaultLedgerRange } from '@/lib/cashBook'
 import { csvFilename, exportToCSV } from '@/lib/exportUtils'
@@ -36,7 +39,7 @@ const LEDGER_LIMIT = 50
 export default function CashAccountsPage() {
   const qc = useQueryClient()
   const isOwner = useAuthStore(state => state.user?.role?.code?.toUpperCase() === 'OWNER')
-  const { can } = usePermissions()
+  const { can, canAny } = usePermissions()
   // Rutenya sudah dipagari izin ini; pemeriksaan di sini menjaga tampilan tetap
   // masuk akal bila halaman dirender tanpa izin (saldo null dari server).
   const canManage = can(PERMS.FINANCE_CASH_BOOK)
@@ -58,6 +61,24 @@ export default function CashAccountsPage() {
   const accounts: CashAccount[] = accountsQuery.data?.data?.data ?? []
   const activeAccounts = accounts.filter(account => account.is_active)
   const selected = accounts.find(account => account.id === selectedId) ?? accounts[0] ?? null
+
+  // Saldo yang sama di Neraca, untuk menjelaskan selisihnya. Kuncinya di bawah
+  // 'cash-accounts' supaya ikut dimuat ulang setiap mutasi dicatat atau batal.
+  // Gagal memuatnya tidak menutup halaman: keterangannya saja yang tidak tampil.
+  const canReadLedger = canManage && canAny(PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL)
+  const bookQuery = useQuery({
+    queryKey: ['cash-accounts', 'book-balances'],
+    queryFn: () => Promise.all([getAccAccounts({ include_inactive: true, with_balance: true }), getAccMappings()])
+      .then(([accs, maps]) => ({ accounts: accs.data.data ?? [], mappings: maps.data.data ?? [] })),
+    enabled: canReadLedger,
+    retry: false,
+  })
+  // Kedua saldo dibaca lewat dua permintaan; selama salah satunya dimuat ulang,
+  // membandingkannya akan menampilkan selisih sesaat yang tidak ada.
+  const gaps = bookQuery.data && !bookQuery.isFetching && !accountsQuery.isFetching
+    ? cashLedgerGaps(accounts, bookQuery.data.accounts, bookQuery.data.mappings)
+    : new Map<string, never>()
+  const selectedGap = selected ? gaps.get(selected.id) : undefined
 
   const ledgerQuery = useQuery({
     queryKey: ['cash-ledger', selected?.id, range.start, range.end, page],
@@ -146,7 +167,10 @@ export default function CashAccountsPage() {
       key: 'balance', label: t('cashAccColBalance'),
       render: (row: CashAccount) => row.balance == null
         ? <span className="text-muted-foreground">—</span>
-        : <span className={cn('font-semibold tabular-nums', row.balance < 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground')}>{formatCurrency(row.balance)}</span>,
+        : <div>
+            <span className={cn('font-semibold tabular-nums', row.balance < 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground')}>{formatCurrency(row.balance)}</span>
+            {gaps.has(row.id) && <p className="text-xs text-warning">{t('cashGapLedger', { amount: formatCurrency(gaps.get(row.id)!.ledgerBalance) })}</p>}
+          </div>,
     }] : []),
     {
       key: 'is_active', label: t('labelStatus'),
@@ -281,6 +305,7 @@ export default function CashAccountsPage() {
               </div>
             </div>
             {!selected.is_active && <p className="text-xs text-muted-foreground">{t('cashAccInactiveNote')}</p>}
+            {selectedGap && <CashLedgerGapNotice gap={selectedGap} />}
 
             <div className="rounded-xl border border-border bg-card p-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div className="flex items-center gap-2 text-sm font-semibold">
