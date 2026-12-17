@@ -34,7 +34,14 @@ const NumericInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
         onChange?.(event)
       }} onBlur={event => {
         validate(event.target)
-        if (!event.target.checkValidity()) { event.target.reportValidity(); return }
+        if (!event.target.checkValidity()) {
+          // reportValidity() merebut fokus kembali ke kolom ini. Kolom wajib yang
+          // masih kosong di formulir diperiksa saat Simpan; memeriksanya di sini
+          // membuat kolom lain (mis. pencarian Akun lawan) tidak bisa diketik.
+          // Kolom yang menyimpan saat blur tidak punya Simpan, jadi tetap diberi tahu.
+          if (event.target.value !== '' || onBlur) event.target.reportValidity()
+          return
+        }
         onBlur?.(event)
       }} />
   }

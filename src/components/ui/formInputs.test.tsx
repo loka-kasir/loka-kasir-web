@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Form from './Form'
 import NumericInput from './NumericInput'
+import SearchableSelect from './SearchableSelect'
 
 let host: HTMLDivElement
 let root: Root
@@ -73,6 +74,34 @@ describe('input angka dan form', () => {
     type(input, '0')
     act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
     expect(save).toHaveBeenCalledOnce()
+  })
+  it('jumlah wajib yang masih kosong tidak merebut fokus dari kolom cari', () => {
+    // Di peramban, reportValidity() saat blur membatalkan perpindahan fokus.
+    // jsdom tidak menirunya, jadi yang diperiksa adalah pemanggilannya.
+    const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity').mockImplementation(function (this: HTMLInputElement) {
+      const valid = this.checkValidity()
+      if (!valid) this.focus()
+      return valid
+    })
+    try {
+      const save = vi.fn((event: React.FormEvent) => event.preventDefault())
+      const options = Array.from({ length: 10 }, (_, i) => ({ value: String(i), label: `Akun ${i}` }))
+      act(() => root.render(<Form onSubmit={save}>
+        <NumericInput required min={0} step="any" defaultValue="" />
+        <SearchableSelect value="" onChange={() => {}} options={options} />
+      </Form>))
+      const amount = host.querySelector('input')!
+      act(() => amount.focus())
+      act(() => host.querySelector<HTMLButtonElement>('button[role="combobox"]')!.click())
+      const search = document.querySelector<HTMLInputElement>('[data-select-popup] input')!
+      act(() => search.focus())
+      expect(document.activeElement).toBe(search)
+      expect(report).not.toHaveBeenCalled()
+      // Simpan tetap menolak dan menunjuk kolom yang kosong.
+      act(() => host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+      expect(save).not.toHaveBeenCalled()
+      expect(document.activeElement).toBe(amount)
+    } finally { report.mockRestore() }
   })
   it('form menolak spasi saja dan kembali bisa dikirim setelah diperbaiki', () => {
     const save = vi.fn((event: React.FormEvent) => event.preventDefault())
