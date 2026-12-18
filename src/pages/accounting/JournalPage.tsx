@@ -150,7 +150,10 @@ export default function JournalPage() {
                       </span>
                     </button>
                     <div className="flex items-center gap-2">
-                      <span className={cn('text-sm font-semibold tabular-nums text-foreground whitespace-nowrap', struck)}>{formatCurrency(entry.total_debit)}</span>
+                      <span className={cn('flex flex-col items-end leading-tight', struck)}>
+                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">{t('accTotalDebit')}</span>
+                        <span className="text-sm font-semibold tabular-nums text-foreground whitespace-nowrap">{formatCurrency(entry.total_debit)}</span>
+                      </span>
                       <SourceDrillDown refType={entry.ref_type} refId={entry.ref_id} refNo={entry.ref_no} journalId={entry.journal_id} />
                     </div>
                   </div>
