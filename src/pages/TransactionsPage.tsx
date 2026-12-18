@@ -15,6 +15,7 @@ import TransactionCancelModal from '@/components/transactions/TransactionCancelM
 import TransactionDeleteModal from '@/components/transactions/TransactionDeleteModal'
 import TransactionBulkDeleteModal from '@/components/transactions/TransactionBulkDeleteModal'
 import ProfitSummaryBar from '@/components/transactions/ProfitSummaryBar'
+import HistorySummaryBar from '@/components/transactions/HistorySummaryBar'
 import { getTransactions, getSoldProducts, getProfitSummary } from '@/api/transactions'
 import { useOutletStore } from '@/store/outletStore'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
@@ -107,6 +108,25 @@ export default function TransactionsPage() {
 
   const transactions = data?.data?.data?.results ?? []
   const pagination = data?.data?.pagination
+
+  // ── Ringkasan saringan aktif ──────────────────────────────────────────────
+  // Server menyertakannya hanya di halaman 1. Di halaman berikutnya angkanya
+  // diminta sekali lagi (limit 1) supaya ringkasan tidak hilang saat pemilik
+  // membalik halaman. Saringan status tidak berlaku untuk ringkasan.
+  const { data: summaryData } = useQuery({
+    queryKey: ['transactions-summary', { search, outlet_id: outletId, method: methodFilter, startDate, endDate }],
+    queryFn: () => getTransactions({
+      page: 1, limit: 1,
+      search: search || undefined,
+      outlet_id: outletId || undefined,
+      payment_method: methodFilter || undefined,
+      start_date: startDate || undefined,
+      end_date: endDate || undefined,
+    }),
+    enabled: page > 1 && tab === 'transactions',
+  })
+  const historySummary = page === 1 ? data?.data?.data?.summary : summaryData?.data?.data?.summary
+  const historyRevenueHidden = isRevenueHidden(page === 1 ? data : summaryData)
 
   // ── Pilih banyak baris untuk dihapus sekaligus ────────────────────────────
   // Yang dianggap terpilih hanyalah baris yang benar-benar ada di layar saat
@@ -330,6 +350,12 @@ export default function TransactionsPage() {
 
           {tab === 'transactions' ? (
             <>
+              <HistorySummaryBar
+                summary={historySummary}
+                methodFilter={methodFilter}
+                onPickMethod={(code) => { setMethodFilter(code); setPage(1) }}
+                revenueHidden={historyRevenueHidden}
+              />
               {showProfit && <ProfitSummaryBar summary={profit} />}
               {canDelete && selectedTransactions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">

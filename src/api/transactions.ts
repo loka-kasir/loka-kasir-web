@@ -1,6 +1,31 @@
 import api from '@/lib/axios'
 import type { ApiResponse, ProfitSummary, SoldProduct, Transaction } from '@/types'
 
+/** Omzet lunas satu metode bayar (CASH, TRANSFER, QRIS, metode buatan pemilik). */
+export interface HistoryMethodTotal {
+  code: string
+  name: string
+  transaction_count: number
+  total: number
+}
+
+/**
+ * Ringkasan Riwayat dari server untuk SELURUH nota yang lolos saringan
+ * tanggal, outlet, metode bayar, dan pencarian — bukan sepuluh baris di layar.
+ * Saringan status tidak berlaku. Omzet dikosongkan server bila pemilik
+ * menyembunyikannya dari karyawan (`paid_by_method` ikut kosong).
+ */
+export interface TransactionHistorySummary {
+  transaction_count: number
+  paid_count: number
+  paid_total: number
+  unpaid_count: number
+  unpaid_amount: number
+  void_count: number
+  gross_profit?: number
+  paid_by_method?: HistoryMethodTotal[] | null
+}
+
 interface TransactionListResponse {
   status: boolean
   message: string
@@ -10,6 +35,8 @@ interface TransactionListResponse {
     results: Transaction[]
     total: number
     totalPages: number
+    /** Ringkasan seluruh nota yang lolos saringan; hanya di halaman 1. */
+    summary?: TransactionHistorySummary
   }
   pagination: {
     page: number
