@@ -34,13 +34,23 @@ export default function AccountingAddonGate({ children }: { children: React.Reac
   return <AccountingAddonOffer />
 }
 
+/**
+ * Batas dari server eksklusif: gratis "sampai akhir 31 Maret" disimpan sebagai
+ * 1 April 00.00 WIB. Yang ditampilkan adalah saat terakhir yang masih aktif
+ * (31 Mar), bukan batasnya (1 Apr).
+ */
+function lastActiveMoment(until: string): string {
+  const ms = Date.parse(until)
+  return Number.isNaN(ms) ? until : new Date(ms - 1).toISOString()
+}
+
 function GrandfatherBanner({ until }: { until: string }) {
   const prices = useSubscriptionPrices()
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary/30 bg-primary-subtle px-4 py-3 text-sm">
       <Gift size={16} className="shrink-0 text-primary" />
       <span className="text-foreground">
-        {t('accAddonFreeUntil', { date: formatDate(until), price: prices.displayOf(ACCOUNTING_ADDON_PLAN) })}
+        {t('accAddonFreeUntil', { date: formatDate(lastActiveMoment(until)), price: prices.displayOf(ACCOUNTING_ADDON_PLAN) })}
       </span>
       <Link to="/membership#accounting-addon" className="font-medium text-primary hover:underline">{t('accAddonSeePlan')}</Link>
     </div>

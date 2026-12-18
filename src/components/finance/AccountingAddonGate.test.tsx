@@ -58,6 +58,9 @@ it('masa gratis pengguna lama: halaman tampil dengan pita gratis', async () => {
   await render({ ...base, active: true, source: 'grandfather', active_until: '2027-03-31T17:00:00Z' })
   expect(host.textContent).toContain('ISI NERACA')
   expect(host.textContent).toContain(t('accAddonSeePlan'))
+  // Batas eksklusif 1 Apr 00.00 WIB tampil sebagai hari terakhirnya, 31 Mar.
+  expect(host.textContent).toMatch(/31 Mar/)
+  expect(host.textContent).not.toMatch(/\b1 Apr/)
 })
 
 it('add-on berakhir: data lama tetap bisa dibaca', async () => {
