@@ -17,6 +17,7 @@ import LoginPage from '@/pages/LoginPage'
 import UnauthorizedPage from '@/pages/UnauthorizedPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { t } from '@/lib/i18n'
+import AccountingAddonGate from '@/components/finance/AccountingAddonGate'
 
 // ─── Lazy-loaded pages (split into separate chunks) ──────────────────────────
 // Pendaftaran hanya dibuka sekali per pemilik, jadi dimuat lazy — tidak perlu
@@ -568,13 +569,13 @@ export default function App() {
         {/* Akuntansi: server = Pro + (finance.accounting ATAU reports.financial)
             untuk membaca. Tombol tulis (perkiraan, pemetaan, jurnal umum)
             dipagari finance.accounting di dalam halamannya. */}
-        <Route path="accounting/accounts"      element={<Page element={<PlanGate require="pro" feature="Daftar Perkiraan"><ChartOfAccountsPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/mappings"      element={<Page element={<PlanGate require="pro" feature="Pemetaan Akun"><AccountMappingPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/journal"       element={<Page element={<PlanGate require="pro" feature="Data Jurnal"><JournalPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/ledger"        element={<Page element={<PlanGate require="pro" feature="Buku Besar"><GeneralLedgerPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/trial-balance" element={<Page element={<PlanGate require="pro" feature="Neraca Saldo"><TrialBalancePage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/profit-loss"   element={<Page element={<PlanGate require="pro" feature="Laba Rugi"><ProfitLossPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
-        <Route path="accounting/balance-sheet" element={<Page element={<PlanGate require="pro" feature="Neraca"><BalanceSheetPage /></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/accounts"      element={<Page element={<PlanGate require="pro" feature="Daftar Perkiraan"><AccountingAddonGate><ChartOfAccountsPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/mappings"      element={<Page element={<PlanGate require="pro" feature="Pemetaan Akun"><AccountingAddonGate><AccountMappingPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/journal"       element={<Page element={<PlanGate require="pro" feature="Data Jurnal"><AccountingAddonGate><JournalPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/ledger"        element={<Page element={<PlanGate require="pro" feature="Buku Besar"><AccountingAddonGate><GeneralLedgerPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/trial-balance" element={<Page element={<PlanGate require="pro" feature="Neraca Saldo"><AccountingAddonGate><TrialBalancePage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/profit-loss"   element={<Page element={<PlanGate require="pro" feature="Laba Rugi"><AccountingAddonGate><ProfitLossPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
+        <Route path="accounting/balance-sheet" element={<Page element={<PlanGate require="pro" feature="Neraca"><AccountingAddonGate><BalanceSheetPage /></AccountingAddonGate></PlanGate>} anyOf={[PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL]} />} />
 
         {/* Settings / Admin */}
         <Route path="settings"                element={<Page element={<SettingsHubPage />} />} />

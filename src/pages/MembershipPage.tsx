@@ -20,6 +20,7 @@ import { getActiveMembership, getUpgradePreview } from '@/api/membership'
 import { createPaymentOrder, type CreatePaymentOrderPayload } from '@/api/payment'
 import { usePaymentMethodPicker, PaymentPickCancelled } from '@/components/ui/PaymentMethodPicker'
 import GymMemberQuotaSection from '@/pages/membership/GymMemberQuotaSection'
+import AccountingAddonSection from '@/pages/membership/AccountingAddonSection'
 import { formatDate, getErrorMessage } from '@/lib/utils'
 import { useAuthStore } from '@/store/authStore'
 import { deriveStatus } from '@/store/subscriptionStore'
@@ -148,6 +149,7 @@ export default function MembershipPage() {
 
   const [gymQuotaTitle, setGymQuotaTitle] = useState('')
   const [userAddonTitle, setUserAddonTitle] = useState('')
+  const [accountingTitle, setAccountingTitle] = useState('')
 
   // ── Buat payment order (dipakai untuk membership & outlet add-on) ──────────
   const methodPicker = usePaymentMethodPicker()
@@ -170,6 +172,8 @@ export default function MembershipPage() {
         setPaymentTitle(t('memUpgradeToPlan', { plan: 'Pro' }))
       } else if (vars.type === 'gym_member_addon') {
         setPaymentTitle(gymQuotaTitle || t('gqTitle'))
+      } else if (vars.type === 'accounting_addon') {
+        setPaymentTitle(accountingTitle || t('accAddonTitle'))
       } else if (vars.type === 'user_addon') {
         setPaymentTitle(userAddonTitle || t('uqAddonTitle'))
       } else {
@@ -489,6 +493,15 @@ export default function MembershipPage() {
         }}
       />
 
+      {/* ── Add-on Akuntansi ──────────────────────────────────────────────── */}
+      <AccountingAddonSection
+        busy={createOrderMut.isPending}
+        onBuy={(plan, title) => {
+          setAccountingTitle(title)
+          createOrderMut.mutate({ business_id: businessId, type: 'accounting_addon', plan, email: userEmail })
+        }}
+      />
+
       {/* ── Payment Order Modal ───────────────────────────────────────────── */}
       {methodPicker.element}
       <PaymentOrderModal
@@ -504,7 +517,7 @@ export default function MembershipPage() {
           setPaymentOrder(null)
           setPendingNewOutletId(null)
         }}
-        invalidateKeys={[['membership'], ['upgrade-preview'], ['employees'], ['my-outlets'], ['referral'], ['gym-member-quota']]}
+        invalidateKeys={[['membership'], ['upgrade-preview'], ['employees'], ['my-outlets'], ['referral'], ['gym-member-quota'], ['accounting-addon']]}
         onPaymentFailed={() => {
           if (pendingNewOutletId) {
             deleteOutletMut.mutate(pendingNewOutletId)
