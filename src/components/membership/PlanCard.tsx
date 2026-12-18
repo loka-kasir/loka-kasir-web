@@ -28,14 +28,12 @@ interface ProPlanCardProps {
 
 export function ProPlanCard({ billingCycle, isCurrent, isLoading, onUpgrade, preview, userQuota }: ProPlanCardProps) {
   const prices = useSubscriptionPrices()
-  const plan = billingCycle === 'three-year'
-    ? 'pro-3year'
-    : billingCycle === 'yearly'
+  const plan = billingCycle === 'yearly'
       ? 'pro-yearly'
       : 'pro'
-  const durationMonths = billingCycle === 'three-year' ? 36 : billingCycle === 'yearly' ? 12 : 1
+  const durationMonths = billingCycle === 'yearly' ? 12 : 1
   const price = prices.priceOf(plan)
-  const suffix = billingCycle === 'three-year' ? t('planPerThreeYears') : billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')
+  const suffix = billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')
   const displayPrice = price
     ? formatMoneyIn(minorToMajor(price.display_amount, price.display_currency), price.display_currency)
     : ''

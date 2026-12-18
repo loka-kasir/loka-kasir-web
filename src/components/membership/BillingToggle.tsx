@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { t } from '@/lib/i18n'
 
-export type BillingCycle = 'monthly' | 'yearly' | 'three-year'
+export type BillingCycle = 'monthly' | 'yearly'
 
 interface BillingToggleProps {
   value: BillingCycle
@@ -18,7 +18,6 @@ export default function BillingToggle({ value, onChange }: BillingToggleProps) {
       {([
         ['monthly', t('planMonthly'), t('planMonthlyPaymentHint'), null],
         ['yearly', t('planYearly'), t('planYearlyPaymentHint'), t('planSaveFifteen')],
-        ['three-year', t('planThreeYears'), t('planThreeYearPaymentHint'), t('planBestValue')],
       ] as const).map(([cycle, label, hint, badge]) => {
         const selected = value === cycle
         return (

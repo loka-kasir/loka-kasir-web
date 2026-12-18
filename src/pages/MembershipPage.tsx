@@ -65,7 +65,7 @@ export default function MembershipPage() {
   // Business-tier billing cycle toggle. Tahunan lebih dulu: harganya jauh lebih
   // hemat per bulan, jadi itulah yang paling masuk akal ditawarkan duluan.
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('yearly')
-  const referralPlan = billingCycle === 'three-year' ? 'pro-3year' : billingCycle === 'yearly' ? 'pro-yearly' : 'pro'
+  const referralPlan = billingCycle === 'yearly' ? 'pro-yearly' : 'pro'
 
   // Outlet-level subscription state (confirm before creating order)
   const [selectedOutlet, setSelectedOutlet] = useState<Outlet | null>(null)
@@ -264,9 +264,7 @@ export default function MembershipPage() {
               // Hanya paket yang MASIH aktif yang terkunci sebagai "Aktif";
               // paket terakhir yang sudah berakhir harus bisa dibeli lagi.
               isCurrent={deriveStatus(membership) === 'ACTIVE' && membership?.type === (
-                billingCycle === 'three-year'
-                  ? 'pro-3year'
-                  : billingCycle === 'yearly'
+                billingCycle === 'yearly'
                     ? 'pro-yearly'
                     : 'pro'
               )}
@@ -622,7 +620,7 @@ export default function MembershipPage() {
 
       {/* ── Pro subscription confirm + optional extra users modal ─────────── */}
       {(() => {
-        const planMonths = billingCycle === 'three-year' ? 36 : billingCycle === 'yearly' ? 12 : 1
+        const planMonths = billingCycle === 'yearly' ? 12 : 1
         const planUnitPrice = preview?.extra_user_monthly_price || membership?.user_quota?.extra_user_monthly_price || 5000
         const existingExtra = preview?.extra_users ?? membership?.user_quota?.extra_users ?? 0
         const existingExtraCharge = preview?.extra_user_charge ?? (existingExtra > 0 ? existingExtra * planUnitPrice * planMonths : 0)
@@ -761,7 +759,7 @@ export default function MembershipPage() {
 
               <div className="bg-muted rounded-xl p-3.5 space-y-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Pro ({billingCycle === 'three-year' ? t('planPerThreeYears') : billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')})</span>
+                  <span>Pro ({billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')})</span>
                   <span>{formatMoneyIn(basePlanOnlyIdr, 'IDR')}</span>
                 </div>
                 {existingExtra > 0 && existingExtraCharge > 0 && (
