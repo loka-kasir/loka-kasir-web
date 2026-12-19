@@ -1,3 +1,34 @@
+# Release 1.20.0 — (belum dirilis)
+
+Memerlukan backend **1.21.0** (`GET /membership/accounting-addon`, `bundle`
+di checkout Pro, endpoint publik booking unit); sejalan dengan aplikasi
+**1.71.0+17100**. Deploy web **sesudah** service 1.21.0: push ke `main`
+langsung terbit, dan modul akuntansi di web ini menunggu jawaban add-on.
+
+**Add-on Akuntansi**
+- Modul akuntansi dibungkus gerbang add-on (`GET /membership/accounting-addon`):
+  belum punya → penawaran Rp29rb/bulan atau Rp290rb/tahun, beli di Langganan;
+  add-on berakhir → hanya baca. Usaha lama gratis sampai 31 Maret 2027 (pita
+  gratis menampilkan hari terakhir, 31 Mar).
+
+**Checkout Pro satu tagihan**
+- Modal bayar Pro bulanan/tahunan menampilkan "Tambahan untuk paket ini":
+  outlet tambahan (outlet lunas tidak terhapus saat modal ditutup), member
+  aktif, Akuntansi; semua dikirim sebagai `bundle` dalam satu tagihan.
+- Paket 3 tahun tidak ditawarkan lagi.
+
+**Booking unit online** (QR Unit Kosong, Pro)
+- Halaman publik `PublicUnitBookingPage`: pelanggan memilih unit, tanggal,
+  jam, dan durasi dari halaman Unit Kosong, lalu bisa membayar QRIS di muka
+  bila QRIS online toko aktif.
+- `UnitBookingManagePage` (link kelola dari token pesanan): lihat pesanan,
+  bayar, batalkan, atau hubungi toko lewat WhatsApp.
+- Halaman Unit Kosong mendapat saringan "Dipesan" (unit dengan pesanan berikutnya) dan, bila booking online menyala, unit bisa dipesan untuk nanti.
+
+**Riwayat**
+- Ringkasan uang masuk mengikuti saringan, rincian Tunai/Transfer/QRIS bisa
+  diklik untuk menyaring daftar nota.
+
 # Release 1.19.0 — 14 Desember 2026
 
 Memerlukan backend **1.20.0** (akun lawan kas, lokasi kelas, `stock_untracked`,
