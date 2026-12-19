@@ -35,9 +35,9 @@ export default function AccountingAddonGate({ children }: { children: React.Reac
 }
 
 /**
- * Batas dari server eksklusif: gratis "sampai akhir 31 Maret" disimpan sebagai
- * 1 April 00.00 WIB. Yang ditampilkan adalah saat terakhir yang masih aktif
- * (31 Mar), bukan batasnya (1 Apr).
+ * Batas dari server eksklusif: masa yang berakhir tepat tengah malam (mis.
+ * 1 April 00.00 WIB) tampil sebagai hari terakhirnya (31 Mar). Batas pengguna
+ * lama = ujung paket Pro yang sedang berjalan.
  */
 function lastActiveMoment(until: string): string {
   const ms = Date.parse(until)

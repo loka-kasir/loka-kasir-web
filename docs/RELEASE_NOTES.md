@@ -8,8 +8,9 @@ langsung terbit, dan modul akuntansi di web ini menunggu jawaban add-on.
 **Add-on Akuntansi**
 - Modul akuntansi dibungkus gerbang add-on (`GET /membership/accounting-addon`):
   belum punya → penawaran Rp29rb/bulan atau Rp290rb/tahun, beli di Langganan;
-  add-on berakhir → hanya baca. Usaha lama gratis sampai 31 Maret 2027 (pita
-  gratis menampilkan hari terakhir, 31 Mar).
+  add-on berakhir → hanya baca. Usaha lama gratis sampai paket Pro yang sedang
+  berjalan habis (pita "Gratis untuk Anda sampai …"); add-on mulai ditagih di
+  pembayaran berikutnya lewat pilihan di checkout gabungan.
 
 **Checkout Pro satu tagihan**
 - Modal bayar Pro bulanan/tahunan menampilkan "Tambahan untuk paket ini":
