@@ -20,6 +20,9 @@ import { getActiveMembership, getUpgradePreview } from '@/api/membership'
 import { createPaymentOrder, type CreatePaymentOrderPayload } from '@/api/payment'
 import { usePaymentMethodPicker, PaymentPickCancelled } from '@/components/ui/PaymentMethodPicker'
 import GymMemberQuotaSection from '@/pages/membership/GymMemberQuotaSection'
+import AccountingAddonSection from '@/pages/membership/AccountingAddonSection'
+import ProCheckoutAddons from '@/pages/membership/ProCheckoutAddons'
+import { EMPTY_CART, cartBundle, cartLines, cartTotal, type ProCheckoutCart } from '@/pages/membership/proCheckoutCart'
 import { formatDate, getErrorMessage } from '@/lib/utils'
 import { useAuthStore } from '@/store/authStore'
 import { deriveStatus } from '@/store/subscriptionStore'
@@ -60,11 +63,12 @@ export default function MembershipPage() {
   const qc = useQueryClient()
   const businessId = useAuthStore((s) => s.user?.business?.id ?? '')
   const userEmail  = useAuthStore((s) => s.user?.email ?? '')
+  const verticalCode = useAuthStore((s) => s.user?.business?.business_vertical?.code ?? '')
 
   // Business-tier billing cycle toggle. Tahunan lebih dulu: harganya jauh lebih
   // hemat per bulan, jadi itulah yang paling masuk akal ditawarkan duluan.
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('yearly')
-  const referralPlan = billingCycle === 'three-year' ? 'pro-3year' : billingCycle === 'yearly' ? 'pro-yearly' : 'pro'
+  const referralPlan = billingCycle === 'yearly' ? 'pro-yearly' : 'pro'
 
   // Outlet-level subscription state (confirm before creating order)
   const [selectedOutlet, setSelectedOutlet] = useState<Outlet | null>(null)
@@ -82,6 +86,12 @@ export default function MembershipPage() {
   const [proWantsExtraUsers, setProWantsExtraUsers] = useState(false)
   const [proExtraQty, setProExtraQty] = useState(1)
   const [proExtraMonths, setProExtraMonths] = useState(1)
+  // Tambahan satu tagihan (outlet, kuota member, Akuntansi) di checkout Pro.
+  const [proCart, setProCart] = useState<ProCheckoutCart>(EMPTY_CART)
+  const [proSubmitting, setProSubmitting] = useState(false)
+  // Outlet baru yang dibuat untuk tagihan Pro gabungan — dihapus lagi bila
+  // tagihannya tidak dibayar.
+  const [bundleNewOutletIds, setBundleNewOutletIds] = useState<string[]>([])
 
   // Tambah outlet baru (Pro only)
   const [addOutletOpen, setAddOutletOpen]         = useState(false)
@@ -148,6 +158,7 @@ export default function MembershipPage() {
 
   const [gymQuotaTitle, setGymQuotaTitle] = useState('')
   const [userAddonTitle, setUserAddonTitle] = useState('')
+  const [accountingTitle, setAccountingTitle] = useState('')
 
   // ── Buat payment order (dipakai untuk membership & outlet add-on) ──────────
   const methodPicker = usePaymentMethodPicker()
@@ -170,6 +181,8 @@ export default function MembershipPage() {
         setPaymentTitle(t('memUpgradeToPlan', { plan: 'Pro' }))
       } else if (vars.type === 'gym_member_addon') {
         setPaymentTitle(gymQuotaTitle || t('gqTitle'))
+      } else if (vars.type === 'accounting_addon') {
+        setPaymentTitle(accountingTitle || t('accAddonTitle'))
       } else if (vars.type === 'user_addon') {
         setPaymentTitle(userAddonTitle || t('uqAddonTitle'))
       } else {
@@ -260,24 +273,15 @@ export default function MembershipPage() {
               // Hanya paket yang MASIH aktif yang terkunci sebagai "Aktif";
               // paket terakhir yang sudah berakhir harus bisa dibeli lagi.
               isCurrent={deriveStatus(membership) === 'ACTIVE' && membership?.type === (
-                billingCycle === 'three-year'
-                  ? 'pro-3year'
-                  : billingCycle === 'yearly'
+                billingCycle === 'yearly'
                     ? 'pro-yearly'
                     : 'pro'
               )}
               isLoading={upgradeTarget === 'pro' && createOrderMut.isPending}
               onUpgrade={() => {
-                if (billingCycle === 'monthly') {
-                  setUpgradeTarget('pro')
-                  createOrderMut.mutate({
-                    business_id: businessId,
-                    type: 'membership_upgrade',
-                    plan: referralPlan,
-                    email: userEmail,
-                  })
-                  return
-                }
+                // Bulanan pun lewat lembar konfirmasi: di sana pemilik
+                // ditanya tambahan apa saja yang ingin ikut satu tagihan.
+                setProCart(EMPTY_CART)
                 setProWantsExtraUsers(false)
                 setProExtraQty(1)
                 setProExtraMonths(1)
@@ -489,6 +493,15 @@ export default function MembershipPage() {
         }}
       />
 
+      {/* ── Add-on Akuntansi ──────────────────────────────────────────────── */}
+      <AccountingAddonSection
+        busy={createOrderMut.isPending}
+        onBuy={(plan, title) => {
+          setAccountingTitle(title)
+          createOrderMut.mutate({ business_id: businessId, type: 'accounting_addon', plan, email: userEmail })
+        }}
+      />
+
       {/* ── Payment Order Modal ───────────────────────────────────────────── */}
       {methodPicker.element}
       <PaymentOrderModal
@@ -496,20 +509,22 @@ export default function MembershipPage() {
         order={paymentOrder}
         title={paymentTitle}
         onClose={() => {
-          // Rollback: hapus outlet yang baru dibuat jika modal ditutup tanpa pembayaran selesai
-          if (pendingNewOutletId) {
-            deleteOutletMut.mutate(pendingNewOutletId)
-          }
+          // Pembersihan outlet baru ada di onPaymentFailed (dipanggil modal
+          // bila ditutup tanpa lunas). Dulu di sini juga ada penghapusan, dan
+          // ia ikut jalan setelah LUNAS — outlet yang sudah dibayar terhapus.
           setPaymentOrderOpen(false)
           setPaymentOrder(null)
           setPendingNewOutletId(null)
+          setBundleNewOutletIds([])
         }}
-        invalidateKeys={[['membership'], ['upgrade-preview'], ['employees'], ['my-outlets'], ['referral'], ['gym-member-quota']]}
+        invalidateKeys={[['membership'], ['upgrade-preview'], ['employees'], ['my-outlets'], ['referral'], ['gym-member-quota'], ['accounting-addon']]}
         onPaymentFailed={() => {
           if (pendingNewOutletId) {
             deleteOutletMut.mutate(pendingNewOutletId)
             setPendingNewOutletId(null)
           }
+          bundleNewOutletIds.forEach((id) => deleteOutletMut.mutate(id))
+          setBundleNewOutletIds([])
         }}
       />
 
@@ -609,7 +624,7 @@ export default function MembershipPage() {
 
       {/* ── Pro subscription confirm + optional extra users modal ─────────── */}
       {(() => {
-        const planMonths = billingCycle === 'three-year' ? 36 : billingCycle === 'yearly' ? 12 : 1
+        const planMonths = billingCycle === 'yearly' ? 12 : 1
         const planUnitPrice = preview?.extra_user_monthly_price || membership?.user_quota?.extra_user_monthly_price || 5000
         const existingExtra = preview?.extra_users ?? membership?.user_quota?.extra_users ?? 0
         const existingExtraCharge = preview?.extra_user_charge ?? (existingExtra > 0 ? existingExtra * planUnitPrice * planMonths : 0)
@@ -617,7 +632,48 @@ export default function MembershipPage() {
         const basePlanOnlyIdr = Math.max(0, baseAmountIdr - existingExtraCharge)
         const effectiveMonths = planMonths > 1 ? Math.min(planMonths, Math.max(1, proExtraMonths)) : 1
         const optionalCharge = proWantsExtraUsers ? proExtraQty * effectiveMonths * planUnitPrice : 0
-        const totalIdr = baseAmountIdr + optionalCharge
+        const addonLines = cartLines(proCart)
+        const totalIdr = baseAmountIdr + optionalCharge + cartTotal(proCart)
+
+        const submitPro = async () => {
+          setProSubmitting(true)
+          // Outlet baru dibuat dulu supaya id-nya ikut tagihan.
+          const created: string[] = []
+          try {
+            for (const name of proCart.newOutletNames) {
+              const res = await createOutlet({ business_id: businessId, name, is_active: true })
+              created.push(res.data.data.id)
+            }
+          } catch (err) {
+            created.forEach((id) => deleteOutletMut.mutate(id))
+            setProSubmitting(false)
+            toast.error(t('coOutletCreateFailed', { error: getErrorMessage(err) }))
+            return
+          }
+          setBundleNewOutletIds(created)
+          setProConfirmOpen(false)
+          setUpgradeTarget('pro')
+          const bundle = cartBundle(proCart, created)
+          createOrderMut.mutate(
+            {
+              business_id: businessId,
+              type: 'membership_upgrade',
+              plan: referralPlan,
+              ...(proWantsExtraUsers ? { quantity: proExtraQty } : {}),
+              ...(proWantsExtraUsers && planMonths > 1 ? { months: effectiveMonths } : {}),
+              ...(bundle ? { bundle } : {}),
+              email: userEmail,
+            },
+            {
+              // Tagihan tidak terbentuk: outlet baru tadi tidak boleh tertinggal.
+              onError: () => {
+                created.forEach((id) => deleteOutletMut.mutate(id))
+                setBundleNewOutletIds([])
+              },
+              onSettled: () => setProSubmitting(false),
+            },
+          )
+        }
         const presets: number[] = []
         for (const m of [1, 3, 6]) {
           if (m < planMonths) presets.push(m)
@@ -629,7 +685,7 @@ export default function MembershipPage() {
             open={proConfirmOpen}
             onClose={() => setProConfirmOpen(false)}
             title={t('memConfirmProTitle')}
-            size="sm"
+            size="md"
           >
             <div className="space-y-4">
               <div className="rounded-xl border border-border p-3.5 space-y-3">
@@ -746,9 +802,17 @@ export default function MembershipPage() {
                 )}
               </div>
 
+              <ProCheckoutAddons
+                key={`${billingCycle}-${proConfirmOpen}`}
+                yearly={billingCycle === 'yearly'}
+                addOnOutlets={addOnOutlets}
+                verticalCode={verticalCode}
+                onChange={setProCart}
+              />
+
               <div className="bg-muted rounded-xl p-3.5 space-y-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Pro ({billingCycle === 'three-year' ? t('planPerThreeYears') : billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')})</span>
+                  <span>Pro ({billingCycle === 'yearly' ? t('planPerYear') : t('planPerMonth')})</span>
                   <span>{formatMoneyIn(basePlanOnlyIdr, 'IDR')}</span>
                 </div>
                 {existingExtra > 0 && existingExtraCharge > 0 && (
@@ -763,6 +827,12 @@ export default function MembershipPage() {
                     <span>+{formatMoneyIn(optionalCharge, 'IDR')}</span>
                   </div>
                 )}
+                {addonLines.map((line) => (
+                  <div key={line.label} className="flex justify-between text-xs text-blue-700 dark:text-blue-300 font-medium">
+                    <span>{line.label}</span>
+                    <span>+{formatMoneyIn(line.amount, 'IDR')}</span>
+                  </div>
+                ))}
                 <div className="border-t border-border pt-2 flex justify-between items-center">
                   <span className="text-sm font-medium text-foreground">{t('memTotalPayable')}</span>
                   <span className="text-base font-bold text-foreground">{formatMoneyIn(totalIdr, 'IDR')}</span>
@@ -779,22 +849,11 @@ export default function MembershipPage() {
                 </button>
                 <button
                   type="button"
-                  disabled={createOrderMut.isPending}
-                  onClick={() => {
-                    setProConfirmOpen(false)
-                    setUpgradeTarget('pro')
-                    createOrderMut.mutate({
-                      business_id: businessId,
-                      type: 'membership_upgrade',
-                      plan: referralPlan,
-                      ...(proWantsExtraUsers ? { quantity: proExtraQty } : {}),
-                      ...(proWantsExtraUsers && planMonths > 1 ? { months: effectiveMonths } : {}),
-                      email: userEmail,
-                    })
-                  }}
+                  disabled={createOrderMut.isPending || proSubmitting}
+                  onClick={() => { void submitPro() }}
                   className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition"
                 >
-                  {createOrderMut.isPending ? t('processing') : t('memContinueToPayment')}
+                  {createOrderMut.isPending || proSubmitting ? t('processing') : t('memContinueToPayment')}
                 </button>
               </div>
             </div>
