@@ -7,7 +7,7 @@ import { captionPlatforms, captions, downloadLinks, fillSalesTemplate, objection
 import { tutorialGroups, YOUTUBE_CHANNEL_URL, type TutorialVideo } from './salesVideos'
 import { useSalesProfile } from './salesPortal'
 import SalesContentGallery from './SalesContentGallery'
-import { allDemoAccountsText, DEMO_PASSWORD, DEMO_PIN, demoAccounts, demoAccountText } from './demoAccounts'
+import { allDemoAccountsText, DEMO_EMAIL, DEMO_PASSWORD, DEMO_PIN, demoAccounts, demoAccountText } from './demoAccounts'
 
 const videoUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`
 const videosByKey = new Map(tutorialGroups.flatMap((g) => g.videos).map((v) => [v.key, v]))
@@ -110,20 +110,20 @@ export default function SalesKitPage() {
         </div>
       </Section>
 
-      <Section id="akun-demo" title="Akun demo" description="Masuk ke akun ini saat memperagakan Loka Kasir ke calon pelanggan. Akun dipakai bersama semua mitra: kata sandi, email, PIN, dan karyawan bawaannya tidak bisa diubah.">
+      <Section id="akun-demo" title="Akun demo" description="Satu akun pemilik berisi semua bisnis demo: masuk sekali, lalu ganti bisnis sesuai calon pelanggan. Akun dipakai bersama semua mitra: kata sandi, email, PIN, dan karyawan bawaannya tidak bisa diubah.">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-primary/5 p-3 text-sm">
+          <span>Login pemilik: <strong className="font-mono">{DEMO_EMAIL}</strong></span>
           <span>Password semua akun: <strong className="font-mono">{DEMO_PASSWORD}</strong></span>
-          <span>PIN semua akun: <strong className="font-mono">{DEMO_PIN}</strong></span>
+          <span>PIN pemilik: <strong className="font-mono">{DEMO_PIN}</strong></span>
           <Button size="sm" className="sm:ml-auto" onClick={() => void copyText(allDemoAccountsText(), 'Semua akun demo')}><Copy />Salin semua untuk WhatsApp</Button>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {demoAccounts.map((a) => (
-            <article key={a.owner} className="flex flex-col rounded-xl border border-border bg-background p-4">
+            <article key={a.name} className="flex flex-col rounded-xl border border-border bg-background p-4">
               <h3 className="text-sm font-semibold">{a.name}</h3>
               <p className="text-xs text-muted-foreground">{a.type}</p>
               <dl className="mt-2 flex-1 space-y-1 text-sm">
-                <div><dt className="inline text-muted-foreground">Pemilik: </dt><dd className="inline break-all font-mono text-xs">{a.owner}</dd></div>
-                {a.staff.map((s) => <div key={s.username}><dt className="inline text-muted-foreground">{s.role}: </dt><dd className="inline break-all font-mono text-xs">{s.username}</dd></div>)}
+                {a.staff.map((s) => <div key={s.username}><dt className="inline text-muted-foreground">{s.role} ({s.name}): </dt><dd className="inline break-all font-mono text-xs">{s.username} · PIN {s.pin}</dd></div>)}
                 {a.note && <p className="break-all text-xs text-muted-foreground">{a.note}</p>}
               </dl>
               <Button variant="outline" size="sm" className="mt-3 self-start" onClick={() => void copyText(demoAccountText(a), `Akun ${a.name}`)}><Copy />Salin</Button>

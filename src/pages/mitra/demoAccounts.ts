@@ -2,59 +2,83 @@
  * Akun demo production untuk mitra: dipakai bersama saat presentasi ke calon
  * pelanggan. Data ini sama dengan seeder loka-kasir-service/cmd/seed-demo.
  *
- * Kata sandi dan PIN sengaja ditulis di sini: akun demo bertanda is_demo dan
+ * SATU akun pemilik berisi semua bisnis demo: setelah masuk, ganti bisnis
+ * lewat pengganti bisnis di aplikasi — tidak perlu login ulang. Karyawan
+ * tetap masuk per bisnis dengan username <peran>@<kode-toko>.
+ *
+ * Kata sandi dan PIN sengaja ditulis di sini: bisnis demo bertanda is_demo dan
  * backend (middleware BlockDemoBusiness) menolak penggantian kata sandi,
  * email, PIN, ubah/hapus karyawan, dan hapus akun untuk bisnis demo, jadi
  * satu orang tidak bisa mengunci mitra lain.
+ *
+ * PIN berbeda per peran (sama di semua bisnis): login PIN di perangkat kasir
+ * mengambil karyawan pertama yang PIN-nya cocok, jadi PIN tidak boleh kembar.
  */
 
+export const DEMO_EMAIL = 'demo@lokakasir.id'
 export const DEMO_PASSWORD = 'admin123'
+/** PIN pemilik (persetujuan void, batal sewa, dll.). */
 export const DEMO_PIN = '3214'
 
-export interface DemoLogin { role: string; username: string }
+export const DEMO_PINS = {
+  Kasir: '5836',
+  Supervisor: '4729',
+  Waiter: '6183',
+  Dapur: '7395',
+  Gudang: '8261',
+  Staf: '9174',
+  Staf2: '2957',
+} as const
+
+export interface DemoLogin { role: string; name: string; username: string; pin: string }
 
 export interface DemoAccount {
+  /** Nama bisnis di pengganti bisnis. */
   name: string
   type: string
-  owner: string
   staff: DemoLogin[]
   note?: string
 }
 
-const kasirSupervisor = (slug: string): DemoLogin[] => [
-  { role: 'Kasir', username: `kasir@${slug}` },
-  { role: 'Supervisor', username: `supervisor@${slug}` },
+const team = (slug: string, kasir: string, supervisor: string, ...extra: DemoLogin[]): DemoLogin[] => [
+  { role: 'Kasir', name: kasir, username: `kasir@${slug}`, pin: DEMO_PINS.Kasir },
+  { role: 'Supervisor', name: supervisor, username: `supervisor@${slug}`, pin: DEMO_PINS.Supervisor },
+  ...extra,
 ]
+const waiter = (slug: string, name: string): DemoLogin => ({ role: 'Waiter', name, username: `waiter@${slug}`, pin: DEMO_PINS.Waiter })
+const dapur = (slug: string, name: string): DemoLogin => ({ role: 'Dapur', name, username: `dapur@${slug}`, pin: DEMO_PINS.Dapur })
 
 export const demoAccounts: DemoAccount[] = [
-  { name: 'Kuliner', type: 'Restoran: meja, dapur, titipan', owner: 'demo.kuliner@lokakasir.id', staff: [{ role: 'Kasir', username: 'kasir@demokuliner' }, { role: 'Waiter', username: 'waiterdemo@warungdemolo2185' }] },
-  { name: 'Ritel', type: 'Minimarket: stok, titipan', owner: 'demo.ritel@lokakasir.id', staff: [{ role: 'Kasir', username: 'kasir@demoritel' }] },
-  { name: 'Jasa', type: 'Laundry: antrean pekerjaan', owner: 'demo.jasa@lokakasir.id', staff: [{ role: 'Kasir', username: 'kasir@demojasa' }] },
-  { name: 'Penyewaan', type: 'Biliar: sewa bertimer', owner: 'demo.rental@lokakasir.id', staff: [{ role: 'Kasir', username: 'kasir@demorental' }] },
-  { name: 'Seblak', type: 'Restoran', owner: 'demo.seblak@lokakasir.id', staff: kasirSupervisor('demoseblak') },
-  { name: 'Gym', type: 'Gym & fitness: member, kelas', owner: 'demo.gym@lokakasir.id', staff: kasirSupervisor('demogym') },
-  { name: 'Les Renang', type: 'Paket sesi ber-coach', owner: 'demo.renang@lokakasir.id', staff: kasirSupervisor('demorenang') },
-  { name: 'Warung Kasbon', type: 'Kasbon, satuan dus, PO', owner: 'demo.warung@lokakasir.id', staff: kasirSupervisor('demowarung') },
-  { name: 'Rental PS', type: 'Paket jam, jadwal siang/malam, QR meja', owner: 'demo.ps@lokakasir.id', staff: kasirSupervisor('demops') },
-  { name: 'Kafe', type: 'GoFood/GrabFood, reservasi meja', owner: 'demo.fnb@lokakasir.id', staff: kasirSupervisor('demofnb') },
-  { name: 'Salon', type: 'Stylist, komisi, paket sesi', owner: 'demo.salon@lokakasir.id', staff: [...kasirSupervisor('demosalon'), { role: 'Stylist', username: 'rina@demosalon' }, { role: 'Stylist', username: 'dewi@demosalon' }] },
-  { name: 'Padel / Lapangan', type: 'Booking lapangan online', owner: 'demo.lapangan@lokakasir.id', staff: kasirSupervisor('demolapangan'), note: 'Link booking: https://app.lokakasir.id/booking/uiC4WS8hjQJSEpR7b6EvBKnS' },
+  { name: 'Rumah Makan Sari Rasa', type: 'Restoran: meja, dapur, waiter, titipan', staff: team('demokuliner', 'Nur Aini', 'Bayu Saputra', waiter('demokuliner', 'Dimas Prasetyo'), dapur('demokuliner', 'Joko Susilo')) },
+  { name: 'Toko Berkah Jaya', type: 'Minimarket: stok, gudang, titipan', staff: team('demoritel', 'Rani Oktaviani', 'Fajar Nugroho', { role: 'Gudang', name: 'Agus Salim', username: 'gudang@demoritel', pin: DEMO_PINS.Gudang }) },
+  { name: 'Laundry Bersih Kilat', type: 'Laundry: antrean pekerjaan', staff: team('demojasa', 'Lina Marlina', 'Yoga Pratama', { role: 'Staf produksi', name: 'Wulan Sari', username: 'produksi@demojasa', pin: DEMO_PINS.Staf }) },
+  { name: 'Cue Point Biliar', type: 'Biliar: sewa meja bertimer', staff: team('demorental', 'Rizky Maulana', 'Teguh Santoso') },
+  { name: 'Ironfit Gym', type: 'Gym & fitness: member, check-in', staff: team('demogym', 'Putri Ayu', 'Hendro Kusuma', { role: 'Trainer', name: 'Coach Raka', username: 'trainer@demogym', pin: DEMO_PINS.Staf }) },
+  { name: 'Tirta Swim School', type: 'Les renang: paket sesi ber-coach', staff: team('demorenang', 'Anisa Rahma', 'Dedi Kurniawan') },
+  { name: 'Warung Bu Yati', type: 'Warung: kasbon, satuan dus, PO', staff: team('demowarung', 'Sri Wahyuni', 'Bambang Hartono') },
+  { name: 'Zona Main PS', type: 'Rental PS: paket jam, jadwal siang/malam, QR meja', staff: team('demops', 'Arif Hidayat', 'Rendy Saputra') },
+  { name: 'Kopi Teduh', type: 'Kafe: GoFood/GrabFood, reservasi meja', staff: team('demofnb', 'Citra Lestari', 'Galih Permana', waiter('demofnb', 'Yusuf Ramadhan'), dapur('demofnb', 'Tari Anggraini')) },
+  { name: 'Salon Cantika', type: 'Salon: stylist, komisi, paket sesi', staff: team('demosalon', 'Melati Sukma', 'Ratna Dewi', { role: 'Stylist', name: 'Rina', username: 'rina@demosalon', pin: DEMO_PINS.Staf }, { role: 'Stylist', name: 'Dewi', username: 'dewi@demosalon', pin: DEMO_PINS.Staf2 }) },
+  { name: 'Padel Hijau Club', type: 'Booking lapangan online', staff: team('demolapangan', 'Nadia Safitri', 'Kevin Halim'), note: 'Link booking: Pengaturan → Booking online di bisnis ini' },
+  { name: 'Seblak Teh Nia', type: 'Restoran cepat saji: layar dapur', staff: team('demoseblak', 'Euis Kurnia', 'Asep Sunandar', dapur('demoseblak', 'Neng Ratih')) },
 ]
 
-/** Satu akun dalam format WhatsApp (*tebal*). */
+/** Satu bisnis dalam format WhatsApp (*tebal*). */
 export function demoAccountText(a: DemoAccount, withCredentials = true): string {
-  const lines = [`*${a.name}* (${a.type})`, `Pemilik: ${a.owner}`, ...a.staff.map((s) => `${s.role}: ${s.username}`)]
+  const lines = [`*${a.name}* (${a.type})`, ...a.staff.map((s) => `${s.role} (${s.name}): ${s.username} · PIN ${s.pin}`)]
   if (a.note) lines.push(a.note)
-  if (withCredentials) lines.push(`Password: *${DEMO_PASSWORD}* · PIN: *${DEMO_PIN}*`)
+  if (withCredentials) lines.push(`Login pemilik: ${DEMO_EMAIL} · Password: *${DEMO_PASSWORD}* · PIN pemilik: *${DEMO_PIN}*`, `Masuk sebagai pemilik, lalu ganti bisnis ke *${a.name}*.`)
   return lines.join('\n')
 }
 
-/** Semua akun sekaligus, siap tempel di WhatsApp. */
+/** Semua bisnis sekaligus, siap tempel di WhatsApp. */
 export function allDemoAccountsText(): string {
   return [
     '*AKUN DEMO LOKA KASIR*',
+    `Login pemilik (semua bisnis): *${DEMO_EMAIL}*`,
     `Password semua akun: *${DEMO_PASSWORD}*`,
-    `PIN semua akun: *${DEMO_PIN}*`,
+    `PIN pemilik: *${DEMO_PIN}*`,
+    'Setelah masuk, ganti bisnis lewat menu pengganti bisnis. Karyawan masuk per bisnis dengan username & PIN di bawah.',
     ...demoAccounts.map((a, i) => `${i + 1}. ${demoAccountText(a, false)}`),
   ].join('\n\n')
 }

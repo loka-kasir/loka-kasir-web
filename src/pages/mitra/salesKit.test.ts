@@ -39,17 +39,25 @@ describe('bahan jualan mitra', () => {
 })
 
 describe('akun demo mitra', () => {
-  it('teks WhatsApp memuat semua akun, password, dan PIN', async () => {
-    const { allDemoAccountsText, demoAccounts, demoAccountText } = await import('./demoAccounts')
+  it('teks WhatsApp memuat login pemilik, semua bisnis, karyawan, dan PIN', async () => {
+    const { allDemoAccountsText, demoAccounts, demoAccountText, DEMO_EMAIL } = await import('./demoAccounts')
     const all = allDemoAccountsText()
     expect(all).toContain('*admin123*')
     expect(all).toContain('*3214*')
+    expect(all).toContain(DEMO_EMAIL)
     for (const a of demoAccounts) {
-      expect(all).toContain(a.owner)
-      expect(a.owner).toMatch(/^demo\.[a-z]+@lokakasir\.id$/)
-      for (const s of a.staff) expect(all).toContain(s.username)
+      expect(all).toContain(a.name)
+      for (const s of a.staff) expect(all).toContain(`${s.username} · PIN ${s.pin}`)
       expect(demoAccountText(a)).toContain('admin123')
     }
-    expect(new Set(demoAccounts.map((a) => a.owner)).size).toBe(demoAccounts.length)
+    expect(new Set(demoAccounts.map((a) => a.name)).size).toBe(demoAccounts.length)
+  })
+
+  it('PIN tidak kembar dalam satu bisnis (login PIN mengambil yang pertama cocok)', async () => {
+    const { demoAccounts, DEMO_PIN } = await import('./demoAccounts')
+    for (const a of demoAccounts) {
+      const pins = [DEMO_PIN, ...a.staff.map((s) => s.pin)]
+      expect(new Set(pins).size, a.name).toBe(pins.length)
+    }
   })
 })
