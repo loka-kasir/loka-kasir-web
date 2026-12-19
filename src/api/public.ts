@@ -335,6 +335,14 @@ export interface PublicRentalBoardUnit {
   ends_at: string | null
   /** Mulai main, untuk tarif per jam yang tidak punya ends_at. */
   started_at: string | null
+  /** Mode sesi yang sedang berjalan: PAKET, METER (main bebas/per jam), FLAT. */
+  mode?: 'PAKET' | 'METER' | 'FLAT' | string
+  /** Durasi paket yang sedang berjalan (menit). */
+  planned_minutes?: number
+  /** Pemesanan berikutnya hari ini — tanpa nama pemesan. */
+  next_booking_at?: string | null
+  /** Hanya bila booking online menyala: dipakai tombol "Booking". */
+  id?: string
 }
 
 export interface PublicRentalBoard {
@@ -344,11 +352,110 @@ export interface PublicRentalBoard {
   server_time: string
   available: number
   units: PublicRentalBoardUnit[]
+  /** Toko menerima booking unit online dari halaman ini. */
+  booking_enabled?: boolean
 }
 
 /** Semua unit sewa outlet dari QR "Unit Kosong" — tanpa autentikasi. */
 export const getRentalBoard = (token: string) =>
   publicApi.get<ApiResponse<PublicRentalBoard>>(`/public/rental-board/${token}`)
+
+// ─── Booking unit online (QR Unit Kosong) ────────────────────────────────────
+
+export type UnitRateMode = 'PAKET' | 'METER' | 'FLAT'
+
+export interface PublicUnitBookingProduct {
+  name: string
+  /** PAKET: harga per paket · METER: tarif per jam · FLAT: harga tetap sampai batas jam. */
+  mode: UnitRateMode
+  price: number
+  package_minutes: number
+  /** Durasi (menit) yang boleh dipesan. */
+  durations: number[]
+}
+
+export interface PublicUnitBusy {
+  start_at: string
+  end_at: string
+  /** booked: dipesan orang lain · in_use: sedang dipakai (perkiraan). */
+  kind: 'booked' | 'in_use'
+}
+
+export interface PublicUnitBookingUnit {
+  id: string
+  name: string
+  /** null: unit belum bisa dipesan online (belum ada tarif). */
+  product: PublicUnitBookingProduct | null
+  busy: PublicUnitBusy[]
+}
+
+export interface PublicUnitBookingInfo {
+  business_name: string
+  business_logo: string | null
+  outlet_name: string
+  contact_phone: string
+  timezone: string
+  date: string
+  today: string
+  last_date: string
+  server_time: string
+  earliest_start: string
+  slot_minutes: number
+  /** QRIS toko siap: pemesan boleh membayar di muka. */
+  pay_now: boolean
+  units: PublicUnitBookingUnit[]
+}
+
+export interface PublicUnitBooking {
+  manage_token: string
+  manage_url: string
+  board_url: string
+  business_name: string
+  business_logo: string | null
+  outlet_name: string
+  contact_phone: string
+  timezone: string
+  unit_name: string
+  product_name: string
+  mode: UnitRateMode | ''
+  customer_name: string
+  start_at: string
+  end_at: string
+  minutes: number
+  status: 'BOOKED' | 'STARTED' | 'CANCELED' | 'NO_SHOW'
+  estimate: number
+  paid_amount: number
+  /** Nota QRIS yang menunggu dibayar (dibayar lewat /public/pickup/:id/pay). */
+  pay_order_id: string | null
+  payment_claimed: boolean
+  can_pay: boolean
+  can_cancel: boolean
+}
+
+export interface PublicUnitBookingInput {
+  table_id: string
+  start_at: string
+  minutes: number
+  customer_name: string
+  customer_phone: string
+  note?: string
+  pay_now: boolean
+}
+
+export const getUnitBookingInfo = (token: string, date: string) =>
+  publicApi.get<ApiResponse<PublicUnitBookingInfo>>(`/public/rental-board/${token}/booking`, { params: date ? { date } : {} })
+
+export const createUnitBooking = (token: string, input: PublicUnitBookingInput) =>
+  publicApi.post<ApiResponse<PublicUnitBooking>>(`/public/rental-board/${token}/booking`, input)
+
+export const getUnitBooking = (manageToken: string) =>
+  publicApi.get<ApiResponse<PublicUnitBooking>>(`/public/unit-booking/${manageToken}`)
+
+export const payUnitBooking = (manageToken: string) =>
+  publicApi.post<ApiResponse<PublicUnitBooking>>(`/public/unit-booking/${manageToken}/pay`)
+
+export const cancelUnitBooking = (manageToken: string) =>
+  publicApi.post<ApiResponse<PublicUnitBooking>>(`/public/unit-booking/${manageToken}/cancel`)
 
 /** Buka detail pesanan dengan nomor nota/antrean atau nama lengkap pemesan. */
 export const lookupOrderCheck = (token: string, query: string) =>

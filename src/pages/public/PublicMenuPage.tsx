@@ -1741,7 +1741,7 @@ function OrderDepositPay({ orderId, info, amount, onCancel }: {
  * yang dicek kasir; pembeli menekan "Saya sudah bayar". Tombol itu tetap ada
  * di mode auto sebagai jalan keluar bila pelunasan otomatis terlambat.
  */
-function PickupPay({ orderId, orderCode, onBack, onUseDeposit }: {
+export function PickupPay({ orderId, orderCode, onBack, onUseDeposit }: {
   orderId: string
   orderCode?: string | null
   /** Makan di tempat: kembali ke status dan bayar di kasir saja. */

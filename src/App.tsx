@@ -28,6 +28,8 @@ const GetStartedPage       = lazy(() => import('@/pages/GetStartedPage'))
 const PublicMenuPage       = lazy(() => import('@/pages/public/PublicMenuPage'))
 const OrderCheckPage       = lazy(() => import('@/pages/public/OrderCheckPage'))
 const RentalBoardPage      = lazy(() => import('@/pages/public/RentalBoardPage'))
+const PublicUnitBookingPage = lazy(() => import('@/pages/public/PublicUnitBookingPage'))
+const UnitBookingManagePage = lazy(() => import('@/pages/public/UnitBookingManagePage'))
 const BalanceCheckPage     = lazy(() => import('@/pages/public/BalanceCheckPage'))
 const BalanceQrPage        = lazy(() => import('@/pages/public/BalanceQrPage'))
 const SignupPage           = lazy(() => import('@/pages/public/SignupPage'))
@@ -348,6 +350,9 @@ export default function App() {
           </ErrorBoundary>
         }
       />
+      {/* Booking unit online dari QR Unit Kosong — no auth */}
+      <Route path="/unit/:token/booking" element={<ErrorBoundary><Suspense fallback={<PageFallback />}><PublicUnitBookingPage /></Suspense></ErrorBoundary>} />
+      <Route path="/unit-booking/:token" element={<ErrorBoundary><Suspense fallback={<PageFallback />}><UnitBookingManagePage /></Suspense></ErrorBoundary>} />
 
       {/* Penilaian dari QR di bawah struk — no auth */}
       <Route
