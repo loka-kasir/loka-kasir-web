@@ -36,6 +36,15 @@ const CODE_TEXT: Record<string, MessageKey> = {
   CANCEL_CHANGED: 'errCancelChanged',
   BALANCE_MISMATCH: 'errBalanceMismatch',
   BALANCE_LOCKED: 'errBalanceLocked',
+  UNIT_BOOKING_CLOSED: 'errUnitBookingClosed',
+  UNIT_BOOKING_NOT_FOUND: 'errUnitBookingNotFound',
+  UNIT_NOT_BOOKABLE: 'errUnitNotBookable',
+  UNIT_BAD_DURATION: 'errUnitBadDuration',
+  UNIT_OUT_OF_RANGE: 'errUnitOutOfRange',
+  UNIT_TOO_MANY: 'errUnitTooMany',
+  UNIT_PAY_OFF: 'errUnitPayOff',
+  UNIT_NOT_PAYABLE: 'errUnitNotPayable',
+  UNIT_CANCEL_LATE: 'errUnitCancelLate',
 }
 
 type Params = Record<string, string | number>

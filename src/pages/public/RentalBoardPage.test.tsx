@@ -80,3 +80,30 @@ it('explains an invalid or replaced QR', async () => {
   await render(new Error('404'))
   expect(host.textContent).toContain(t('ubInvalid'))
 })
+
+it('shows full unit names, the running mode, upcoming bookings and booking links', async () => {
+  const endsAt = new Date(Date.now() + 90 * 60_000).toISOString()
+  const later = new Date(Date.now() + 3 * 3600_000).toISOString()
+  await render({
+    ...board([
+      { name: 'C1_PlayStation 5 Digital', product: 'PS5 Reguler', status: 'available', ends_at: null, started_at: null, next_booking_at: later, id: 'u1' },
+      { name: 'C2_PlayStation 4', product: 'PS4', status: 'in_use', ends_at: endsAt, started_at: null, mode: 'PAKET', planned_minutes: 180, id: 'u2' },
+      { name: 'C3_PS3', product: 'PS3', status: 'in_use', ends_at: null, started_at: new Date().toISOString(), mode: 'METER', id: 'u3' },
+    ]),
+    booking_enabled: true,
+  })
+  const text = host.textContent ?? ''
+  expect(text).toContain('C1_PlayStation 5 Digital')
+  expect(host.querySelector('.truncate')?.textContent ?? '').not.toContain('C1_PlayStation')
+  expect(text).toContain(t('ubModePackage', { duration: '3 jam' }))
+  expect(text).toContain(t('ubModeMeter'))
+  expect(text).toContain(t('ubFreeUntil', { time: '' }).trim())
+  expect(host.querySelector('a[href="/unit/board-token/booking?unit=u1"]')).not.toBeNull()
+  expect(host.querySelector('a[href="/unit/board-token/booking"]')?.textContent).toContain(t('ubBookCta'))
+
+  // Saring yang sedang dipakai saja.
+  const busyTab = [...host.querySelectorAll('[role="tab"]')].find((b) => b.textContent?.startsWith(t('ubFilterBusy')))!
+  await act(async () => { (busyTab as HTMLButtonElement).click() })
+  expect(host.textContent).not.toContain('C1_PlayStation 5 Digital')
+  expect(host.textContent).toContain('C3_PS3')
+})
