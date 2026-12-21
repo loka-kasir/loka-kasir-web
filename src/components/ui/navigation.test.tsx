@@ -35,7 +35,7 @@ describe('navigasi daftar', () => {
     act(() => root.render(<DataTable data={[{ id: 'one', name: 'Tepung' }]} onRowClick={open} columns={[
       { key: 'name', label: 'Nama' }, { key: 'actions', label: 'Aksi', render: () => <button onClick={edit}>Edit</button> },
     ]} />))
-    click(host.querySelector('button')!)
+    click(host.querySelector('tbody button')!)
     expect(edit).toHaveBeenCalledOnce(); expect(open).not.toHaveBeenCalled()
     key(host.querySelector('tbody tr')!, 'Enter')
     expect(open).toHaveBeenCalledWith({ id: 'one', name: 'Tepung' })

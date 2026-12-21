@@ -392,7 +392,7 @@ export default function TablesPage() {
           ) : (
             /* ── List View ── */
             <>
-              <DataTable
+              <DataTable serverPaginated
                 columns={columns as never[]}
                 data={tables as never[]}
                 loading={isLoading} error={error} onRetry={refetch}

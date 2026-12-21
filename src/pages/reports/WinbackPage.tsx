@@ -4,6 +4,9 @@ import toast from 'react-hot-toast'
 import { Clock, HandHeart, Info, MessageCircle, PhoneOff, PiggyBank, QrCode, Star, UserPlus, UserSearch, UserX, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
+import { TablePagerBar, TableSearchInput } from '@/components/ui/TableTools'
+import { useTableView } from '@/lib/tableView'
 import Badge, { type BadgeVariant } from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
 import Switch from '@/components/ui/Switch'
@@ -171,6 +174,21 @@ export default function WinbackPage() {
 
   const s = winback.data?.summary
   const customers = (winback.data?.customers ?? []).filter((c) => segment === 'all' || c.segment === segment)
+  const tv = useTableView(customers, { searchText: (c) => `${c.name} ${c.phone} ${c.favorite_item}` })
+  const exportCustomers = () => tv.view.map((c) => ({
+    [t('labelName')]: c.name,
+    [t('labelPhone')]: c.phone,
+    [t('labelStatus')]: t(SEGMENT[c.segment][1]),
+    [t('wbkStatAtStake')]: c.monthly_value,
+    [t('wbkColVisits')]: c.visits,
+    [t('wbkColAvgGap')]: Math.round(c.avg_gap_days * 10) / 10,
+    [t('wbkColDaysSince')]: c.days_since,
+    [t('wbkColLastVisit')]: formatDate(c.last_visit),
+    [t('wbkColTotalSpent')]: c.total_spent,
+    [t('wbkColAvgTicket')]: c.avg_ticket,
+    [t('wbkColFavorite')]: c.favorite_item,
+    [t('wbkColLastContacted')]: c.last_contacted_at ? formatDate(c.last_contacted_at) : '',
+  }))
   const tabClass = (active: boolean) =>
     `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`
   const maxDist = Math.max(1, ...(ratings.data?.distribution ?? [0]))
@@ -211,6 +229,10 @@ export default function WinbackPage() {
                   {k === 'all' ? t('wbkFilterAll') : t(SEGMENT[k][1])}
                 </button>
               ))}
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                {customers.length > 5 && <TableSearchInput value={tv.query} onChange={tv.setQuery} />}
+                <ExportMenu rows={exportCustomers} filename="pelanggan-winback" title={t('wbkTitle')} withTotal={false} disabled={!customers.length} />
+              </div>
             </div>
 
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
@@ -229,8 +251,9 @@ export default function WinbackPage() {
                   <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t('wbkEmpty')}</p>
                 )
               ) : (
+                tv.noMatch ? <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t('tableNoMatch')}</p> : <>
                 <ul className="divide-y divide-border">
-                  {customers.map((c) => {
+                  {tv.visible.map((c) => {
                     const [variant, label] = SEGMENT[c.segment]
                     return (
                       <li key={c.customer_id} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -258,6 +281,8 @@ export default function WinbackPage() {
                     )
                   })}
                 </ul>
+                <TablePagerBar view={tv} />
+                </>
               )}
             </div>
 

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowDownCircle, ArrowUpCircle, Download, Landmark, Users, Wallet, X } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Landmark, Users, Wallet, X } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
 import EmptyState from '@/components/ui/EmptyState'
 import Pagination from '@/components/ui/Pagination'
@@ -13,7 +14,6 @@ import {
   type DepositHolder, type DepositKind, type DepositMutation,
 } from '@/api/moneyReports'
 import { defaultLedgerRange } from '@/lib/cashBook'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { cn, formatCurrency, formatDateTime, getErrorMessage, toTitleCase } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
 import { t } from '@/lib/i18n'
@@ -76,7 +76,7 @@ export default function DepositReportPage() {
     try {
       if (tab === 'mutations') {
         const res = await getDepositMutations({ start_date: range.start || undefined, end_date: range.end || undefined, customer_id: customer?.id, export: 1 })
-        exportToCSV(res.data.data.entries.map(e => ({
+        return res.data.data.entries.map(e => ({
           [t('labelTime')]: formatDateTime(e.created_at),
           [t('ragColCustomer')]: e.customer_name,
           [t('ragColPhone')]: e.customer_phone ?? '',
@@ -87,15 +87,15 @@ export default function DepositReportPage() {
           [t('dprColBill')]: e.bill_number ?? '',
           [t('dprColNotes')]: e.notes ?? '',
           [t('dprColBy')]: e.created_by ?? '',
-        })), csvFilename('mutasi-saldo-deposit'), { withTotal: false })
+        }))
       } else {
         const res = await getDepositBalances({ search: debouncedSearch || undefined, export: 1 })
-        exportToCSV(res.data.data.holders.map(h => ({
+        return res.data.data.holders.map(h => ({
           [t('ragColCustomer')]: h.name,
           [t('ragColPhone')]: h.phone ?? '',
           [t('dprColBalance')]: h.deposit_balance,
           [t('dprColLastMovement')]: h.last_movement_at ? formatDateTime(h.last_movement_at) : '',
-        })), csvFilename('saldo-deposit-pelanggan'))
+        }))
       }
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -203,9 +203,9 @@ export default function DepositReportPage() {
                     <p className="text-xs text-muted-foreground mt-0.5">{breakdown.map(([k, v]) => `${t(KIND_LABEL[k])} ${formatCurrency(v)}`).join(' · ')}</p>
                   )}
                 </div>
-                <ExportButton onClick={handleExport} disabled={!canExport || exporting} />
+                <ExportMenu rows={handleExport} filename="mutasi-saldo-deposit" title={t('navDepositReport')} withTotal={false} disabled={!canExport || exporting} />
               </div>
-              <DataTable columns={mutationColumns as never[]} data={(report?.entries ?? []) as never[]} loading={mutationsQuery.isLoading}
+              <DataTable serverPaginated columns={mutationColumns as never[]} data={(report?.entries ?? []) as never[]} loading={mutationsQuery.isLoading}
                 error={mutationsQuery.error} onRetry={mutationsQuery.refetch}
                 emptySlot={<EmptyState icon={<Wallet size={26} />} title={t('dprEmptyMutations')} />} />
               <Pagination page={page} total={report?.pagination.total ?? 0} limit={LIMIT} onChange={setPage} />
@@ -225,9 +225,9 @@ export default function DepositReportPage() {
                 </div>
                 <input type="text" value={search} onChange={e => { setSearch(e.target.value); setHolderPage(1) }} placeholder={t('dprSearch')}
                   className="flex-1 min-w-[12rem] px-3 py-2 text-sm border border-border rounded-lg bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <ExportButton onClick={handleExport} disabled={!canExport || exporting} />
+                <ExportMenu rows={handleExport} filename="saldo-deposit-pelanggan" title={t('navDepositReport')} disabled={!canExport || exporting} />
               </div>
-              <DataTable columns={holderColumns as never[]} data={(balances?.holders ?? []) as never[]} loading={balancesQuery.isLoading}
+              <DataTable serverPaginated columns={holderColumns as never[]} data={(balances?.holders ?? []) as never[]} loading={balancesQuery.isLoading}
                 error={balancesQuery.error} onRetry={balancesQuery.refetch}
                 onRowClick={(row: DepositHolder) => { setCustomer({ id: row.customer_id, name: row.name }); setPage(1); setTab('mutations') }}
                 emptySlot={<EmptyState icon={<Users size={26} />} title={t('dprEmptyHolders')} />} />
@@ -237,15 +237,5 @@ export default function DepositReportPage() {
         )}
       </div>
     </div>
-  )
-}
-
-function ExportButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
-  return (
-    <button onClick={onClick} disabled={disabled}
-      className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0">
-      <Download size={14} />
-      {t('exportCsv')}
-    </button>
   )
 }

@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { DollarSign, Download, Info, Printer, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { DollarSign, Info, Printer, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
 import QueryErrorState from '@/components/ui/QueryErrorState'
 import ReportDateRange from '@/components/reports/ReportDateRange'
@@ -12,7 +13,6 @@ import { ACCOUNTING_QUERY_KEY, exportButtonClass } from '@/components/accounting
 import { getAccProfitLoss } from '@/api/accounting'
 import type { ProfitLossCompare } from '@/api/accounting'
 import { formatAccDate, profitLossLines, statementCsvRows } from '@/lib/accounting'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { formatCurrency, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -83,8 +83,7 @@ export default function ProfitLossPage() {
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => setPrinting(true)} disabled={!pl} className={exportButtonClass}><Printer size={14} /> {t('actionPrint')}</button>
-              <button type="button" onClick={() => exportToCSV(statementCsvRows(lines, comparePeriod), csvFilename(`laba-rugi-${range.from}-${range.to}`), { withTotal: false })}
-                disabled={!pl} className={exportButtonClass}><Download size={14} /> {t('exportCsv')}</button>
+              <ExportMenu rows={() => statementCsvRows(lines, comparePeriod)} filename={`laba-rugi-${range.from}-${range.to}`} title={t('navAccProfitLoss')} subtitle={`${range.from} – ${range.to}`} withTotal={false} disabled={!pl} />
             </div>
           </div>
           <QueryErrorState error={query.error} onRetry={query.refetch} />

@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, TrendingDown, TrendingUp, Layers, Info } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
+import { TableNoMatchRow, TablePagerBar, TableSearchInput } from '@/components/ui/TableTools'
+import { useTableView } from '@/lib/tableView'
 import { getCashDiscrepancyReport, type CashierDiscrepancyRow } from '@/api/shifts'
 import { formatCurrency, formatDate, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -91,7 +94,21 @@ export default function CashDiscrepancyPage() {
   })
 
   const rows = data?.rows ?? []
+  const tv = useTableView(rows)
   const summary = data?.summary
+  const exportRows = () => tv.view.map(r => ({
+    [t('cashDiscColCashier')]: r.cashier_name,
+    [t('cashDiscColOutlet')]: r.outlet_name,
+    [t('cashDiscColShifts')]: r.total_shifts,
+    [t('cashDiscColShort')]: r.short_count,
+    [t('cashDiscColOver')]: r.over_count,
+    [t('cashDiscColTotalShort')]: r.total_short,
+    [t('cashDiscTotalOver')]: r.total_over,
+    [t('cashDiscColRate')]: Math.round(r.short_rate * 10) / 10,
+    [t('cashDiscColWorst')]: r.worst_short,
+    [t('cashDiscColSales')]: r.total_sales,
+    [t('cashDiscColLast')]: r.last_shift_at ? formatDate(r.last_shift_at) : '',
+  }))
   const average = summary?.average_short_rate ?? 0
 
   return (
@@ -164,6 +181,11 @@ export default function CashDiscrepancyPage() {
 
         {/* Tabel */}
         <div className="rounded-2xl border border-border bg-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
+            <p className="flex-1 min-w-0 text-sm font-semibold text-foreground">{t('cashDiscColCashier')}</p>
+            {rows.length > 5 && <TableSearchInput value={tv.query} onChange={tv.setQuery} />}
+            <ExportMenu rows={exportRows} filename="selisih-kas" title={t('navCashDiscrepancy')} subtitle={`${from} – ${to}`} disabled={!rows.length} />
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-muted">
@@ -189,12 +211,15 @@ export default function CashDiscrepancyPage() {
                       {t('cashDiscEmpty')}
                     </td>
                   </tr>
+                ) : tv.noMatch ? (
+                  <TableNoMatchRow colSpan={10} />
                 ) : (
-                  rows.map((row) => <CashierRow key={row.cashier_id} row={row} average={average} />)
+                  tv.visible.map((row) => <CashierRow key={row.cashier_id} row={row} average={average} />)
                 )}
               </tbody>
             </table>
           </div>
+          <TablePagerBar view={tv} />
         </div>
 
         {/* Catatan pembacaan — sengaja di bawah tabel, bukan di atasnya:

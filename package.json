@@ -27,6 +27,8 @@
     "clsx": "^2.1.1",
     "fflate": "0.8.3",
     "jsbarcode": "^3.12.3",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lottie-react": "^2.4.1",
     "lucide-react": "^1.17.0",
     "motion": "^14.1.0",

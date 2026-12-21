@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Package, ArrowDown, ArrowUp, RefreshCw, GitBranch, Download, CalendarRange, X, Factory } from 'lucide-react'
+import { useKeysetPager } from '@/lib/keyset'
+import { Package, ArrowDown, ArrowUp, RefreshCw, GitBranch, CalendarRange, X, Factory } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Pagination from '@/components/ui/Pagination'
@@ -12,8 +13,8 @@ import { useOutletStore } from '@/store/outletStore'
 import type { StockMovement } from '@/types'
 import { formatDateTime } from '@/lib/utils'
 import { formatStockQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 type MovementType = StockMovement['type']
 
@@ -54,21 +55,29 @@ export default function StockMovementPage() {
 
   const outletId = selectedOutlet?.id
 
+  // Halaman berurutan memakai cursor keyset (lib/keyset.ts) — tidak ada OFFSET.
+  const pager = useKeysetPager(JSON.stringify({ businessId, typeFilter, outletId, startDate, endDate }))
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['stock-movements', { businessId, page, type: typeFilter, outlet_id: outletId, startDate, endDate }],
-    queryFn: () => getStockMovementsByBusiness(businessId, {
-      page,
-      limit: 30,
-      type: typeFilter || undefined,
-      outlet_id: outletId || undefined,
-      start_date: startDate || undefined,
-      end_date: endDate || undefined,
-    }),
+    queryFn: async () => {
+      const res = await getStockMovementsByBusiness(businessId, {
+        page,
+        limit: 30,
+        cursor: pager.cursorFor(page),
+        type: typeFilter || undefined,
+        outlet_id: outletId || undefined,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
+      })
+      pager.record(page, res.data.pagination?.next_cursor, res.data.pagination?.total)
+      return res
+    },
     enabled: !!businessId,
   })
 
   const movements = data?.data?.data ?? []
-  const pagination = data?.data?.pagination
+  const rawPagination = data?.data?.pagination
+  const pagination = rawPagination ? { ...rawPagination, total: pager.total(rawPagination.total) } : undefined
 
   const handleExport = () => {
     const rows = movements.map(m => ({
@@ -79,7 +88,7 @@ export default function StockMovementPage() {
       [t('labelQuantity')]: formatStockQuantity(m.quantity, m.product?.is_weight_based, m.product?.unit?.name, m.product?.weight_unit),
       [t('labelReference')]: m.reference_type ?? '-',
     }))
-    exportToCSV(rows, csvFilename('pergerakan-stok'))
+    return rows
   }
 
   const columns = [
@@ -192,17 +201,10 @@ export default function StockMovementPage() {
             <p className="text-sm text-muted-foreground ml-auto">
               {t('totalColon')} <span className="font-semibold text-foreground">{pagination?.total ?? 0}</span>
             </p>
-            <button
-              onClick={handleExport}
-              disabled={!movements.length}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0"
-            >
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename="pergerakan-stok" title={t('navStockHistory')} disabled={!movements.length} />
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={movements as never[]}
             loading={isLoading} error={error} onRetry={refetch}

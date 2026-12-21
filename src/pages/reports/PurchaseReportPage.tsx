@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Boxes, Download, Info, Receipt, ShoppingCart, Truck } from 'lucide-react'
+import { Boxes, Info, Receipt, ShoppingCart, Truck } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -10,16 +10,13 @@ import { getPurchaseReport, type PurchaseReport } from '@/api/purchasePayables'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, formatDate, todayISODate } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { t } from '@/lib/i18n'
 import {
   PAYMENT_STATUS_VARIANT, PURCHASE_GROUP_LABEL, paymentStatusLabel, purchaseCsvRows, supplierLabel,
   type PurchaseGroup,
 } from '@/lib/purchasePayables'
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const GROUPS: PurchaseGroup[] = ['supplier', 'item', 'order']
 
@@ -53,7 +50,7 @@ export default function PurchaseReportPage() {
 
   const handleExport = () => {
     if (!data) return
-    exportToCSV(purchaseCsvRows(data, group), csvFilename(`laporan-pembelian-${group}`))
+    return purchaseCsvRows(data, group)
   }
 
   const columns = group === 'supplier'
@@ -116,10 +113,7 @@ export default function PurchaseReportPage() {
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
             <p className="w-full min-w-0 sm:w-auto sm:flex-1 text-sm font-semibold text-foreground">{t(PURCHASE_GROUP_LABEL[group])}</p>
-            <button type="button" onClick={handleExport} disabled={!rows.length} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename={`laporan-pembelian-${group}`} title={t('navPurchaseReport')} disabled={!rows.length} />
           </div>
           <DataTable
             columns={columns as never[]}

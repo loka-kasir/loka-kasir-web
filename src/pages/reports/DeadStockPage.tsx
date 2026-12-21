@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, PackageMinus, PiggyBank, Ghost } from 'lucide-react'
+import { PackageMinus, PiggyBank, Ghost } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { DataTable } from '@/components/ui/Table'
@@ -8,8 +8,8 @@ import { getDeadStock, type DeadStockItem } from '@/api/inventoryReports'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency } from '@/lib/utils'
 import { formatStockQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { activeLocale, t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const PRESETS = [30, 60, 90]
 const itemName = (it: DeadStockItem) => (it.variant_name ? `${it.name} — ${it.variant_name}` : it.name)
@@ -26,11 +26,11 @@ export default function DeadStockPage() {
   })
   const items = data?.items ?? []
   const locale = activeLocale()
-  const exportCsv = () => exportToCSV(items.map(it => ({
+  const exportCsv = () => items.map(it => ({
     [t('dsProduct')]: itemName(it), SKU: it.sku, [t('dsCategory')]: it.category_name,
     [t('dsQty')]: it.quantity, [t('dsValue')]: it.value,
     [t('dsLastSold')]: it.last_sold_at ? new Date(it.last_sold_at).toISOString().slice(0, 10) : '',
-  })), csvFilename('barang-tidak-laku'))
+  }))
 
   return (
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
@@ -43,10 +43,7 @@ export default function DeadStockPage() {
               {t('dsDays', { n: d })}
             </button>
           ))}
-          <button type="button" onClick={exportCsv} disabled={!items.length}
-            className="ml-auto flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted disabled:opacity-40">
-            <Download className="size-4" />CSV
-          </button>
+          <ExportMenu rows={exportCsv} filename="barang-tidak-laku" title={t('dsTitle')} disabled={!items.length} className="ml-auto shrink-0" />
         </div>
         {data && (
           <div className="grid gap-3 sm:grid-cols-3">

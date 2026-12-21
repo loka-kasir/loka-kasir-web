@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, BadgeCheck, ChevronRight, Eye, Flag, Info, QrCode, Receipt, ShieldAlert, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
 import Badge, { type BadgeVariant } from '@/components/ui/Badge'
 import { getLeakRadar, type LeakActor, type LeakFinding, type LeakLevel } from '@/api/ownerInsights'
 import { leakFindingText, pct } from '@/lib/ownerInsights'
@@ -169,9 +170,21 @@ export default function LeakRadarPage() {
 
         {!!data?.actors.length && (
           <div className="rounded-2xl border border-border bg-card overflow-hidden">
-            <div className="px-4 pt-4 pb-2">
-              <p className="text-sm font-semibold text-foreground">{t('lkrActorsTitle')}</p>
-              <p className="text-xs text-muted-foreground">{t('lkrActorsHint')}</p>
+            <div className="flex flex-wrap items-start gap-3 px-4 pt-4 pb-2">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-foreground">{t('lkrActorsTitle')}</p>
+                <p className="text-xs text-muted-foreground">{t('lkrActorsHint')}</p>
+              </div>
+              <ExportMenu filename="radar-kebocoran-kasir" title={t('lkrTitle')} rows={() => data.actors.map(a => ({
+                [t('cashDiscColCashier')]: a.actor_name || t('lkrUnknownActor'),
+                [t('lkrStatTransactions')]: a.transactions,
+                [t('lkrStatSales')]: a.sales,
+                [t('lkrColCancel')]: a.cancel_count,
+                [t('lkrColRefund')]: a.refund_count,
+                [t('lkrColDiscount')]: Math.round(a.discount_rate * 10) / 10,
+                [t('lkrColCashShort')]: a.cash_short_shifts,
+                [t('lkrColStatus')]: a.flags.length ? a.flags.join(', ') : '',
+              }))} />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">

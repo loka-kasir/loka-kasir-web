@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck, CalendarX, Download, Info, Wallet } from 'lucide-react'
+import { CalendarCheck, CalendarX, Info, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -9,11 +9,11 @@ import { DataTable } from '@/components/ui/Table'
 import KasbonLedgerModal from '@/components/customers/KasbonLedgerModal'
 import { AGING_BUCKETS, agingBucketOf, getReceivableAging, type AgingBucket, type AgingCustomer } from '@/api/moneyReports'
 import { useOutletStore } from '@/store/outletStore'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { formatCurrency, formatDate, todayISODate, toTitleCase } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const BUCKET_LABEL: Record<AgingBucket, MessageKey> = {
   current: 'ragBucketCurrent',
@@ -69,7 +69,7 @@ export default function ReceivableAgingPage() {
   }, [data, search])
 
   const handleExport = () => {
-    exportToCSV(rows.map(c => ({
+    return rows.map(c => ({
       [t('ragColCustomer')]: customerName(c),
       [t('ragColPhone')]: c.phone ?? '',
       [t('ragColBills')]: c.count,
@@ -78,7 +78,7 @@ export default function ReceivableAgingPage() {
       // Teks, bukan angka: hari tidak boleh ikut dijumlah di baris TOTAL.
       [t('ragColMaxDays')]: String(c.max_days_overdue),
       [t('ragColOldest')]: c.oldest_at ? todayISODate(new Date(c.oldest_at)) : '',
-    })), csvFilename('umur-piutang'))
+    }))
   }
 
   const columns = [
@@ -137,11 +137,7 @@ export default function ReceivableAgingPage() {
             </div>
             <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('ragSearch')}
               className="flex-1 min-w-[12rem] px-3 py-2 text-sm border border-border rounded-lg bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button onClick={handleExport} disabled={!rows.length}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0">
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename="umur-piutang" title={t('navReceivableAging')} disabled={!rows.length} />
           </div>
           <DataTable columns={columns as never[]} data={rows as never[]} loading={isLoading} error={error} onRetry={refetch}
             onRowClick={(row: AgingCustomer) => { if (row.customer_id) setLedgerOf(row) }}

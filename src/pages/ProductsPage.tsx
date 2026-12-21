@@ -464,7 +464,7 @@ export default function ProductsPage() {
               )}
             </div>
           </div>
-          <DataTable
+          <DataTable serverPaginated
             columns={columns}
             data={products}
             loading={isLoading} error={error} onRetry={refetch}

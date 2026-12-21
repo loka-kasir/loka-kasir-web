@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowUpRight, Boxes, Download, Flag, Info, Package, Search, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Boxes, Flag, Info, Package, Search, X } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Pagination from '@/components/ui/Pagination'
@@ -13,15 +13,12 @@ import { getRawMaterials } from '@/api/rawMaterials'
 import { useOutletStore } from '@/store/outletStore'
 import { formatDateTime, todayISODate } from '@/lib/utils'
 import { formatQuantity, formatStockQuantity, weightUnitScale } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const LIMIT = 100
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 /** Barang yang kartunya dibuka. */
 interface Target {
@@ -195,7 +192,7 @@ export default function StockCardPage() {
         entries.push(...res.entries)
       }
       const blank = { [t('ivrColDate')]: '', [t('ivrColType')]: '', [t('ivrColReference')]: '', [t('labelOutlet')]: '', [t('ivrColActor')]: '', [t('ivrColIn')]: '', [t('ivrColOut')]: '', [t('ivrColBalance')]: '' } as Record<string, string | number>
-      exportToCSV([
+      return [
         { ...blank, [t('ivrColType')]: t('ivrCardOpening'), [t('ivrColBalance')]: qtyNumber(res, res.opening_qty) },
         ...entries.map((e) => ({
           [t('ivrColDate')]: formatDateTime(e.occurred_at),
@@ -208,7 +205,7 @@ export default function StockCardPage() {
           [t('ivrColBalance')]: qtyNumber(res, e.balance),
         })),
         { ...blank, [t('ivrColType')]: t('ivrCardClosing'), [t('ivrColIn')]: qtyNumber(res, res.total_in), [t('ivrColOut')]: qtyNumber(res, res.total_out), [t('ivrColBalance')]: qtyNumber(res, res.closing_qty) },
-      ], csvFilename('kartu-stok'), { withTotal: false })
+      ]
     } finally {
       setExporting(false)
     }
@@ -295,12 +292,9 @@ export default function StockCardPage() {
                     {target.rawMaterialId ? t('ivrCardRawMaterialNote') : t('ivrCardListDesc')}
                   </p>
                 </div>
-                <button type="button" onClick={handleExport} disabled={!card || exporting} className={exportButtonClass}>
-                  <Download size={14} />
-                  {t('exportCsv')}
-                </button>
+                <ExportMenu rows={handleExport} filename="kartu-stok" title={t('navStockCard')} withTotal={false} disabled={!card || exporting} />
               </div>
-              <DataTable
+              <DataTable serverPaginated
                 columns={columns as never[]}
                 data={(card?.entries ?? []) as never[]}
                 loading={isLoading} error={error} onRetry={refetch}

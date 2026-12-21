@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowDownCircle, ArrowUpCircle, BookOpen, Download, Landmark, Wallet } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, BookOpen, Landmark, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Pagination from '@/components/ui/Pagination'
@@ -11,13 +11,13 @@ import QueryErrorState from '@/components/ui/QueryErrorState'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import ReportDateRange from '@/components/reports/ReportDateRange'
 import SourceDrillDown from '@/components/accounting/SourceDrillDown'
-import { ACCOUNTING_QUERY_KEY, exportButtonClass, thClass } from '@/components/accounting/accountingUi'
+import { ACCOUNTING_QUERY_KEY, thClass } from '@/components/accounting/accountingUi'
 import { getAccAccounts, getAccLedger } from '@/api/accounting'
 import { accountOptionLabel, formatAccDate, ledgerCsvRows, sourceLabel, typeLabel } from '@/lib/accounting'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { cn, formatCurrency, getErrorMessage, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const LIMIT = 50
 
@@ -76,7 +76,7 @@ export default function GeneralLedgerPage() {
       const res = await getAccLedger({ account_id: accountId, start_date: range.from, end_date: range.to, export: 1 })
       const all = res.data.data
       if (!all) return
-      exportToCSV(ledgerCsvRows(all), csvFilename(`buku-besar-${all.account.code}`), { withTotal: false })
+      return ledgerCsvRows(all)
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
@@ -115,9 +115,7 @@ export default function GeneralLedgerPage() {
                 <p className="text-xs text-muted-foreground min-w-0 flex-1">
                   {ledger ? t('accLedgerBalanceHint', { side: ledger.account.normal_balance === 'debit' ? t('accDebit') : t('accCredit') }) : ''}
                 </p>
-                <button type="button" onClick={handleExport} disabled={!ledger || exporting} className={exportButtonClass}>
-                  <Download size={14} /> {t('exportCsv')}
-                </button>
+                <ExportMenu rows={handleExport} filename={ledger ? `buku-besar-${ledger.account.code}` : "buku-besar"} title={t('navAccLedger')} withTotal={false} disabled={!ledger || exporting} />
               </div>
               <QueryErrorState error={query.error} onRetry={query.refetch} />
               <div className="min-w-0 max-w-full overflow-x-auto" aria-busy={query.isLoading}>

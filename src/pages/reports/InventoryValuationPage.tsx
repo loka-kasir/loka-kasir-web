@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Boxes, CheckCircle2, Download, HandHeart, HelpCircle, Info, Package, Scale, Search, Warehouse } from 'lucide-react'
+import { AlertTriangle, Boxes, CheckCircle2, HandHeart, HelpCircle, Info, Package, Scale, Search, Warehouse } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -15,11 +15,8 @@ import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, todayISODate } from '@/lib/utils'
 import { formatAccDate } from '@/lib/accounting'
 import { formatQuantity, formatStockQuantity, pricePerWeightUnit, weightUnitLabel, weightUnitScale } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 /** Daftar bisa ribuan baris; digambar bertahap supaya halaman tetap ringan. */
 const PAGE = 100
@@ -114,7 +111,7 @@ export default function InventoryValuationPage() {
     const total = Object.fromEntries(Object.keys(rows[0]).map((k) => [k, '' as string | number]))
     total[t('ivrColCategory')] = t('exportTotalRow')
     total[t('ivrColValue')] = summary.total_value
-    exportToCSV([...rows, total], csvFilename(data?.as_of ? `nilai-persediaan-${data.as_of}` : 'nilai-persediaan'), { withTotal: false })
+    return [...rows, total]
   }
 
   const columns = [
@@ -345,10 +342,7 @@ export default function InventoryValuationPage() {
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-border bg-card text-foreground"
               />
             </div>
-            <button type="button" onClick={handleExport} disabled={empty || isLoading} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename={data?.as_of ? `nilai-persediaan-${data.as_of}` : 'nilai-persediaan'} title={t('navInventoryValuation')} withTotal={false} disabled={empty || isLoading} />
           </div>
           <DataTable
             columns={columns as never[]}

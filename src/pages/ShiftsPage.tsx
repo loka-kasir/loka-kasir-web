@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Clock, Plus, Download } from 'lucide-react'
+import { Clock, Plus } from 'lucide-react'
 import { ActionButton, EditButton, DeleteButton } from '@/components/ui/RowActions'
 import EmptyState from '@/components/ui/EmptyState'
 import toast from 'react-hot-toast'
@@ -17,9 +17,10 @@ import Modal from '@/components/ui/Modal'
 import { useAuthStore } from '@/store/authStore'
 import type { Shift, ShiftSchedule } from '@/types'
 import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { isRevenueHidden } from '@/lib/revenueHidden'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
+import { TableSearchInput } from '@/components/ui/TableTools'
 
 function pad(n: number) { return String(n).padStart(2, '0') }
 function formatTime(hour: number, minute: number) { return `${pad(hour)}:${pad(minute)}` }
@@ -56,6 +57,17 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
   const [forceCloseReason, setForceCloseReason] = useState('')
   const [shiftsPage, setShiftsPage] = useState(1)
   const shiftsLimit = 10
+  // Saringan riwayat — dijalankan server (nama kasir, status, rentang tanggal buka).
+  const [shiftSearch, setShiftSearch] = useState('')
+  const [debouncedShiftSearch, setDebouncedShiftSearch] = useState('')
+  const [shiftStatus, setShiftStatus] = useState('')
+  const [shiftFrom, setShiftFrom] = useState('')
+  const [shiftTo, setShiftTo] = useState('')
+  useEffect(() => {
+    const id = setTimeout(() => { setDebouncedShiftSearch(shiftSearch.trim()); setShiftsPage(1) }, 350)
+    return () => clearTimeout(id)
+  }, [shiftSearch])
+  const shiftFilters = { search: debouncedShiftSearch || undefined, status: shiftStatus || undefined, start_date: shiftFrom || undefined, end_date: shiftTo || undefined }
 
   const { data: detailData, isError: detailError, isFetching: detailFetching } = useQuery({
     queryKey: ['shift-detail', detailShift?.id],
@@ -66,8 +78,8 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
   const loadedShift = detailData?.data.data
 
   const { data: shiftsData, isLoading: shiftsLoading } = useQuery({
-    queryKey: ['shifts', { page: shiftsPage, limit: shiftsLimit }],
-    queryFn: () => getShifts({ page: shiftsPage, limit: shiftsLimit }),
+    queryKey: ['shifts', { page: shiftsPage, limit: shiftsLimit, ...shiftFilters }],
+    queryFn: () => getShifts({ page: shiftsPage, limit: shiftsLimit, ...shiftFilters }),
   })
 
   const { data: schedulesData, isLoading: schedulesLoading } = useQuery({
@@ -142,7 +154,7 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
       [t('labelNote')]: s.notes ?? '',
       'Status': s.status === 'open' ? t('shiftOpen') : t('shiftClosed'),
     }))
-    exportToCSV(rows, csvFilename('riwayat-shift'))
+    return rows
   }
 
   const shiftColumns = [
@@ -289,12 +301,23 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
             <Clock size={16} className="text-muted-foreground" />
             <span className="text-sm font-semibold text-muted-foreground">{t('shiftSessionHistory')}</span>
             <span className="text-xs text-muted-foreground">{t('sessionCount', { count: shifts.length })}</span>
-            <button onClick={handleExportShifts} disabled={!shifts.length}
-              className="ml-auto flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0">
-              <Download size={14} /> {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExportShifts} filename="riwayat-shift" title={t('navShifts')} disabled={!shifts.length} className="ml-auto shrink-0" />
           </div>
-          <DataTable
+          <div className="px-5 py-3 border-b border-border flex flex-wrap items-center gap-2" data-shift-filters>
+            <TableSearchInput value={shiftSearch} onChange={setShiftSearch} />
+            <select value={shiftStatus} onChange={e => { setShiftStatus(e.target.value); setShiftsPage(1) }} aria-label={t('labelStatus')}
+              className="h-9 rounded-xl border border-border bg-card px-3 text-sm">
+              <option value="">{t('labelAllStatus')}</option>
+              <option value="open">{t('shiftOpen')}</option>
+              <option value="closed">{t('shiftClosed')}</option>
+            </select>
+            <input type="date" value={shiftFrom} max={shiftTo || undefined} onChange={e => { setShiftFrom(e.target.value); setShiftsPage(1) }} aria-label={t('shiftOpenedAt')}
+              className="h-9 rounded-xl border border-border bg-card px-3 text-sm" />
+            <span className="text-xs text-muted-foreground">–</span>
+            <input type="date" value={shiftTo} min={shiftFrom || undefined} onChange={e => { setShiftTo(e.target.value); setShiftsPage(1) }} aria-label={t('shiftClosedAt')}
+              className="h-9 rounded-xl border border-border bg-card px-3 text-sm" />
+          </div>
+          <DataTable serverPaginated
             columns={shiftColumns as never[]}
             data={shifts as never[]}
             loading={shiftsLoading}

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { AlertTriangle, ChevronRight, Copy, Gavel, Info, Landmark, ShieldCheck, Store, Timer } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
 import Badge, { type BadgeVariant } from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
 import Switch from '@/components/ui/Switch'
@@ -239,9 +240,21 @@ export default function TaxCornerPage() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card overflow-hidden">
-          <div className="px-4 pt-4 pb-2">
-            <p className="text-sm font-semibold text-foreground">{t('tcxMonthsTitle')}</p>
-            {rows?.shown.some((m) => canMarkTaxMonth(m.status)) && <p className="text-xs text-muted-foreground">{t('tcxMonthsHint')}</p>}
+          <div className="flex flex-wrap items-start gap-3 px-4 pt-4 pb-2">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground">{t('tcxMonthsTitle')}</p>
+              {rows?.shown.some((m) => canMarkTaxMonth(m.status)) && <p className="text-xs text-muted-foreground">{t('tcxMonthsHint')}</p>}
+            </div>
+            <ExportMenu filename={`pajak-umkm-${data?.year ?? ''}`} title={t('tcxTitle')} subtitle={data ? String(data.year) : undefined}
+              disabled={!data?.months.length}
+              rows={() => (data?.months ?? []).map(m => ({
+                [t('tcxColPeriod')]: monthName(data!.year, m.month),
+                [t('tcxColOmzet')]: m.omzet,
+                [t('tcxColTaxable')]: m.taxable,
+                [t('tcxColPph')]: m.pph_due,
+                [t('tcxColStatus')]: statusBadge(m)[1],
+                NTPN: m.payment?.ntpn ?? '',
+              }))} />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">

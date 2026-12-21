@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { QrCode, Landmark, Wallet, Download, ArrowRight } from 'lucide-react'
+import { QrCode, Landmark, Wallet, ArrowRight } from 'lucide-react'
 import StatCard from '@/components/ui/StatCard'
 import { getPaymentMethodReport, type PaymentMethodReport } from '@/api/transactions'
 import { formatCurrency } from '@/lib/utils'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
 import { formatQuantity } from '@/lib/money'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 type MethodChoice = '' | 'QRIS' | 'TRANSFER'
 
@@ -61,15 +61,12 @@ export default function NonCashPaymentReport({ outletId, startDate, endDate }: {
   }
 
   const handleExport = () => {
-    exportToCSV(
-      daily.map((d) => ({
+    return daily.map((d) => ({
         [t('labelDate')]: d.date,
         [t('payMethodColumn')]: methodLabel(d.code),
         [t('payReportTxCount')]: d.transaction_count,
         [t('labelTotal')]: d.total,
-      })),
-      csvFilename('laporan-qris-transfer'),
-    )
+      }))
   }
 
   const chips: { value: MethodChoice; label: string }[] = [
@@ -97,14 +94,7 @@ export default function NonCashPaymentReport({ outletId, startDate, endDate }: {
             </button>
           ))}
         </div>
-        <button
-          onClick={handleExport}
-          disabled={!daily.length}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0"
-        >
-          <Download size={14} />
-          {t('exportCsv')}
-        </button>
+        <ExportMenu rows={handleExport} filename="laporan-qris-transfer" title={t('navTransactions')} disabled={!daily.length} />
       </div>
 
       <div className="p-5 space-y-5">

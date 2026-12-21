@@ -143,3 +143,38 @@ describe('exportToCSV — baris TOTAL', () => {
     expect(lastLine(csv)).toBe('Andi,2')
   })
 })
+
+describe('buildXlsx', () => {
+  it('menghasilkan zip xlsx dengan angka asli dan baris TOTAL', async () => {
+    const { unzipSync, strFromU8 } = await import('fflate')
+    const bytes = exportUtils.buildXlsx([
+      { Produk: 'Kopi <Susu> & Gula', Qty: 2, Nilai: 15000.5 },
+      { Produk: 'Teh', Qty: 3, Nilai: 8000 },
+    ], { title: 'Laporan: Penjualan/Harian' })
+    const files = unzipSync(bytes)
+    expect(Object.keys(files)).toContain('xl/worksheets/sheet1.xml')
+    const sheet = strFromU8(files['xl/worksheets/sheet1.xml'])
+    expect(sheet).toContain('Kopi &lt;Susu&gt; &amp; Gula')
+    expect(sheet).toContain('<v>5</v>') // total Qty
+    expect(sheet).toContain('<v>23000.5</v>') // total Nilai
+    expect(sheet).toContain('state="frozen"')
+    const workbook = strFromU8(files['xl/workbook.xml'])
+    expect(workbook).toContain('name="Laporan  Penjualan Harian"')
+  })
+
+  it('exportFilename menambahkan tanggal dan ekstensi', () => {
+    expect(exportUtils.exportFilename('stok', 'xlsx')).toMatch(/^stok-\d{4}-\d{2}-\d{2}\.xlsx$/)
+    expect(exportUtils.exportFilename('stok', 'pdf')).toMatch(/\.pdf$/)
+  })
+})
+
+describe('buildPdf', () => {
+  it('membuat PDF berkop multi-halaman tanpa error', async () => {
+    const rows = Array.from({ length: 80 }, (_, i) => ({ Produk: `Barang ${i} ✓`, Qty: i, Nilai: i * 1000 }))
+    const doc = await exportUtils.buildPdf(rows, { title: 'Stok', subtitle: 'Outlet Pusat', businessName: 'Toko Uji' })
+    expect(doc.getNumberOfPages()).toBeGreaterThan(1)
+    const raw = doc.output()
+    expect(raw.startsWith('%PDF')).toBe(true)
+    expect(raw).toContain('Toko Uji')
+  })
+})

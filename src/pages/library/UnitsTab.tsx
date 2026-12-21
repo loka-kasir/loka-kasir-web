@@ -83,7 +83,7 @@ export default function UnitsTab() {
             <Plus size={15} /> {t('actionAdd')}
           </button>
         </div>
-        <DataTable columns={columns as never[]} data={items as never[]} loading={isLoading} error={error} onRetry={refetch}
+        <DataTable serverPaginated columns={columns as never[]} data={items as never[]} loading={isLoading} error={error} onRetry={refetch}
           emptyMessage={t('libNoMatch', { query: search })}
           emptySlot={search ? undefined : <EmptyState icon={<Ruler size={24} />} title={t('unitEmptyTitle')} description={t('unitEmptyBody')} action={{ label: t('unitAdd'), icon: <Plus size={14} />, onClick: openCreate }} />} />
         <Pagination page={page} total={pagination?.total ?? 0} limit={10} onChange={setPage} />

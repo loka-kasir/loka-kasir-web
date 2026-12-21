@@ -192,7 +192,7 @@ export default function TerminalsPage() {
               {t('terminalAdd')}
             </button>
           </div>
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={terminals as never[]}
             loading={isLoading} error={error} onRetry={refetch}

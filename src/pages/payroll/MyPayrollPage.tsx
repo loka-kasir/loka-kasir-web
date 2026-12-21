@@ -59,7 +59,7 @@ export default function MyPayrollPage() {
       <Header title={t('payrollMyTitle')} subtitle={t('payrollMySubtitle')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-5">
         <div className="bg-card rounded-2xl border border-border">
-          <DataTable<PayrollSlip>
+          <DataTable<PayrollSlip> serverPaginated
             columns={columns}
             data={slips}
             loading={isLoading}

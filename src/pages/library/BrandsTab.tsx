@@ -80,7 +80,7 @@ export default function BrandsTab() {
             <Plus size={15} /> {t('actionAdd')}
           </button>
         </div>
-        <DataTable columns={columns as never[]} data={items as never[]} loading={isLoading} error={error} onRetry={refetch}
+        <DataTable serverPaginated columns={columns as never[]} data={items as never[]} loading={isLoading} error={error} onRetry={refetch}
           emptyMessage={t('libNoMatch', { query: search })}
           emptySlot={search ? undefined : <EmptyState icon={<Tag size={24} />} title={t('brandEmptyTitle')} description={t('brandEmptyBody')} action={{ label: t('brandAdd'), icon: <Plus size={14} />, onClick: openCreate }} />} />
         <Pagination page={page} total={pagination?.total ?? 0} limit={10} onChange={setPage} />

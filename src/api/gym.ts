@@ -184,7 +184,7 @@ export const getGymMembers = (params: { status?: string; q?: string; limit?: num
 
 export const getGymMember = (id: string) => data<MemberDetail>(api.get(`/gym/members/${id}`))
 
-export const getGymCheckIns = (params: { customer_id?: string; coach_id?: string; from: string; to: string; limit?: number }) =>
+export const getGymCheckIns = (params: { customer_id?: string; coach_id?: string; outlet_id?: string; from: string; to: string; limit?: number; offset?: number }) =>
   data<{ items: CheckInRow[]; total: number }>(api.get('/gym/checkins', { params }))
 
 export const addGymPeriod = (id: string, body: { access_id: string; days: number; visits?: number; note?: string | null; coach_id?: string | null }) =>

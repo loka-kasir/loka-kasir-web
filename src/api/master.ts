@@ -43,6 +43,21 @@ export const getBusinessVerticals = (businessTypeId: number) =>
 export const getPaymentMethods = (params?: Record<string, unknown>) =>
   api.get<PaginatedApiResponse<PaymentMethod>>('/payment-method', { params })
 
+/** Metode bayar bawaan + buatan pemilik (mis. "Shopee"); `is_custom` boleh diubah/dihapus. */
+export interface ManagedPaymentMethod extends PaymentMethod { is_custom: boolean; is_active: boolean }
+
+export const getManagedPaymentMethods = () =>
+  api.get<ApiResponse<ManagedPaymentMethod[]>>('/payment-method', { params: { include_inactive: true } })
+
+export const createPaymentMethod = (data: { name: string; is_active?: boolean }) =>
+  api.post<ApiResponse<ManagedPaymentMethod>>('/payment-method', data)
+
+export const updatePaymentMethod = (id: number, data: { name?: string; is_active?: boolean }) =>
+  api.patch<ApiResponse<ManagedPaymentMethod>>(`/payment-method/${id}`, data)
+
+export const deletePaymentMethod = (id: number) =>
+  api.delete<ApiResponse<null>>(`/payment-method/${id}`)
+
 // Roles
 export const getRoles = () =>
   api.get<ApiResponse<Role[]>>('/role')

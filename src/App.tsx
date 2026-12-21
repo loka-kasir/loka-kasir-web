@@ -83,6 +83,7 @@ const TimersPage          = lazy(() => import('@/pages/TimersPage'))
 const CarRentalBoardPage  = lazy(() => import('@/pages/booking/CarRentalBoardPage'))
 const TablesOpenOrdersPage = lazy(() => import('@/pages/TablesOpenOrdersPage'))
 const GymCoachesPage      = lazy(() => import('@/pages/gym/GymCoachesPage'))
+const GymVisitsPage       = lazy(() => import('@/pages/gym/GymVisitsPage'))
 const GymClassesPage      = lazy(() => import('@/pages/gym/GymClassesPage'))
 const GymSignupSettingsPage = lazy(() => import('@/pages/gym/GymSignupSettingsPage'))
 const CourtRatesPage      = lazy(() => import('@/pages/booking/CourtRatesPage'))
@@ -102,6 +103,8 @@ const AccountingConnectionPage = lazy(() => import('@/pages/settings/AccountingC
 const FinanceSettingsPage    = lazy(() => import('@/pages/settings/FinanceSettingsPage'))
 const TaxSettingsPage      = lazy(() => import('@/pages/settings/TaxSettingsPage'))
 const PharmacySettingsPage = lazy(() => import('@/pages/settings/PharmacySettingsPage'))
+const PharmacyReportPage = lazy(() => import('@/pages/reports/PharmacyReportPage'))
+const PaymentMethodsPage = lazy(() => import('@/pages/settings/PaymentMethodsPage'))
 const LoyaltySettingsPage    = lazy(() => import('@/pages/settings/LoyaltySettingsPage'))
 
 // HPP / pricing / reports
@@ -155,6 +158,8 @@ const SalesKitPage         = lazy(() => import('@/pages/mitra/SalesKitPage'))
 
 // Kasbon & Audit Log
 const KasbonPage    = lazy(() => import('@/pages/KasbonPage'))
+const ItemLoansPage = lazy(() => import('@/pages/ItemLoansPage'))
+const QrisMatchPage = lazy(() => import('@/pages/QrisMatchPage'))
 const AuditLogPage  = lazy(() => import('@/pages/AuditLogPage'))
 
 // ─── Page shell: Suspense + ErrorBoundary + optional permission guard ────────
@@ -447,6 +452,8 @@ export default function App() {
         {/* POS Operations */}
         <Route path="transactions" element={<Page element={<TransactionsPage />} permission={PERMS.POS_CREATE_ORDER} />} />
         <Route path="kasbon"       element={<Page element={<KasbonPage />}       permission={PERMS.POS_CREATE_ORDER} />} />
+        <Route path="item-loans"   element={<Page element={<ItemLoansPage />}    permission={PERMS.POS_CREATE_ORDER} />} />
+        <Route path="qris-match"   element={<Page element={<QrisMatchPage />}    anyOf={[PERMS.POS_CREATE_ORDER, PERMS.POS_DO_PAYMENT, PERMS.REPORTS_VIEW, PERMS.REPORTS_FINANCIAL]} />} />
         <Route path="customers"    element={<Page element={<PlanGate feature="Pelanggan"><CustomersPage /></PlanGate>} permission={PERMS.POS_CREATE_ORDER} />} />
         <Route path="shifts"       element={<Page element={<ShiftsPage />}       permission={PERMS.POS_OPEN_SHIFT} />} />
 
@@ -489,12 +496,14 @@ export default function App() {
         <Route path="gym/plans"                 element={<Page element={<GymPlansPage />}        anyOf={[PERMS.MEMBER_MANAGE, PERMS.INVENTORY_EDIT]} />} />
         <Route path="gym/classes"               element={<Page element={<GymClassesPage />}      anyOf={[PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE]} />} />
         <Route path="gym/coaches"               element={<Page element={<GymCoachesPage />}      anyOf={[PERMS.MEMBER_MANAGE, PERMS.REPORTS_VIEW]} />} />
+        <Route path="gym/visits"                element={<Page element={<GymVisitsPage />}       anyOf={[PERMS.MEMBER_MANAGE, PERMS.REPORTS_VIEW]} />} />
         <Route path="settings/sales-channels"   element={<Page element={<SalesChannelsPage />} permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="settings/invoice"          element={<Page element={<InvoiceSettingsPage />} permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="settings/attendance"       element={<Page element={<AttendanceSettingsPage />} />} />
         <Route path="gym/signup-settings"       element={<Page element={<GymSignupSettingsPage />} permission={PERMS.MEMBER_MANAGE} />} />
         <Route path="booking/rates"             element={<Page element={<CourtRatesPage />}      permission={PERMS.SETTINGS_EDIT} />} />
         <Route path="inventory/expiry"          element={<Page element={<ExpiryPage />}          permission={PERMS.INVENTORY_VIEW} />} />
+        <Route path="reports/pharmacy"          element={<Page element={<PharmacyReportPage />}  permission={PERMS.REPORTS_VIEW} />} />
         <Route path="inventory/transfers"       element={<Page element={<PlanGate require="pro" feature="Transfer Stok"><StockTransferPage /></PlanGate>}  permission={PERMS.INVENTORY_TRANSFER} />} />
         <Route path="inventory/stock-opname"    element={<Page element={<PlanGate require="pro" feature="Stok Opname"><StockOpnamePage /></PlanGate>}   permission={PERMS.INVENTORY_VIEW} />} />
         <Route path="inventory/movements"       element={<Page element={<PlanGate require="pro" feature="Keluar-Masuk Stok"><StockMovementPage /></PlanGate>}  permission={PERMS.INVENTORY_VIEW} />} />
@@ -588,6 +597,7 @@ export default function App() {
         <Route path="settings/privilege-list" element={<Page element={<PrivilegeListPage />}  permission={PERMS.RBAC_MANAGE} />} />
         <Route path="settings/rbac"           element={<Page element={<RbacPage />}           permission={PERMS.RBAC_MANAGE} />} />
         <Route path="settings/tax"            element={<Page element={<TaxSettingsPage />} permission={PERMS.SETTINGS_VIEW} />} />
+        <Route path="settings/payment-methods" element={<Page element={<PaymentMethodsPage />} permission={PERMS.SETTINGS_VIEW} />} />
         <Route path="settings/pharmacy"       element={<Page element={<PharmacySettingsPage />} permission={PERMS.SETTINGS_VIEW} />} />
         <Route path="settings/accounting-connection" element={<Page element={<AccountingConnectionPage />} />} />
         <Route path="settings/finance"        element={<Page element={<PlanGate require="pro" feature="Pengaturan Keuangan"><FinanceSettingsPage /></PlanGate>} permission={PERMS.SETTINGS_VIEW} />} />

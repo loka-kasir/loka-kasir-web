@@ -19,9 +19,12 @@ export interface PaginatedApiResponse<T> {
   pagination: {
     page: number
     limit: number
+    /** -1 pada halaman yang diminta dengan `cursor` (COUNT tidak dihitung ulang). */
     total: number
     order_by: string
     sort_by: string
+    /** Keyset halaman berikutnya — hanya pada daftar yang mendukung `cursor`. */
+    next_cursor?: string
   }
 }
 
@@ -1250,6 +1253,8 @@ export interface AttendanceFilterParams {
   status?: AttendanceStatus | ''
   page?: number
   limit?: number
+  /** Keyset dari next_cursor halaman sebelumnya (lib/keyset.ts). */
+  cursor?: string
 }
 
 // ─── Pagination params ─────────────────────────────────────────────────────

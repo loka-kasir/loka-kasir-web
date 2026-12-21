@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, CalendarRange, Download, Landmark, Plus, Wallet, X } from 'lucide-react'
+import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, CalendarRange, Landmark, Plus, Wallet, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
@@ -24,9 +24,9 @@ import { getAccAccounts, getAccMappings } from '@/api/accounting'
 import { cashLedgerGaps } from '@/lib/cashLedgerGap'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
 import { defaultLedgerRange } from '@/lib/cashBook'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { cn, formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const LEDGER_LIMIT = 50
 
@@ -122,7 +122,7 @@ export default function CashAccountsPage() {
     try {
       const res = await getCashLedger(selected.id, { start_date: range.start || undefined, end_date: range.end || undefined, export: 1 })
       const all: LedgerEntry[] = res.data?.data?.entries ?? []
-      exportToCSV(all.map(row => ({
+      return all.map(row => ({
         [t('labelTime')]: formatDateTime(row.occurred_at),
         [t('cashAccCsvCategory')]: categoryLabel(row.category),
         [t('cashAccColDetail')]: [row.description, entryReference(row)].filter(Boolean).join(' · '),
@@ -132,7 +132,7 @@ export default function CashAccountsPage() {
         [t('cashAccColBalance')]: row.balance_after ?? '',
         [t('cashAccCsvBy')]: row.created_by_name ?? '',
         [t('labelStatus')]: row.voided ? [t('cashAccVoided'), row.void_reason].filter(Boolean).join(': ') : '',
-      })), csvFilename(`mutasi-${selected.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kas'}`), { withTotal: false })
+      }))
     } catch (err) {
       toast.error(getErrorMessage(err) || t('cashAccExportFailed'))
     } finally {
@@ -331,13 +331,9 @@ export default function CashAccountsPage() {
 
             <div className="bg-card rounded-2xl border border-border">
               <div className="px-5 py-3 border-b border-border flex items-center justify-end">
-                <button onClick={handleExport} disabled={!entries.length || exporting}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0">
-                  <Download size={14} />
-                  {t('exportCsv')}
-                </button>
+                <ExportMenu rows={handleExport} filename={`mutasi-${selected.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kas'}`} title={t('navCashAccounts')} withTotal={false} disabled={!entries.length || exporting} />
               </div>
-              <DataTable columns={ledgerColumns as never[]} data={entries as never[]} loading={ledgerQuery.isLoading}
+              <DataTable serverPaginated columns={ledgerColumns as never[]} data={entries as never[]} loading={ledgerQuery.isLoading}
                 error={ledgerQuery.error} onRetry={ledgerQuery.refetch} emptyMessage={t('cashAccLedgerEmpty')} />
               <Pagination page={page} total={ledger?.pagination?.total ?? 0} limit={LEDGER_LIMIT} onChange={setPage} />
             </div>

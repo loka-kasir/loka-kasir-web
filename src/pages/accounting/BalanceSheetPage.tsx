@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Download, Info, Landmark, Printer, Scale, Wallet } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info, Landmark, Printer, Scale, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
 import QueryErrorState from '@/components/ui/QueryErrorState'
 import PrintPortal from '@/components/accounting/PrintPortal'
@@ -10,7 +11,6 @@ import StatementTable from '@/components/accounting/StatementTable'
 import { ACCOUNTING_QUERY_KEY, exportButtonClass } from '@/components/accounting/accountingUi'
 import { getAccBalanceSheet } from '@/api/accounting'
 import { balanceSheetLines, formatAccDate, statementCsvRows } from '@/lib/accounting'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { cn, formatCurrency, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 
@@ -81,8 +81,7 @@ export default function BalanceSheetPage() {
             <p className="text-sm font-semibold text-foreground min-w-0 flex-1">{period}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setPrinting(true)} disabled={!bs} className={exportButtonClass}><Printer size={14} /> {t('actionPrint')}</button>
-              <button type="button" onClick={() => exportToCSV(statementCsvRows(lines), csvFilename(`neraca-${asOf}`), { withTotal: false })}
-                disabled={!bs} className={exportButtonClass}><Download size={14} /> {t('exportCsv')}</button>
+              <ExportMenu rows={() => statementCsvRows(lines)} filename={`neraca-${asOf}`} title={t('navAccBalanceSheet')} subtitle={asOf} withTotal={false} disabled={!bs} />
             </div>
           </div>
           <QueryErrorState error={query.error} onRetry={query.refetch} />

@@ -17,6 +17,7 @@ import TransactionBulkDeleteModal from '@/components/transactions/TransactionBul
 import ProfitSummaryBar from '@/components/transactions/ProfitSummaryBar'
 import HistorySummaryBar from '@/components/transactions/HistorySummaryBar'
 import { getTransactions, getSoldProducts, getProfitSummary } from '@/api/transactions'
+import { useKeysetPager } from '@/lib/keyset'
 import { useOutletStore } from '@/store/outletStore'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import type { SoldProduct, Transaction } from '@/types'
@@ -90,24 +91,33 @@ export default function TransactionsPage() {
 
   const outletId = selectedOutlet?.id
 
+  const listFilters = { search, outlet_id: outletId, status: statusFilter, method: methodFilter, startDate, endDate }
+  const pager = useKeysetPager(JSON.stringify(listFilters))
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['transactions', { page, limit: 10, search, outlet_id: outletId, status: statusFilter, method: methodFilter, startDate, endDate }],
-    queryFn: () => getTransactions({
-      page, limit: 10,
-      // Terbaru dulu + selaras dengan index (business_id, created_at DESC):
-      // scan maju tanpa langkah sort terpisah, cepat & konsisten walau data besar.
-      sort_by: 'created_at', order_by: 'desc',
-      search: search || undefined,
-      outlet_id: outletId || undefined,
-      status: statusFilter || undefined,
-      payment_method: methodFilter || undefined,
-      start_date: startDate || undefined,
-      end_date: endDate || undefined,
-    }),
+    queryKey: ['transactions', { page, limit: 10, ...listFilters }],
+    queryFn: async () => {
+      const res = await getTransactions({
+        page, limit: 10,
+        // Membalik halaman berurutan memakai cursor keyset (lihat lib/keyset.ts).
+        cursor: pager.cursorFor(page),
+        // Terbaru dulu + selaras dengan index (business_id, created_at DESC):
+        // scan maju tanpa langkah sort terpisah, cepat & konsisten walau data besar.
+        sort_by: 'created_at', order_by: 'desc',
+        search: search || undefined,
+        outlet_id: outletId || undefined,
+        status: statusFilter || undefined,
+        payment_method: methodFilter || undefined,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
+      })
+      pager.record(page, res.data.pagination?.next_cursor, res.data.pagination?.total)
+      return res
+    },
   })
 
   const transactions = data?.data?.data?.results ?? []
-  const pagination = data?.data?.pagination
+  const rawPagination = data?.data?.pagination
+  const pagination = rawPagination ? { ...rawPagination, total: pager.total(rawPagination.total) } : undefined
 
   // ── Ringkasan saringan aktif ──────────────────────────────────────────────
   // Server menyertakannya hanya di halaman 1. Di halaman berikutnya angkanya
@@ -377,7 +387,7 @@ export default function TransactionsPage() {
                   </button>
                 </div>
               )}
-              <DataTable
+              <DataTable serverPaginated
                 columns={columns}
                 data={transactions}
                 loading={isLoading} error={error} onRetry={refetch}

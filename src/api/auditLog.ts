@@ -19,9 +19,11 @@ interface AuditLogListResponse {
   message: string
   data: {
     results: AuditLogItem[]
+    /** -1 pada halaman yang diminta dengan `cursor`. */
     total: number
     page: number
     limit: number
+    next_cursor?: string
   }
 }
 

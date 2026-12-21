@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { IdCard, Info, Lightbulb, ThumbsUp, Trophy } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import { getCashierReport, type CashierInsight, type CashierReportRow, type ReportPeriod } from '@/api/ownerInsights'
 import { aspectLabel, cashierInsightText, signedPct } from '@/lib/reportCard'
 import { formatCurrency } from '@/lib/utils'
@@ -131,6 +132,23 @@ export default function CashierReportPage() {
                     <p>{t('rptSoloNote')}</p>
                   </div>
                 )}
+                <div className="flex justify-end">
+                  <ExportMenu filename={`rapor-kasir-${period}`} title={t('rptCashierTitle')} withTotal={false}
+                    rows={() => data.cashiers.map((c) => {
+                      const scoreOf = Object.fromEntries(c.aspects.map((a) => [a.code, a.score]))
+                      return {
+                        [t('cashDiscColCashier')]: c.name,
+                        [t('rptColScore')]: c.score ?? '',
+                        [t('rptColGrade')]: c.grade,
+                        [t('rptColTransactions')]: c.transactions,
+                        [t('rptColSales')]: c.sales,
+                        [t('rptColAvgTicket')]: c.avg_ticket,
+                        [t('rptColItemsPerTx')]: Math.round(c.items_per_tx * 10) / 10,
+                        [t('rptColSalesPerHour')]: c.sales_per_hour ?? '',
+                        ...Object.fromEntries(ASPECT_ORDER.map((code) => [aspectLabel(code), scoreOf[code] ?? ''])),
+                      }
+                    })} />
+                </div>
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {data.cashiers.map((c) => <CashierCard key={c.cashier_id} row={c} />)}
                 </div>

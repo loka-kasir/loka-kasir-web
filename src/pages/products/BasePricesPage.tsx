@@ -248,7 +248,7 @@ export default function BasePricesPage() {
             </div>
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns}
             data={rows}
             loading={active.isLoading}

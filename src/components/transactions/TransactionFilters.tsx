@@ -1,11 +1,11 @@
-import { Search, CalendarRange, GitBranch, X, Download } from 'lucide-react'
+import { Search, CalendarRange, GitBranch, X } from 'lucide-react'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import type { Transaction } from '@/types'
 import { formatDateTime } from '@/lib/utils'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 // Diimpor sebagai `msg` karena berkas ini memakai `t` sebagai nama variabel
 // transaksi di beberapa closure — nama yang sudah ada lebih dulu.
 import { t as msg } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 interface TransactionFiltersProps {
   search: string
@@ -66,7 +66,7 @@ export default function TransactionFilters({
               : msg('txStatusAwaitingPayment'),
       [msg('labelTime')]: formatDateTime(t.created_at),
     }))
-    exportToCSV(rows, csvFilename('transaksi'))
+    return rows
   }
 
   return (
@@ -158,17 +158,7 @@ export default function TransactionFilters({
       </p>
       {/* Label disembunyikan di layar sedang supaya tombol ini tidak turun
           sendirian ke baris kedua bilah filter. */}
-      <button
-        type="button"
-        onClick={handleExport}
-        disabled={!transactions.length}
-        aria-label={msg('exportCsv')}
-        title={msg('exportCsv')}
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0"
-      >
-        <Download size={14} />
-        <span className="hidden min-[1600px]:inline">{msg('exportCsv')}</span>
-      </button>
+      <ExportMenu rows={handleExport} filename="transaksi" title={msg('navTransactions')} disabled={!transactions.length} />
     </div>
   )
 }

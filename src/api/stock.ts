@@ -9,7 +9,8 @@ interface StockTransferListResponse {
   status: boolean
   message: string
   data: StockTransfer[]
-  pagination: { page: number; limit: number; total: number }
+  /** total -1 pada halaman yang diminta dengan `cursor`; next_cursor = keyset halaman berikutnya. */
+  pagination: { page: number; limit: number; total: number; next_cursor?: string }
 }
 
 export const createStockTransfer = (data: {
@@ -40,7 +41,8 @@ interface StockMovementListResponse {
   status: boolean
   message: string
   data: StockMovement[]
-  pagination: { page: number; limit: number; total: number }
+  /** total -1 pada halaman yang diminta dengan `cursor`; next_cursor = keyset halaman berikutnya. */
+  pagination: { page: number; limit: number; total: number; next_cursor?: string }
 }
 
 export const getStockMovementsByBusiness = (businessId: string, params?: Record<string, unknown>) =>

@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { Info, Sparkles, Tag, TrendingDown, TrendingUp } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
+import { TableSearchInput } from '@/components/ui/TableTools'
 import Badge, { type BadgeVariant } from '@/components/ui/Badge'
 import { getMenuMatrix, getPriceChanges, type MenuClass, type MenuItem, type PriceChange } from '@/api/ownerInsights'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -92,6 +94,7 @@ function MenuRow({ item: it }: { item: MenuItem }) {
 }
 
 export default function PriceLabPage() {
+  const [menuQuery, setMenuQuery] = useState('')
   const [tab, setTab] = useState<Tab>('changes')
   const [period, setPeriod] = useState<Period>('30d')
 
@@ -164,8 +167,23 @@ export default function PriceLabPage() {
             {menu.data && menu.data.items.length === 0 && (
               <p className="rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">{t('plbMenuEmpty')}</p>
             )}
+            {menu.data && menu.data.items.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {menu.data.items.length > 5 && <TableSearchInput value={menuQuery} onChange={setMenuQuery} />}
+                <ExportMenu className="ml-auto" filename="price-lab-menu" title={t('plbTitle')} rows={() => (menu.data?.items ?? []).map(it => ({
+                  [t('plbColItem')]: it.name,
+                  [t('labelStatus')]: t(CLASS_TEXT[it.class][0]),
+                  [t('plbColSold')]: it.qty,
+                  [t('plbColMix')]: it.class === 'no_cost' ? '' : Math.round(it.mix_share * 10) / 10,
+                  [t('plbColPrice')]: it.unit_price,
+                  [t('plbColProfit')]: it.class === 'no_cost' ? '' : it.unit_profit,
+                  [t('plbColRevenue')]: it.revenue,
+                }))} />
+              </div>
+            )}
             {CLASS_ORDER.map((cls) => {
-              const items = menu.data?.items.filter((i) => i.class === cls) ?? []
+              const q = menuQuery.trim().toLowerCase()
+              const items = menu.data?.items.filter((i) => i.class === cls && (!q || i.name.toLowerCase().includes(q))) ?? []
               if (!items.length) return null
               const [title, hint] = CLASS_TEXT[cls]
               return (

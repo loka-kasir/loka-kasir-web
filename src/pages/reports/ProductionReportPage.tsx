@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, Factory, Package, Wallet, XCircle } from 'lucide-react'
+import { Factory, Package, Wallet, XCircle } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { DataTable } from '@/components/ui/Table'
@@ -11,7 +12,6 @@ import { getProductionReport, productionDisplayName, type ProductionOrder, type 
 import { getOutletsByBusiness } from '@/api/outlets'
 import { useAuthStore } from '@/store/authStore'
 import { defaultLedgerRange } from '@/lib/cashBook'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { productionReportCsvRows } from '@/lib/productionReport'
 import { formatCurrency, formatDateTime } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
@@ -107,14 +107,7 @@ export default function ProductionReportPage() {
         </div>
         {card(t('pdnReportByProduct'),
           <DataTable columns={productColumns as never[]} data={(report?.products ?? []) as never[]} loading={reportQuery.isLoading} error={reportQuery.error} onRetry={reportQuery.refetch} emptyMessage={t('pdnEmptyBody')} />,
-          <button
-            type="button"
-            disabled={!report?.orders.length}
-            onClick={() => report && exportToCSV(productionReportCsvRows(report), csvFilename('laporan-perakitan'), { withTotal: false })}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-border hover:bg-muted disabled:opacity-50"
-          >
-            <Download size={14} /> {t('exportCsv')}
-          </button>,
+          <ExportMenu rows={() => report ? productionReportCsvRows(report) : []} filename="laporan-perakitan" title={t('pdnReportTitle')} withTotal={false} disabled={!report?.orders.length} />,
         )}
         {card(t('pdnReportComponents'),
           <DataTable columns={componentColumns as never[]} data={(report?.components ?? []) as never[]} loading={reportQuery.isLoading} emptyMessage={t('pdnEmptyBody')} />,

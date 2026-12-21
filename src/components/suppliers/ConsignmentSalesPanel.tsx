@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, PackageCheck, ChevronRight } from 'lucide-react'
+import { PackageCheck, ChevronRight } from 'lucide-react'
 import Modal from '@/components/ui/Modal'
 import { getConsignmentSales, type ConsignmentSales } from '@/api/suppliers'
 import { formatCurrency } from '@/lib/utils'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
 import { PeriodInputs } from './consignmentShared'
 import { firstOfMonth, iso, qtyText } from './consignmentUtils'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 /**
  * Barang titipan yang terjual per penitip.
@@ -30,8 +30,7 @@ export default function ConsignmentSalesPanel({ outletId }: { outletId?: string 
   const rows = data?.suppliers ?? []
 
   const handleExport = () =>
-    exportToCSV(
-      rows.map((r) => ({
+    rows.map((r) => ({
         [t('csConsignor')]: r.supplier_name,
         [t('csProductCount')]: r.product_count,
         [t('csSold')]: r.quantity,
@@ -39,9 +38,7 @@ export default function ConsignmentSalesPanel({ outletId }: { outletId?: string 
         [t('csOwed')]: r.owed,
         [t('csProfit')]: r.profit,
         [t('csUnsettled')]: r.unsettled,
-      })),
-      csvFilename('penjualan-titipan'),
-    )
+      }))
 
   return (
     <div className="bg-card rounded-xl border border-border">
@@ -51,13 +48,7 @@ export default function ConsignmentSalesPanel({ outletId }: { outletId?: string 
           <p className="text-xs text-muted-foreground mt-0.5">{t('csDesc')}</p>
         </div>
         <PeriodInputs start={start} end={end} onStart={setStart} onEnd={setEnd} />
-        <button
-          onClick={handleExport}
-          disabled={!rows.length}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition"
-        >
-          <Download size={14} /> {t('exportCsv')}
-        </button>
+        <ExportMenu rows={handleExport} filename="penjualan-titipan" title={t('navTransactions')} disabled={!rows.length} />
       </div>
 
       {isError && <p className="px-4 py-3 text-sm text-destructive">{t('csLoadFailed')}</p>}
@@ -156,16 +147,10 @@ export function ConsignmentSalesModal({ supplierId, supplierName, outletId, init
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PeriodInputs start={start} end={end} onStart={setStart} onEnd={setEnd} />
-          <button
-            onClick={() => exportToCSV(products.map((p) => ({
+          <ExportMenu rows={() => products.map((p) => ({
               [t('csProduct')]: p.product_name, [t('csSold')]: p.quantity, [t('csRevenue')]: p.revenue,
               [t('csOwed')]: p.owed, [t('csProfit')]: p.profit, [t('csUnsettled')]: p.unsettled,
-            })), csvFilename(`titipan-${supplierName}`))}
-            disabled={!products.length}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition"
-          >
-            <Download size={14} /> {t('exportCsv')}
-          </button>
+            }))} filename={`titipan-${supplierName}`} title={supplierName} disabled={!products.length} />
         </div>
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">

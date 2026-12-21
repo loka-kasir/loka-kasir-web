@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BadgePercent, Download, Info, ShoppingBag, Users } from 'lucide-react'
+import { BadgePercent, Info, ShoppingBag, Users } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import StatCard from '@/components/ui/StatCard'
@@ -13,8 +13,8 @@ import {
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, formatDateTime, todayISODate } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 // Komisi biasanya dibayar per bulan, jadi rentang bawaannya awal bulan ini
 // sampai hari ini. Tanggal LOKAL — toISOString mundur sehari di WIB sebelum 07.00.
@@ -26,9 +26,6 @@ const monthStart = () => {
 const employeeLabel = (row: StaffCommissionRow) => row.employee_name || t('scmNoEmployee')
 
 const LINES_LIMIT = 500
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 function rateLabel(line: StaffCommissionLine) {
   return line.commission_type === 'PERCENT'
@@ -54,7 +51,7 @@ function CommissionLinesModal({ row, range, onClose }: { row: StaffCommissionRow
 
   const handleExport = () => {
     if (!row) return
-    exportToCSV(lines.map((l) => ({
+    return lines.map((l) => ({
       [t('scmColTime')]: formatDateTime(l.sold_at),
       [t('scmColBill')]: l.bill_number,
       [t('scmColProduct')]: l.product_name,
@@ -63,7 +60,7 @@ function CommissionLinesModal({ row, range, onClose }: { row: StaffCommissionRow
       [t('scmColSales')]: l.sales,
       [t('scmColRate')]: rateLabel(l),
       [t('scmColCommission')]: l.commission,
-    })), csvFilename(`komisi-${employeeLabel(row).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`))
+    }))
   }
 
   const columns = [
@@ -101,10 +98,7 @@ function CommissionLinesModal({ row, range, onClose }: { row: StaffCommissionRow
               {' · '}
               {t('scmColCommission')}: <span className="font-semibold text-foreground">{formatCurrency(row.commission)}</span>
             </div>
-            <button type="button" onClick={handleExport} disabled={!lines.length} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename={`komisi-${employeeLabel(row).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} title={t('navStaffCommission')} disabled={!lines.length} />
           </div>
           {lines.length >= LINES_LIMIT && (
             <div className="flex items-start gap-2 rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">
@@ -143,13 +137,13 @@ export default function StaffCommissionPage() {
   const rows = data?.rows ?? []
 
   const handleExport = () => {
-    exportToCSV(rows.map((r) => ({
+    return rows.map((r) => ({
       [t('scmColEmployee')]: employeeLabel(r),
       [t('scmColLines')]: r.lines,
       [t('scmColQty')]: r.quantity,
       [t('scmColSales')]: r.sales,
       [t('scmColCommission')]: r.commission,
-    })), csvFilename('komisi-karyawan'))
+    }))
   }
 
   const columns = [
@@ -227,10 +221,7 @@ export default function StaffCommissionPage() {
               <p className="text-sm font-semibold text-foreground">{t('scmPerEmployee')}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t('scmPerEmployeeDesc')}</p>
             </div>
-            <button type="button" onClick={handleExport} disabled={!rows.length} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename="komisi-karyawan" title={t('navStaffCommission')} disabled={!rows.length} />
           </div>
           <DataTable
             columns={columns as never[]}

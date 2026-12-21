@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowDownCircle, ArrowUpCircle, ChevronDown, ChevronRight, Download, Info, NotebookPen, Plus, ScrollText } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, ChevronDown, ChevronRight, Info, NotebookPen, Plus, ScrollText } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -12,16 +12,16 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 import ReportDateRange from '@/components/reports/ReportDateRange'
 import JournalFormModal from '@/components/accounting/JournalFormModal'
 import SourceDrillDown from '@/components/accounting/SourceDrillDown'
-import { ACCOUNTING_QUERY_KEY, exportButtonClass, primaryButtonClass, thClass } from '@/components/accounting/accountingUi'
+import { ACCOUNTING_QUERY_KEY, primaryButtonClass, thClass } from '@/components/accounting/accountingUi'
 import { getAccJournal, JOURNAL_SOURCES } from '@/api/accounting'
 import type { AccJournalEntry } from '@/api/accounting'
 import { formatAccDate, journalCsvRows, sourceLabel } from '@/lib/accounting'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { formatQuantity } from '@/lib/money'
 import { cn, formatCurrency, getErrorMessage, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const LIMIT = 20
 
@@ -72,7 +72,7 @@ export default function JournalPage() {
       total[keys[0]] = t('exportTotalRow')
       total[t('accDebit')] = all?.total_debit ?? 0
       total[t('accCredit')] = all?.total_credit ?? 0
-      exportToCSV([...rows, total], csvFilename(`jurnal-${range.from}-${range.to}`), { withTotal: false })
+      return [...rows, total]
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
@@ -114,9 +114,7 @@ export default function JournalPage() {
               className="text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-40">
               {allOpen ? t('accCollapseAll') : t('accExpandAll')}
             </button>
-            <button type="button" onClick={handleExport} disabled={!entries.length || exporting} className={exportButtonClass}>
-              <Download size={14} /> {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename={`jurnal-${range.from}-${range.to}`} title={t('navAccJournal')} withTotal={false} disabled={!entries.length || exporting} />
           </div>
           <QueryErrorState error={query.error} onRetry={query.refetch} />
           {query.isLoading && <div className="p-5 space-y-3">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />)}</div>}

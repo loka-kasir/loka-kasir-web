@@ -134,7 +134,7 @@ export default function ProductionPage() {
         </div>
 
         <div className="bg-card rounded-2xl border border-border">
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={(list?.orders ?? []) as never[]}
             loading={listQuery.isLoading} error={listQuery.error} onRetry={listQuery.refetch}

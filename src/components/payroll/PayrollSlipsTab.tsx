@@ -163,7 +163,7 @@ export default function PayrollSlipsTab() {
             <Plus /> {t('payrollIssueNew')}
           </Button>
         </div>
-        <DataTable<PayrollSlip>
+        <DataTable<PayrollSlip> serverPaginated
           columns={columns}
           data={slips}
           loading={slipsLoading}

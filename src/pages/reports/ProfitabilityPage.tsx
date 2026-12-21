@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import { TrendingUp, ShoppingCart, DollarSign, Percent, MinusCircle, Activity, Settings, AlertCircle } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
+import ExportMenu from '@/components/ui/ExportMenu'
+import { TableNoMatchRow, TablePagerBar, TableSearchInput } from '@/components/ui/TableTools'
+import { useTableView } from '@/lib/tableView'
 import { getProfitabilityReport } from '@/api/profitability'
 import { getBusinessOpex } from '@/api/businessOpex'
 import { formatCurrency } from '@/lib/utils'
@@ -145,6 +148,15 @@ export default function ProfitabilityPage() {
   const netMargin = data?.net_margin ?? (data?.total_revenue ? (netProfit / data.total_revenue) * 100 : 0)
 
   const products = data?.products ?? []
+  const tv = useTableView(products)
+  const exportRows = () => tv.view.map(p => ({
+    [t('labelProduct')]: p.product_name,
+    [t('labelSold')]: p.is_weight_based ? p.units_sold / 1000 : p.units_sold,
+    [t('labelRevenue')]: p.revenue,
+    [t('labelProductCost')]: productHasCost(p) ? p.total_cogs : '',
+    [t('profitGross')]: productHasCost(p) ? p.gross_profit : '',
+    [t('labelProfitMargin')]: productHasCost(p) ? Math.round(p.gross_margin * 10) / 10 : '',
+  }))
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
@@ -233,7 +245,11 @@ export default function ProfitabilityPage() {
         {/* Table */}
         <div className="bg-card rounded-2xl border border-border overflow-hidden">
           <div className="px-5 py-4 border-b border-border">
-            <h2 className="text-sm font-semibold text-foreground">{t('profitBreakdown')}</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="flex-1 min-w-0 text-sm font-semibold text-foreground">{t('profitBreakdown')}</h2>
+              {products.length > 5 && <TableSearchInput value={tv.query} onChange={tv.setQuery} />}
+              <ExportMenu rows={exportRows} filename="profitabilitas-produk" title={t('navProfitability')} disabled={!products.length} />
+            </div>
             <p className="text-xs text-muted-foreground mt-0.5">{t('profitSortedBy')}</p>
             <p className="text-xs text-muted-foreground mt-1">{t('profitCostSourceHint')}</p>
             {/* Modal yang kosong dibetulkan di halaman harga modal massal —
@@ -281,12 +297,14 @@ export default function ProfitabilityPage() {
                     </td>
                   </tr>
                 )}
-                {!isLoading && products.map((product) => (
+                {!isLoading && tv.noMatch && <TableNoMatchRow colSpan={6} />}
+                {!isLoading && tv.visible.map((product) => (
                   <ProductRow key={product.product_id} product={product} />
                 ))}
               </tbody>
             </table>
           </div>
+          <TablePagerBar view={tv} />
         </div>
 
         {/* Opex breakdown info card */}

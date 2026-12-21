@@ -12,6 +12,30 @@ vi.mock('@/lib/axios', () => {
   // berpaginasi, komponen gaji dan tahapan berupa objek, sisanya array.
   const paginated = { status: true, message: '!OK', data: [], pagination: { page: 1, limit: 20, total: 0, order_by: 'asc', sort_by: 'id' } }
   const byUrl = (url: string) => {
+    if (url.startsWith('/pharmacy/report/drug-class')) return { status: true, data: [{ drug_class: 'KERAS', item_count: 4, quantity_sold: 12, revenue: 240000 }] }
+    if (url.startsWith('/pharmacy/report/controlled')) return { status: true, data: [{ date: '2026-12-20', bill_number: 'INV-77', product_name: 'Alprazolam', drug_class: 'PSIKOTROPIKA', batch_code: 'B1', expiry_date: '2027-06-01', quantity: 2, patient_name: 'Pak Dodi', doctor_name: 'dr. Sari', prescription_number: 'R-12' }] }
+    if (url.startsWith('/payment-method')) return { status: true, data: [
+      { id: 1, code: 'CASH', name: 'Tunai', is_custom: false, is_active: true },
+      { id: 90, code: 'C_SHOPEE', name: 'ShopeePay Toko', is_custom: true, is_active: false },
+    ] }
+    if (url.startsWith('/gym/visits')) return { status: true, data: [{ date: '2026-12-20', visits: 14, members: 12, denied: 1 }] }
+    if (url === '/transaction/kasbon/customers') return { status: true, data: { outstanding_total: 150000, outstanding_count: 3, customers: [
+      { customer_id: 'c1', name: 'Bu Ima', phone: '0812', count: 3, bill_total: 200000, paid_total: 50000, outstanding: 150000, first_at: '2026-12-02T03:00:00Z', last_at: '2026-12-19T03:00:00Z', kasbon_limit: null, due_day: null, due_amount: 0, last_due_date: null },
+    ] } }
+    if (url.startsWith('/qris-static/notifications')) return { status: true, data: [
+      { id: 'n1', outlet_id: 'o1', source_label: 'BCA', source_package: 'id.bca', title: 'Dana masuk', body: 'Rp25.000 dari ANDI', amount: 25000, sender_name: 'ANDI', notified_at: '2026-12-20T03:00:00Z', received_at: '2026-12-20T03:00:01Z', status: 'ambiguous', matched_payment_order_id: null, matched_transaction_id: null, note: null, created_at: '2026-12-20T03:00:01Z' },
+    ] }
+    if (url.startsWith('/qris-static/pending-bills')) return { status: true, data: [
+      { payment_order_id: 'po1', transaction_id: 't1', bill_number: 'INV-88', outlet_id: 'o1', amount: 25000, created_at: '2026-12-20T02:58:00Z', expired_at: '2026-12-20T03:13:00Z', expired: false },
+    ] }
+    if (url.startsWith('/item-loan')) {
+      const loan = { id: 'ln1', business_id: 'b', outlet_id: 'o1', outlet_name: 'Pusat', number: 'PJM/2612/0001', customer_id: null,
+        customer_name: 'Bu Ima', customer_phone: '0812', notes: 'Arisan', status: 'OPEN', created_by_name: 'Budi',
+        created_at: '2026-12-20T03:00:00Z', returned_at: null, total_quantity: 3, outstanding_quantity: 2,
+        lines: [{ id: 'l1', product_id: 'p1', variant_id: null, name: 'Tenda', variant_name: '', unit_name: 'pcs', quantity: 3, returned_quantity: 1, stock_tracked: true, returned_at: null }] }
+      if (url === '/item-loan') return { status: true, data: { items: [loan], total: 1 } }
+      return { status: true, data: loan }
+    }
     // Produksi lebih dulu: '/production' juga cocok dengan pola '/product' di bawah.
     if (url.startsWith('/production/orders') || url.startsWith('/production/report')) {
       const order = { id: 'pr1', number: 'PRD/2610/0001', outlet_id: 'o1', outlet_name: 'Pusat', product_id: 'p1', variant_id: null,
@@ -329,6 +353,12 @@ import ProfitLossPage from './accounting/ProfitLossPage'
 import BalanceSheetPage from './accounting/BalanceSheetPage'
 import JournalFormModal from '@/components/accounting/JournalFormModal'
 import { t } from '@/lib/i18n'
+import ItemLoansPage from './ItemLoansPage'
+import PharmacyReportPage from './reports/PharmacyReportPage'
+import PaymentMethodsPage from './settings/PaymentMethodsPage'
+import GymVisitsPage from './gym/GymVisitsPage'
+import KasbonPage from './KasbonPage'
+import QrisMatchPage from './QrisMatchPage'
 import { formatStockQuantity } from '@/lib/money'
 
 let host: HTMLDivElement
@@ -355,6 +385,44 @@ async function render(el: React.ReactElement, path?: string) {
 }
 
 describe('smoke halaman baru', () => {
+  it('PharmacyReportPage: per golongan dan buku obat terkontrol', async () => {
+    await render(<PharmacyReportPage />)
+    expect(document.body.textContent).toContain(t('drugClassKERAS'))
+    const tab = document.querySelector('[data-pharm-tab="controlled"]') as HTMLButtonElement
+    await act(async () => { tab.click() })
+    await act(async () => { await new Promise(r => setTimeout(r, 50)) })
+    expect(document.body.textContent).toContain('Pak Dodi')
+    expect(document.body.textContent).toContain('R-12')
+  })
+  it('PaymentMethodsPage: metode buatan sendiri dan bawaan', async () => {
+    await render(<PaymentMethodsPage />)
+    expect(document.body.textContent).toContain('ShopeePay Toko')
+    expect(document.body.textContent).toContain(t('cpmSubtitle', { count: 1 }))
+  })
+  it('GymVisitsPage', async () => {
+    await render(<GymVisitsPage />)
+    expect(document.body.textContent).toContain(t('gymVisitsCount', { count: 14 }))
+  })
+  it('KasbonPage: rekap per pelanggan', async () => {
+    await render(<KasbonPage />)
+    const tab = document.querySelector('[data-kasbon-view="customers"]') as HTMLButtonElement
+    await act(async () => { tab.click() })
+    await act(async () => { await new Promise(r => setTimeout(r, 50)) })
+    expect(document.body.textContent).toContain('Bu Ima')
+    expect(document.querySelector('[data-kasbon-recap-total]')?.textContent).toBe(formatCurrency(150000))
+  })
+  it('QrisMatchPage: notifikasi nominal kembar dan tagihan menunggu', async () => {
+    await render(<QrisMatchPage />)
+    expect(document.body.textContent).toContain(t('qmStatusAmbiguous'))
+    expect(document.body.textContent).toContain('INV-88')
+  })
+  it('ItemLoansPage: barang yang masih dipinjam dan sisa yang belum kembali', async () => {
+    await render(<ItemLoansPage />)
+    const text = document.body.textContent ?? ''
+    expect(text).toContain('PJM/2612/0001')
+    expect(text).toContain('Bu Ima')
+    expect(text).toContain(t('loanOutstanding', { count: 2 }))
+  })
   it('BasePricesPage', () => render(<BasePricesPage />))
   it('PayrollPage', () => render(<PayrollPage />))
   it('MyPayrollPage', () => render(<MyPayrollPage />))

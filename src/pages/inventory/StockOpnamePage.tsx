@@ -299,7 +299,7 @@ export default function StockOpnamePage() {
             </div>
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={opnames as never[]}
             loading={isLoading} error={error} onRetry={refetch}

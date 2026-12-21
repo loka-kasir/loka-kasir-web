@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, Search, Smartphone } from 'lucide-react'
+import { useKeysetPager } from '@/lib/keyset'
+import { Search, Smartphone } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
@@ -11,8 +12,8 @@ import { getEmployees } from '@/api/employees'
 import { getMyOutlets } from '@/api/outlets'
 import type { Attendance, AttendanceFilterParams, AttendanceStatus } from '@/types'
 import { formatDateTime } from '@/lib/utils'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -52,9 +53,15 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
     limit: 20,
   }
 
+  // Halaman berurutan memakai cursor keyset (lib/keyset.ts) — tidak ada OFFSET.
+  const pager = useKeysetPager(JSON.stringify(filters))
   const { data: res, isLoading } = useQuery({
     queryKey: ['attendances', params],
-    queryFn: () => getAttendances(params).then((r) => r.data),
+    queryFn: async () => {
+      const r = await getAttendances({ ...params, cursor: pager.cursorFor(page) })
+      pager.record(page, r.data.pagination?.next_cursor, r.data.pagination?.total)
+      return r.data
+    },
   })
 
   const { data: employeesRes } = useQuery({
@@ -68,7 +75,7 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
   })
 
   const rows = res?.data ?? []
-  const pagination = res?.pagination
+  const pagination = res?.pagination ? { ...res.pagination, total: pager.total(res.pagination.total) } : undefined
 
   function handleFilterChange(key: keyof typeof filters, value: string) {
     setFilters((f) => ({ ...f, [key]: value }))
@@ -76,7 +83,7 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
   }
 
   function handleExport() {
-    if (!rows.length) return
+    if (!rows.length) return []
     const csvRows = rows.map((a) => ({
       // Judul kolom berkas ekspor ikut bahasa dasbor — kunci terhitung.
       [t('navEmployees')]: a.employee?.name ?? a.employee_id,
@@ -90,7 +97,7 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
       [t('labelPhoto')]: a.local_image_path ? t('attPhotoOnDevice') : '-',
       [t('labelNote')]: a.notes ?? '',
     }))
-    exportToCSV(csvRows, csvFilename('absensi'))
+    return csvRows
   }
 
   const columns = [
@@ -265,17 +272,10 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
             <div className="text-sm text-muted-foreground">
               {pagination ? t('rowCountData', { count: pagination.total }) : ''}
             </div>
-            <button
-              onClick={handleExport}
-              disabled={!rows.length}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground bg-muted hover:bg-muted disabled:opacity-40 transition"
-            >
-              <Download size={13} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename="absensi" title={t('navAttendance')} disabled={!rows.length} />
           </div>
 
-          <DataTable<Attendance>
+          <DataTable<Attendance> serverPaginated
             columns={columns}
             data={rows}
             loading={isLoading}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Download, Info, Receipt, Truck, Wallet } from 'lucide-react'
+import { AlertTriangle, Info, Receipt, Truck, Wallet } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
@@ -12,14 +13,10 @@ import {
 } from '@/api/purchasePayables'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { t } from '@/lib/i18n'
 import {
   AGING_BUCKETS, PAYMENT_STATUS_VARIANT, agingTotal, payablesCsvRows, paymentStatusLabel, supplierLabel,
 } from '@/lib/purchasePayables'
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 // Makin lama lewat jatuh tempo, makin merah.
 const BUCKET_BAR = ['bg-success', 'bg-warning', 'bg-orange-500', 'bg-destructive', 'bg-destructive']
@@ -104,11 +101,7 @@ export default function SupplierPayablesPage() {
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
             <p className="w-full min-w-0 sm:w-auto sm:flex-1 text-sm font-semibold text-foreground">{t('htsSupplierCount')}</p>
-            <button type="button" onClick={() => data && exportToCSV(payablesCsvRows(data), csvFilename('hutang-supplier'))}
-              disabled={!suppliers.length} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={() => data ? payablesCsvRows(data) : []} filename="hutang-supplier" title={t('navSupplierPayables')} disabled={!suppliers.length} />
           </div>
           <DataTable
             columns={columns as never[]}

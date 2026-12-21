@@ -303,7 +303,7 @@ export default function StockTransferPage() {
             </div>
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={transfers as never[]}
             loading={isLoading} error={error} onRetry={refetch}

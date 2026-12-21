@@ -173,7 +173,7 @@ export default function OutletsPage() {
             )}
             <p className="text-sm text-muted-foreground shrink-0">{t('totalColon')} <span className="font-semibold text-foreground">{totalOutlets}</span></p>
           </div>
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={outlets as never[]}
             loading={isLoading}

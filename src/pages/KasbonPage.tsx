@@ -8,6 +8,7 @@ import Badge from '@/components/ui/Badge'
 import TransactionDetailModal from '@/components/transactions/TransactionDetailModal'
 import TransactionDeleteModal from '@/components/transactions/TransactionDeleteModal'
 import { getKasbonList } from '@/api/kasbon'
+import KasbonRecapPanel from '@/components/customers/KasbonRecapPanel'
 import { useOutletStore } from '@/store/outletStore'
 import type { Transaction } from '@/types'
 import { formatCurrency, formatDateTime } from '@/lib/utils'
@@ -21,6 +22,7 @@ export default function KasbonPage() {
   const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null)
 
   const outletId = selectedOutlet?.id
+  const [view, setView] = useState<'bills' | 'customers'>('bills')
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['kasbon', { page, limit: 20, search, outlet_id: outletId }],
@@ -92,6 +94,17 @@ export default function KasbonPage() {
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
       <Header title={t('navCredit')} subtitle={t('kasbonPageSubtitle')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6">
+        <div className="mb-4 flex gap-2">
+          {(['bills', 'customers'] as const).map(v => (
+            <button key={v} type="button" onClick={() => setView(v)} data-kasbon-view={v}
+              className={`px-3 py-1.5 text-sm rounded-full border ${view === v ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}>
+              {v === 'bills' ? t('kasbonTabBills') : t('kasbonRecapTitle')}
+            </button>
+          ))}
+        </div>
+        {view === 'customers' ? (
+          <div className="bg-card rounded-2xl border border-border"><KasbonRecapPanel outletId={outletId || undefined} /></div>
+        ) : (
         <div className="bg-card rounded-2xl border border-border">
           {/* Search bar */}
           <div className="p-4 border-b border-border flex flex-wrap items-center gap-3">
@@ -105,7 +118,7 @@ export default function KasbonPage() {
             <span className="text-sm text-muted-foreground">{t('kasbonUnpaidCount', { count: total })}</span>
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={transactions as never[]}
             loading={isLoading} error={error} onRetry={refetch}
@@ -119,6 +132,7 @@ export default function KasbonPage() {
           />
           <Pagination page={page} total={total} limit={20} onChange={setPage} />
         </div>
+        )}
       </div>
 
       {selectedId && !deleteTarget && (

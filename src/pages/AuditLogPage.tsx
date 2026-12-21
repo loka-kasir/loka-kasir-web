@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useKeysetPager } from '@/lib/keyset'
 import Header from '@/components/layout/Header'
 import EmptyState from '@/components/ui/EmptyState'
 import { DataTable } from '@/components/ui/Table'
@@ -30,18 +31,25 @@ export default function AuditLogPage() {
   const [entityType, setEntityType] = useState('')
   const [action, setAction] = useState('')
 
+  // Halaman berurutan memakai cursor keyset (lib/keyset.ts) — tidak ada OFFSET.
+  const pager = useKeysetPager(JSON.stringify({ entityType, action }))
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['audit-log', { page, limit: 20, entityType, action }],
-    queryFn: () => getAuditLogs({
-      page,
-      limit: 20,
-      entity_type: entityType || undefined,
-      action: action || undefined,
-    }),
+    queryFn: async () => {
+      const res = await getAuditLogs({
+        page,
+        limit: 20,
+        cursor: pager.cursorFor(page),
+        entity_type: entityType || undefined,
+        action: action || undefined,
+      })
+      pager.record(page, res.data.data?.next_cursor, res.data.data?.total)
+      return res
+    },
   })
 
   const logs = data?.data?.data?.results ?? []
-  const total = data?.data?.data?.total ?? 0
+  const total = pager.total(data?.data?.data?.total)
 
   const columns = [
     {
@@ -114,7 +122,7 @@ export default function AuditLogPage() {
             <span className="text-sm text-muted-foreground ml-auto">{t('auditLogCount', { count: total })}</span>
           </div>
 
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={logs as never[]}
             loading={isLoading} error={error} onRetry={refetch}

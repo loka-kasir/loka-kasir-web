@@ -187,7 +187,7 @@ export default function CustomersPage() {
             </button>
           </div>
           <div className="hidden md:block">
-            <DataTable columns={columns as never[]} data={customers as never[]} loading={isLoading} error={error} onRetry={refetch} emptyMessage={t('customerEmpty')} />
+            <DataTable serverPaginated columns={columns as never[]} data={customers as never[]} loading={isLoading} error={error} onRetry={refetch} emptyMessage={t('customerEmpty')} />
           </div>
 
           <div className="md:hidden divide-y divide-border">

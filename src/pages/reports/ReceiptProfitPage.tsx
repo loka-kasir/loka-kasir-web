@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, DollarSign, Download, Info, Percent, ShoppingCart, TrendingUp } from 'lucide-react'
+import { AlertTriangle, DollarSign, Info, Percent, ShoppingCart, TrendingUp } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -15,14 +15,11 @@ import { getReceiptProfit, type ReceiptProfitRow } from '@/api/salesReports'
 import { useOutletStore } from '@/store/outletStore'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
 import { formatCurrency, formatDateTime, todayISODate } from '@/lib/utils'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { t } from '@/lib/i18n'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const LIMIT = 50
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 // Ambang warna margin sama dengan tabel Profitabilitas, supaya "hijau" di dua
 // laporan itu berarti hal yang sama.
@@ -76,7 +73,7 @@ export default function ReceiptProfitPage() {
     try {
       const res = await getReceiptProfit({ ...params, export: 1 })
       const rows = res.data.data?.items ?? []
-      exportToCSV(rows.map((r) => ({
+      return rows.map((r) => ({
         [t('rcpColBill')]: r.bill_number,
         [t('rcpColTime')]: formatDateTime(r.created_at),
         [t('labelOutlet')]: r.outlet_name,
@@ -88,7 +85,7 @@ export default function ReceiptProfitPage() {
         // Teks, bukan angka: baris TOTAL otomatis akan menjumlah persen.
         [t('rcpColMargin')]: pct(r.gross_margin),
         [t('rcpColCostComplete')]: r.missing_cost ? t('rcpNo') : t('rcpYes'),
-      })), csvFilename('laba-per-nota'))
+      }))
     } finally {
       setExporting(false)
     }
@@ -204,12 +201,9 @@ export default function ReceiptProfitPage() {
               <p className="text-sm font-semibold text-foreground">{t('rcpListTitle', { count: summary?.transaction_count ?? 0 })}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t('rcpListDesc')}</p>
             </div>
-            <button type="button" onClick={handleExport} disabled={!items.length || exporting} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
+            <ExportMenu rows={handleExport} filename="laba-per-nota" title={t('navReceiptProfit')} disabled={!items.length || exporting} />
           </div>
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={items as never[]}
             loading={isLoading} error={error} onRetry={refetch}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
-import { BadgePercent, DollarSign, Download, Info, Landmark, ListOrdered, Receipt } from 'lucide-react'
+import { BadgePercent, DollarSign, Info, Landmark, Receipt } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { DataTable } from '@/components/ui/Table'
@@ -14,11 +14,11 @@ import {
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
 import { formatQuantity } from '@/lib/money'
-import { exportToCSV, csvFilename } from '@/lib/exportUtils'
 import { businessTodayISO, isReportDate } from '@/lib/reportRange'
 import { activeLocale, t } from '@/lib/i18n'
 import { useAuthStore } from '@/store/authStore'
 import type { MessageKey } from '@/lib/messages'
+import ExportMenu from '@/components/ui/ExportMenu'
 
 const GROUP_LABEL: Record<SalesSummaryGroup, MessageKey> = {
   day: 'ssmGroupDay',
@@ -73,9 +73,6 @@ function salesSummaryRowLabel(group: SalesSummaryGroup, row: Pick<SalesSummaryRo
   if (row.key === 'unpaid') return t('ssmUnpaid')
   return t(NONE_LABEL[group])
 }
-
-const exportButtonClass =
-  'flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0'
 
 const pct = (value: number) => `${value.toFixed(1)}%`
 
@@ -161,8 +158,8 @@ export default function SalesSummaryPage() {
         toast(t('ssmItemsEmpty'))
         return
       }
-      exportToCSV(report.items.map(salesItemCsvRow), csvFilename(`rincian-item-${range.from}-${range.to}`), { withTotal: false })
       if (report.truncated) toast.error(t('ssmItemsTruncated', { count: report.items.length }), { duration: 8000 })
+      return report.items.map(salesItemCsvRow)
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
@@ -184,10 +181,10 @@ export default function SalesSummaryPage() {
       [t('ssmColTotal')]: f.total,
       [t('ssmColShare')]: share,
     })
-    exportToCSV([
+    return [
       ...rows.map((r) => toCsv(label(r), r.detail, r, pct(r.share))),
       toCsv(t('exportTotalRow'), '', totals, pct(100)),
-    ], csvFilename(`ringkasan-penjualan-${CSV_SLUG[group]}`), { withTotal: false })
+    ]
   }
 
   const columns = [
@@ -248,14 +245,8 @@ export default function SalesSummaryPage() {
               <p className="text-sm font-semibold text-foreground">{t('ssmPerGroup', { group: t(GROUP_LABEL[group]) })}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{isTimeGroup ? t('ssmPeriodSortHint') : group === 'customer' ? t('ssmCustomerTopHint') : t('ssmSortedHint')}</p>
             </div>
-            <button type="button" onClick={handleExport} disabled={!rows.length} className={exportButtonClass}>
-              <Download size={14} />
-              {t('exportCsv')}
-            </button>
-            <button type="button" onClick={handleExportItems} disabled={exportingItems || !totals?.transaction_count} className={exportButtonClass}>
-              <ListOrdered size={14} />
-              {t('ssmExportItems')}
-            </button>
+            <ExportMenu rows={handleExport} filename={`ringkasan-penjualan-${CSV_SLUG[group]}`} title={t('navSalesSummary')} withTotal={false} disabled={!rows.length} />
+            <ExportMenu rows={handleExportItems} filename={`rincian-item-${range.from}-${range.to}`} title={t('ssmExportItems')} withTotal={false} disabled={exportingItems || !totals?.transaction_count} label={t('ssmExportItems')} />
           </div>
           <DataTable
             columns={columns as never[]}

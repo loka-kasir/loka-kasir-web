@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Download, Info, Printer } from 'lucide-react'
+import { AlertTriangle, Info, Printer } from 'lucide-react'
 import Header from '@/components/layout/Header'
+import ExportMenu from '@/components/ui/ExportMenu'
 import Switch from '@/components/ui/Switch'
 import QueryErrorState from '@/components/ui/QueryErrorState'
 import ReportDateRange from '@/components/reports/ReportDateRange'
@@ -11,7 +12,6 @@ import { ACCOUNTING_QUERY_KEY, exportButtonClass, thClass } from '@/components/a
 import { getAccTrialBalance } from '@/api/accounting'
 import type { AccTrialBalance, AccTrialBalanceAmounts } from '@/api/accounting'
 import { formatAccDate, groupTrialBalance, trialBalanceCsvRows, typeLabel } from '@/lib/accounting'
-import { csvFilename, exportToCSV } from '@/lib/exportUtils'
 import { monthStartISO } from '@/lib/reportRange'
 import { cn, formatCurrency, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -124,8 +124,7 @@ export default function TrialBalancePage() {
             <p className="text-sm font-semibold text-foreground min-w-0 flex-1">{period}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setPrinting(true)} disabled={!tb} className={exportButtonClass}><Printer size={14} /> {t('actionPrint')}</button>
-              <button type="button" onClick={() => tb && exportToCSV(trialBalanceCsvRows(tb), csvFilename(`neraca-saldo-${range.from}-${range.to}`), { withTotal: false })}
-                disabled={!tb?.rows.length} className={exportButtonClass}><Download size={14} /> {t('exportCsv')}</button>
+              <ExportMenu rows={() => tb ? trialBalanceCsvRows(tb) : []} filename={`neraca-saldo-${range.from}-${range.to}`} title={t('navAccTrialBalance')} subtitle={`${range.from} – ${range.to}`} withTotal={false} disabled={!tb?.rows.length} />
             </div>
           </div>
           <QueryErrorState error={query.error} onRetry={query.refetch} />

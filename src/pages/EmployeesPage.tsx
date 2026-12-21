@@ -238,7 +238,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
               <Plus size={14} /> {t('employeeAdd')}
             </button>
           </div>
-          <DataTable
+          <DataTable serverPaginated
             columns={columns as never[]}
             data={employees as never[]}
             loading={isLoading} error={error} onRetry={refetch}

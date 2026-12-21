@@ -41,7 +41,10 @@ interface TransactionListResponse {
   pagination: {
     page: number
     limit: number
+    /** -1 pada halaman yang diminta dengan `cursor` (COUNT tidak dihitung ulang). */
     total: number
+    /** Kirim balik sebagai `cursor` untuk halaman berikutnya (keyset). */
+    next_cursor?: string
     order_by: string
     sort_by: string
   }
