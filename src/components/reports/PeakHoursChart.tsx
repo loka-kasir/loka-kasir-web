@@ -6,14 +6,16 @@ import { t } from '@/lib/i18n'
 interface PeakHoursChartProps {
   peakHours: PeakHour[]
   loading: boolean
+  /** Periode yang digambar, ditulis di bawah judul. */
+  periodLabel?: string
 }
 
-export default function PeakHoursChart({ peakHours, loading }: PeakHoursChartProps) {
+export default function PeakHoursChart({ peakHours, loading, periodLabel }: PeakHoursChartProps) {
   return (
     <div className="bg-card rounded-2xl border border-border">
       <div className="px-5 py-4 border-b border-border">
         <p className="text-sm font-semibold text-foreground">{t('reportPeakHours')}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{t('reportPeakHoursDesc')}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{[t('reportPeakHoursDesc'), periodLabel].filter(Boolean).join(' · ')}</p>
       </div>
       <div className="p-4">
         {loading ? (

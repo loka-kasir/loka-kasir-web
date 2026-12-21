@@ -115,6 +115,9 @@ export interface SalesItemRow {
   tax: number
   total: number
   note: string
+  /** Metode bayar notanya, digabung koma ("Tunai, QRIS - BCA"); kosong bila belum dibayar. Sama untuk semua barang di satu nota. */
+  payment_method?: string
+  payment_status?: 'paid' | 'partial_paid' | string
 }
 
 export interface SalesItemsReport {

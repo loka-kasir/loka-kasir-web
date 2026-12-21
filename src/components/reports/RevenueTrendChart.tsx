@@ -6,36 +6,30 @@ import { t } from '@/lib/i18n'
 interface RevenueTrendChartProps {
   trends: RevenueTrend[]
   loading: boolean
-  period: 'weekly' | 'monthly'
-  setPeriod: (p: 'weekly' | 'monthly') => void
+  /** Periode yang digambar ("7 hari terakhir", "20 Des 2026"). */
+  periodLabel: string
 }
 
-export default function RevenueTrendChart({ trends, loading, period, setPeriod }: RevenueTrendChartProps) {
+export default function RevenueTrendChart({ trends, loading, periodLabel }: RevenueTrendChartProps) {
+  const total = trends.reduce((sum, d) => sum + d.revenue, 0)
+  const orders = trends.reduce((sum, d) => sum + d.orders, 0)
   return (
     <div className="bg-card rounded-2xl border border-border">
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+      <div className="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-foreground">{t('reportRevenueTrend')}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{t('reportRevenueTrendDesc')}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{periodLabel}</p>
         </div>
-        <div className="flex gap-1 p-1 bg-muted rounded-xl">
-          {(['weekly', 'monthly'] as const).map((p) => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                period === p ? 'bg-card text-blue-600 dark:text-blue-400 shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {p === 'weekly' ? t('labelWeekly') : t('planMonthly')}
-            </button>
-          ))}
-        </div>
+        {!loading && trends.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t('reportTrendTotal', { amount: formatCurrency(total), count: orders })}
+          </p>
+        )}
       </div>
       <div className="p-4">
         {loading ? (
           <div className="h-52 bg-muted rounded-xl animate-pulse" />
-        ) : trends.length === 0 ? (
+        ) : orders === 0 ? (
           <div className="h-52 flex items-center justify-center text-muted-foreground text-sm">{t('emptyNoData')}</div>
         ) : (
           <ResponsiveContainer width="100%" height={220}>
@@ -51,8 +45,9 @@ export default function RevenueTrendChart({ trends, loading, period, setPeriod }
                   ]}
                   contentStyle={{ fontSize: 12, borderRadius: 8 }}
                 />
-              <Line type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={2} dot={false} name="revenue" />
-              <Line type="monotone" dataKey="orders"  stroke="#10b981" strokeWidth={2} dot={false} name="orders" />
+              {/* Rentang pendek (mis. satu hari) tidak punya garis untuk dilihat: titiknya digambar. */}
+              <Line type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={2} dot={trends.length <= 14} name="revenue" />
+              <Line type="monotone" dataKey="orders"  stroke="#10b981" strokeWidth={2} dot={trends.length <= 14} name="orders" />
             </LineChart>
           </ResponsiveContainer>
         )}

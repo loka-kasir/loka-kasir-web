@@ -87,6 +87,16 @@ const ITEM_TYPE_LABEL: Record<string, MessageKey> = {
   BOOKING: 'sicTypeBooking',
 }
 
+/**
+ * Metode bayar nota: nota kasbon yang belum lunas ditandai, supaya baris
+ * "Tunai" dari nota yang baru dibayar separuh tidak terbaca lunas tunai.
+ */
+function salesItemPayment(r: SalesItemRow): string {
+  const methods = r.payment_method?.trim() ?? ''
+  if (r.payment_status !== 'partial_paid') return methods
+  return methods ? t('sicPaymentRest', { methods }) : t('ssmUnpaid')
+}
+
 /** Baris CSV Rincian Item: satu barang di satu nota. */
 function salesItemCsvRow(r: SalesItemRow) {
   const type = ITEM_TYPE_LABEL[r.item_type]
@@ -96,6 +106,7 @@ function salesItemCsvRow(r: SalesItemRow) {
     [t('labelOutlet')]: r.outlet_name,
     [t('labelCashier')]: r.cashier_name,
     [t('rcpColCustomer')]: r.customer_name || t('rcpWalkIn'),
+    [t('sicPayment')]: salesItemPayment(r),
     [t('sicType')]: type ? t(type) : r.item_type,
     [t('sicItem')]: r.name,
     [t('ssmGroupCategory')]: r.category,

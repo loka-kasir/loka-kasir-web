@@ -55,6 +55,11 @@ export default function GeneralLedgerPage() {
   })
   const ledger = query.data
   const lines = ledger?.lines ?? []
+  // Baris Saldo akhir hanya di halaman terakhir. Di halaman lain saldo
+  // berjalan baris terakhirnya belum final, dan menaruh Saldo akhir tepat di
+  // bawahnya membuat keduanya tampak berselisih.
+  const lastPage = Math.max(1, Math.ceil((ledger?.pagination?.total ?? 0) / LIMIT))
+  const isLastPage = page >= lastPage
 
   const selectAccount = (id: string) => {
     const next = new URLSearchParams(params)
@@ -159,7 +164,14 @@ export default function GeneralLedgerPage() {
                     {ledger && lines.length === 0 && (
                       <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{t('accLedgerEmpty')}</td></tr>
                     )}
-                    {ledger && (
+                    {ledger && !isLastPage && (
+                      <tr className="border-t border-border bg-muted/20">
+                        <td colSpan={7} className="px-4 py-2 text-center text-xs text-muted-foreground">
+                          {t('accLedgerContinued', { next: page + 1, last: lastPage })}
+                        </td>
+                      </tr>
+                    )}
+                    {ledger && isLastPage && (
                       <tr className="border-t border-border bg-muted/30 font-semibold">
                         <td className="px-4 py-2 text-xs whitespace-nowrap">{formatAccDate(ledger.end_date)}</td>
                         <td className="px-4 py-2" />

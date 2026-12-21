@@ -5,12 +5,16 @@ import { DataTable } from '@/components/ui/Table'
 import InsightCards, { GrowthBadge } from '@/components/reports/InsightCards'
 import RevenueTrendChart from '@/components/reports/RevenueTrendChart'
 import PeakHoursChart from '@/components/reports/PeakHoursChart'
-import { getRevenueTrend, getProductPerformance, getPeakHours, getInsights } from '@/api/analytics'
+import ReportDateRange from '@/components/reports/ReportDateRange'
+import { getRevenueTrend, getProductPerformance, getPeakHours, getInsights, type AnalyticsDateRange } from '@/api/analytics'
 import { useOutletStore } from '@/store/outletStore'
-import { formatCurrency } from '@/lib/utils'
-import type { ProductPerformance } from '@/types'
+import { useAuthStore } from '@/store/authStore'
+import { cn, formatCurrency } from '@/lib/utils'
+import type { ProductPerformance, RevenueTrend } from '@/types'
 import { formatNumber, formatStockQuantity } from '@/lib/money'
-import { t } from '@/lib/i18n'
+import { businessTodayISO, isReportDate, offsetReportDate, type ReportRange } from '@/lib/reportRange'
+import { activeLocale, t } from '@/lib/i18n'
+import type { MessageKey } from '@/lib/messages'
 
 /**
  * Banyaknya yang terjual, dalam satuan yang dipakai menjualnya.
@@ -26,26 +30,72 @@ function soldLabel(qty: number, isWeightBased: boolean, weightUnit?: string | nu
   return unit ? `${formatNumber(qty)} ${unit}` : t('unitPcs', { count: qty })
 }
 
+type PeriodMode = 'weekly' | 'monthly' | 'custom'
+
+const PERIOD_LABEL: Record<PeriodMode, MessageKey> = {
+  weekly: 'reportPeriod7',
+  monthly: 'reportPeriod30',
+  custom: 'reportPeriodCustom',
+}
+
+function formatReportDate(date: string): string {
+  return new Intl.DateTimeFormat(activeLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
+}
+
+function rangeLabel({ from, to }: ReportRange): string {
+  return from === to ? formatReportDate(from) : `${formatReportDate(from)} – ${formatReportDate(to)}`
+}
+
+/**
+ * Server hanya mengirim hari yang ada penjualannya. Untuk tanggal pilihan,
+ * hari kosong diisi nol supaya sumbu waktunya utuh dan hari sepi terlihat.
+ */
+function fillTrendDays(rows: RevenueTrend[], { from, to }: ReportRange): RevenueTrend[] {
+  const byDate = new Map(rows.map(r => [r.date, r]))
+  const out: RevenueTrend[] = []
+  for (let d = from; d <= to && out.length < 400; d = offsetReportDate(d, 1)) {
+    out.push(byDate.get(d) ?? { date: d, revenue: 0, orders: 0 })
+  }
+  return out
+}
+
 export default function ReportsPage() {
   const { selected: selectedOutlet } = useOutletStore()
-  const [period, setPeriod] = useState<'weekly' | 'monthly'>('weekly')
+  const timezone = useAuthStore(state => state.user?.business?.timezone)
+  const [mode, setMode] = useState<PeriodMode>('weekly')
+  // Bawaan "Pilih tanggal" adalah kemarin — pertanyaan yang paling sering
+  // ("berapa penjualan kemarin?").
+  const today = businessTodayISO(timezone)
+  const [range, setRange] = useState<ReportRange>(() => {
+    const yesterday = offsetReportDate(today, -1)
+    return { from: yesterday, to: yesterday }
+  })
+  const validRange = isReportDate(range.from) && isReportDate(range.to) && range.from <= range.to
+  const custom = mode === 'custom'
+  const dates: AnalyticsDateRange | undefined = custom && validRange ? { start_date: range.from, end_date: range.to } : undefined
   // Outlet aktif dikirim lewat header X-Outlet-Id, jadi harus ikut queryKey —
   // tanpanya, ganti outlet tetap menampilkan cache outlet sebelumnya.
   const outletId = selectedOutlet?.id
+  const trendPeriod = mode === 'monthly' ? 'monthly' : 'weekly'
+  const queryEnabled = !custom || validRange
 
   const { data: trendData, isLoading: trendLoading } = useQuery({
-    queryKey: ['revenue-trend', period, outletId],
-    queryFn: () => getRevenueTrend(period),
+    queryKey: ['revenue-trend', trendPeriod, dates, outletId],
+    queryFn: () => getRevenueTrend(trendPeriod, dates),
+    enabled: queryEnabled,
   })
 
+  // Produk dan jam ramai: 30 hari terakhir, atau tanggal pilihan.
   const { data: productData, isLoading: productLoading } = useQuery({
-    queryKey: ['product-performance', outletId],
-    queryFn: () => getProductPerformance({ limit: 10 }),
+    queryKey: ['product-performance', dates, outletId],
+    queryFn: () => getProductPerformance({ limit: 10, ...dates }),
+    enabled: queryEnabled,
   })
 
   const { data: peakData, isLoading: peakLoading } = useQuery({
-    queryKey: ['peak-hours', outletId],
-    queryFn: () => getPeakHours(),
+    queryKey: ['peak-hours', dates, outletId],
+    queryFn: () => getPeakHours(dates),
+    enabled: queryEnabled,
   })
 
   const { data: insightsData } = useQuery({
@@ -53,7 +103,11 @@ export default function ReportsPage() {
     queryFn: () => getInsights(),
   })
 
-  const trends    = trendData?.data?.data ?? []
+  const rawTrends = trendData?.data?.data ?? []
+  const trends    = dates ? fillTrendDays(rawTrends, range) : rawTrends
+  const pickedLabel = validRange ? rangeLabel(range) : ''
+  const trendLabel = custom ? pickedLabel : t('reportLastDays', { days: mode === 'monthly' ? 30 : 7 })
+  const last30Label = custom ? pickedLabel : t('reportLastDays', { days: 30 })
   const products  = productData?.data?.data ?? []
   const peakHours = peakData?.data?.data ?? []
   const insights  = insightsData?.data?.data?.insights ?? []
@@ -103,24 +157,47 @@ export default function ReportsPage() {
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
 
         <InsightCards insights={insights} />
+        {custom && insights.length > 0 && (
+          <p className="-mt-3 text-xs text-muted-foreground">{t('reportInsightsLatestHint')}</p>
+        )}
 
-        <RevenueTrendChart trends={trends} loading={trendLoading} period={period} setPeriod={setPeriod} />
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex gap-1 p-1 bg-muted rounded-xl" role="group" aria-label={t('reportRevenueTrend')}>
+            {(['weekly', 'monthly', 'custom'] as const).map(p => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setMode(p)}
+                aria-pressed={mode === p}
+                className={cn(
+                  'px-3 py-1.5 text-xs font-semibold rounded-lg transition',
+                  mode === p ? 'bg-card text-blue-600 dark:text-blue-400 shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t(PERIOD_LABEL[p])}
+              </button>
+            ))}
+          </div>
+          {custom && <ReportDateRange from={range.from} to={range.to} maxDate={today} onChange={setRange} />}
+        </div>
+
+        <RevenueTrendChart trends={trends} loading={trendLoading && queryEnabled} periodLabel={trendLabel} />
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="bg-card rounded-2xl border border-border">
             <div className="px-5 py-4 border-b border-border">
               <p className="text-sm font-semibold text-foreground">{t('reportProductPerformance')}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{t('reportTopTen')}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{[t('reportTopTen'), last30Label].filter(Boolean).join(' · ')}</p>
             </div>
             <DataTable
               columns={productColumns as never[]}
               data={products as never[]}
-              loading={productLoading}
+              loading={productLoading && queryEnabled}
               emptyMessage={t('reportNoSalesInPeriod')}
             />
           </div>
 
-          <PeakHoursChart peakHours={peakHours} loading={peakLoading} />
+          <PeakHoursChart peakHours={peakHours} loading={peakLoading && queryEnabled} periodLabel={last30Label} />
         </div>
 
       </div>
