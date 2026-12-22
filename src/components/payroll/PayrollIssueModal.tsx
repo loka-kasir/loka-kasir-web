@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle as CheckCircle2 } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'
@@ -162,7 +162,7 @@ export default function PayrollIssueModal({ onClose, period, initialEmployeeId, 
 
             <div className="flex items-center justify-between border-t border-border pt-3">
               <span className="text-sm font-semibold text-foreground">{t('payrollNetPay')}</span>
-              <span className="text-xl font-bold text-primary tabular-nums">{formatCurrency(net)}</span>
+              <span className="text-xl font-semibold text-primary tabular-nums">{formatCurrency(net)}</span>
             </div>
             <p className="text-xs text-muted-foreground">{t('payrollIssueWarning')}</p>
           </>
@@ -229,7 +229,7 @@ function StagePicker({ summary, stage, onChange }: { summary: PayrollSummary; st
             )}
           >
             <span className="flex items-center justify-between gap-1">
-              <span className={cn('text-sm font-bold', selected ? 'text-primary' : 'text-foreground')}>{t('payrollStageN', { n: item.stage })}</span>
+              <span className={cn('text-sm font-semibold', selected ? 'text-primary' : 'text-foreground')}>{t('payrollStageN', { n: item.stage })}</span>
               {issued && <CheckCircle2 size={14} className="shrink-0 text-primary" aria-label={t('payrollIssuedBadge')} />}
             </span>
             <span className="block truncate text-xs text-muted-foreground">

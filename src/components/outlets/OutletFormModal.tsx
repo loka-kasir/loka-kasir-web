@@ -408,7 +408,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
         </div>
 
         <div className="border-t border-border pt-4 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('outletFeatures')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('outletFeatures')}</p>
           {([
             { key: 'has_table', label: t('featTableMgmt'), desc: t('featTableMgmtDesc') },
             { key: 'has_kitchen', label: t('featKitchenDisplay'), desc: t('featKitchenDisplayDesc') },
@@ -438,7 +438,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
             punya kelompok sendiri, sama seperti di aplikasi kasir: setiap
             pengaturan duduk di bawah fitur yang diaturnya. */}
         <div className="border-t border-border pt-4 space-y-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('customerOrdersSection')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('customerOrdersSection')}</p>
 
           <div className="space-y-3">
             <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">{t('groupQrTable')}</p>
@@ -568,7 +568,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
         </div>
 
         <div className="border-t border-border pt-4 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('receiptSettings')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('receiptSettings')}</p>
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">{t('receiptPaperSize')}</label>
             <SearchableSelect
@@ -644,7 +644,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
         {/* Nomor Nota — hanya awalannya; urutan harian di belakangnya dipakai
             kasir ("#0001") dan halaman Cek Pesanan, jadi tetap. */}
         <div className="border-t border-border pt-4 space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('billNumberSection')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('billNumberSection')}</p>
           <label className="block text-xs font-medium text-foreground mb-1" htmlFor="bill-prefix">{t('billPrefixLabel')}</label>
           <input id="bill-prefix" type="text" maxLength={BILL_PREFIX_MAX} value={form.bill_prefix}
             onChange={(e) => setForm({ ...form, bill_prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
@@ -657,7 +657,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
 
         {/* Nomor Antrian */}
         <div className="border-t border-border pt-4 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('queueNumber')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('queueNumber')}</p>
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <p className="text-sm font-medium text-foreground">{t('queueEnable')}</p>
@@ -697,7 +697,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
 
         {/* Biaya Pelayanan */}
         <div className="border-t border-border pt-4 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('serviceFee')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('serviceFee')}</p>
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <p className="text-sm font-medium text-foreground">{t('serviceFeeEnable')}</p>
@@ -814,7 +814,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
 
         {/* Pembulatan Tunai */}
         <div className="border-t border-border pt-4 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('cashRounding')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('cashRounding')}</p>
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <p className="text-sm font-medium text-foreground">{t('cashRoundingEnable')}</p>
@@ -850,7 +850,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
 
         {/* Kasbon / Bayar Sebagian */}
         <div className="space-y-3 border-t border-border pt-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('creditPartial')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('creditPartial')}</p>
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground">{t('creditAllowPartial')}</p>
@@ -871,7 +871,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
 
         {/* QRIS (statis milik merchant) */}
         <div className="space-y-3 border-t border-border pt-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">QRIS</p>
+          <p className="text-xs font-semibold text-muted-foreground">QRIS</p>
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground">{t('qrisEnable')}</p>
@@ -922,7 +922,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                 badge={form.qris_dynamic_enabled ? undefined : t('qrisCfgRecommended')}
               />
               {form.qris_dynamic_enabled && form.qris_payload.trim() === '' && (
-                <p className="text-xs text-amber-600">{t('qrisDynamicNeedsText')}</p>
+                <p className="text-xs text-amber-700">{t('qrisDynamicNeedsText')}</p>
               )}
               <div>
                 <label className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisText')}</label>

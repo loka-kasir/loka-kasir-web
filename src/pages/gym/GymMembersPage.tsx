@@ -47,7 +47,7 @@ export default function GymMembersPage() {
           <input className={`${inputCls} md:ml-auto md:max-w-xs`} placeholder={t('gmSearch')}
             value={q} onChange={e => setQ(e.target.value)} />
         </div>
-        <DataTable<MemberListRow>
+        <DataTable<MemberListRow> framed searchable={false}
           loading={isLoading}
           error={isError}
           onRetry={() => void refetch()}

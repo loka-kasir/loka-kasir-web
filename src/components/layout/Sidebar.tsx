@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Zap, Crown, X, SlidersHorizontal, PanelLeftClose, PanelLeftOpen, ChevronDown } from 'lucide-react'
-import { IconLogout } from '@/components/icons/LokaIcons'
+import { Logout, Bolt as Zap, Crown, X, Sliders as SlidersHorizontal, Sidebar as PanelLeftClose, Sidebar as PanelLeftOpen, ChevronDown } from '@/components/icons/loka'
 import { useAuthStore } from '@/store/authStore'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { useUIStore } from '@/store/uiStore'
@@ -19,7 +18,7 @@ import { SIDEBAR_SECTIONS, navLabel, sidebarSectionLabel, sidebarSectionOf } fro
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
 import { roleLabel } from '@/lib/roles'
-import { findNavigationHub, groupSidebarItems, type SidebarNavItem } from './navigationHubs'
+import { findNavigationHub, activeSidebarItem, groupSidebarItems, type SidebarNavItem } from './navigationHubs'
 import SidebarHubNavigation from './SidebarHubNavigation'
 import { useNavigationItems } from './useNavigationItems'
 
@@ -27,7 +26,7 @@ import { useNavigationItems } from './useNavigationItems'
 function PlanBadge({ status }: { status: SubscriptionStatus }) {
   if (status === 'ACTIVE') {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-md bg-primary-subtle px-1.5 py-0.5 text-[10px] font-bold text-primary">
+      <span className="inline-flex items-center gap-0.5 rounded-md bg-primary-subtle px-1.5 py-0.5 text-[11px] font-semibold text-primary">
         <Crown size={10} aria-hidden="true" />
         Pro
       </span>
@@ -35,14 +34,14 @@ function PlanBadge({ status }: { status: SubscriptionStatus }) {
   }
   if (status === 'TRIAL') {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-md bg-warning-subtle px-1.5 py-0.5 text-[10px] font-bold text-warning">
+      <span className="inline-flex items-center gap-0.5 rounded-md bg-warning-subtle px-1.5 py-0.5 text-[11px] font-semibold text-warning">
         <Zap size={10} aria-hidden="true" />
         {t('statusTrial')}
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center rounded-md bg-destructive-subtle px-1.5 py-0.5 text-[10px] font-bold text-destructive">
+    <span className="inline-flex items-center rounded-md bg-destructive-subtle px-1.5 py-0.5 text-[11px] font-semibold text-destructive">
       {t('planBadgeExpired')}
     </span>
   )
@@ -110,9 +109,10 @@ export default function Sidebar({ onClose }: SidebarProps) {
     items: visibleItems.filter((item) => sidebarSectionOf(item.group) === section),
   })).filter((section) => section.items.length > 0)
 
-  const isActive = (item: SidebarNavItem) => item.activePaths
-    ? item.activePaths.some(path => pathname === path || pathname.startsWith(`${path}/`))
-    : pathname === item.path || (item.path !== '/' && pathname.startsWith(`${item.path}/`))
+  // Satu halaman = satu menu aktif: yang alamatnya paling spesifik. Tanpa ini
+  // /products/sale-units menyalakan "Satuan jual" sekaligus "Produk".
+  const activeItem = activeSidebarItem(visibleItems, pathname)
+  const isActive = (item: SidebarNavItem) => item === activeItem
 
   const ownerName = toTitleCase(user?.business?.owner_name) || 'Admin'
 
@@ -164,10 +164,10 @@ export default function Sidebar({ onClose }: SidebarProps) {
       {/* Menu */}
       <nav aria-label={t('openMenu')} className={cn('flex-1 min-h-0 overflow-y-auto overscroll-contain py-2', rail ? 'px-3' : 'px-3')}>
         {sections.map(({ section, label, items }, index) => (
-          <div key={section} className={cn(index > 0 && 'mt-3')}>
+          <div key={section} className={cn(index > 0 && 'mt-4')}>
             {label && (rail
               ? <div className="mx-2 mb-2 border-t border-border" aria-hidden="true" />
-              : <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80">{label}</p>)}
+              : <p className="mb-1 px-3 text-xs font-medium text-muted-foreground/70">{label}</p>)}
             <div className="space-y-0.5">
               {items.map((item) => {
                 const locked = item.planRequired === 'pro' && !isPro
@@ -182,19 +182,18 @@ export default function Sidebar({ onClose }: SidebarProps) {
                       to={item.path}
                       aria-current={active ? (hasSubmenu ? 'true' : 'page') : undefined}
                       aria-label={rail ? navLabel(item) : undefined}
-                      title={rail ? navLabel(item) : undefined}
+                      title={navLabel(item)}
                       onClick={onClose}
                       className={cn(
                         'relative flex h-10 items-center rounded-[10px] text-[13px] transition-colors [&>svg]:size-4.5 [&>svg]:shrink-0',
                         rail ? 'justify-center' : 'gap-2.5 px-3',
                         hasSubmenu && 'pr-10',
                         active
-                          ? 'bg-primary/10 font-bold text-primary dark:bg-primary-subtle'
+                          // Penanda aktif: bidang aksen ikon Loka menebal, tanpa garis samping.
+                          ? 'bg-primary/10 font-semibold text-primary dark:bg-primary-subtle [&_[fill-opacity]]:[fill-opacity:0.5]'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                       )}
                     >
-                      {/* Penanda 3px seperti _SidebarNavItem di aplikasi. */}
-                      {active && !rail && <span aria-hidden="true" className="absolute left-1 h-5 w-0.75 rounded-full bg-primary" />}
                       {item.icon}
                       {!rail && <span className="min-w-0 flex-1 truncate">{navLabel(item)}</span>}
                       {locked && !rail && <Crown size={12} className="shrink-0 text-warning" aria-label="Pro" />}
@@ -214,7 +213,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
                       </button>
                     )}
                     {hub && showSubmenu && (
-                      <SidebarHubNavigation key={pathname} hub={hub} accessible={accessibleItems} pathname={pathname} isPro={isPro} onClose={onClose} />
+                      <SidebarHubNavigation key={pathname} hub={hub} accessible={accessibleItems} pathname={active ? pathname : ''} isPro={isPro} onClose={onClose} />
                     )}
                   </div>
                 )
@@ -240,7 +239,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
                 {daysLeft > 0 ? t('trialDaysLeft', { days: daysLeft }) : t('planEndsToday')}
               </span>
             </span>
-            <span className="shrink-0 rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-warning">{t('actionUpgrade')}</span>
+            <span className="shrink-0 rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold text-warning">{t('actionUpgrade')}</span>
           </button>
         )}
 
@@ -280,7 +279,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
               rail ? 'justify-center p-1.5' : 'px-2 py-1.5', profileActive && 'bg-muted')}
           >
             <Avatar className="h-8 w-8 shrink-0">
-              <AvatarFallback className="bg-primary-subtle text-xs font-bold text-primary">{ownerName[0]}</AvatarFallback>
+              <AvatarFallback className="bg-primary-subtle text-xs font-semibold text-primary">{ownerName[0]}</AvatarFallback>
             </Avatar>
             {!rail && (
               <span className="min-w-0 flex-1">
@@ -294,9 +293,9 @@ export default function Sidebar({ onClose }: SidebarProps) {
             onClick={() => setConfirmLogout(true)}
             aria-label={t('navLogout')}
             title={t('navLogout')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-destructive transition hover:bg-destructive-subtle"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-destructive-subtle hover:text-destructive"
           >
-            <IconLogout size={17} />
+            <Logout size={18} />
           </button>
         </div>
       </div>

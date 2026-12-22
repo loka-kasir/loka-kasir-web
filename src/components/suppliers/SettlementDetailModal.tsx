@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Printer } from 'lucide-react'
+import { Printer } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import QueryErrorState from '@/components/ui/QueryErrorState'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,7 @@ import { invalidateConsignmentMoney } from './consignmentQueries'
 
 function SummaryLine({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
   return (
-    <div className={`flex items-center justify-between py-0.5 text-sm ${strong ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+    <div className={`flex items-center justify-between py-0.5 text-sm ${strong ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
       <span>{label}</span><span>{formatCurrency(value)}</span>
     </div>
   )
@@ -90,7 +90,7 @@ export default function SettlementDetailModal({ id, canWrite, onClose, onPrint }
             </div>
             <div className="rounded-xl bg-muted p-4">
               <p className="text-xs text-muted-foreground">{payment ? t('csAmountHanded') : t('csTotalConsignor')}</p>
-              <p className="mt-0.5 text-2xl font-bold text-primary tabular-nums">{formatCurrency(s.total)}</p>
+              <p className="mt-0.5 text-2xl font-semibold text-primary tabular-nums">{formatCurrency(s.total)}</p>
             </div>
             <div>
               {payment ? (

@@ -80,7 +80,7 @@ export default function AddonPicker({
                   >
                     {missing && <span className="w-1.5 h-1.5 rounded-full bg-red-500" />}
                     {s.group?.name ?? t('menuAddons')}
-                    {n > 0 && <span className="min-w-[18px] rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">{n}</span>}
+                    {n > 0 && <span className="min-w-[18px] rounded-full bg-blue-600 px-1.5 text-[11px] font-semibold text-white">{n}</span>}
                   </button>
                 )
               })}
@@ -110,18 +110,18 @@ export default function AddonPicker({
             className={`mb-5 scroll-mt-28 ${framed ? 'rounded-2xl border-2 border-red-400 bg-red-50/40 p-3' : ''}`}
           >
             <div className="flex items-center gap-2 mb-2">
-              <p className="flex-1 text-sm font-bold text-gray-900">{s.group?.name ?? t('menuAddons')}</p>
+              <p className="flex-1 text-sm font-semibold text-gray-900">{s.group?.name ?? t('menuAddons')}</p>
               {/* Satu pilihan saja: aturan pilih tidak berarti apa-apa. */}
-              {s.group && original.addons.length > 1 && <span className="text-xs text-gray-400">{ruleHint(s)}</span>}
+              {s.group && original.addons.length > 1 && <span className="text-xs text-gray-500">{ruleHint(s)}</span>}
               {required ? (
-                <span className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                <span className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                   missing ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'
                 }`}>
                   {!missing && <Loka.Check size={11} strokeWidth={3} />}
                   {t('menuRequired')}
                 </span>
               ) : n > 0 && (
-                <span className="min-w-[20px] rounded-full bg-blue-600 px-1.5 text-center text-[11px] font-bold text-white">{n}</span>
+                <span className="min-w-[20px] rounded-full bg-blue-600 px-1.5 text-center text-[11px] font-semibold text-white">{n}</span>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export default function AddonPicker({
                   >
                     {on && <Loka.Check size={14} strokeWidth={3} className="shrink-0" />}
                     <span>
-                      <span className={`block text-sm ${on ? 'font-bold' : 'font-medium'}`}>{a.name}</span>
+                      <span className={`block text-sm ${on ? 'font-semibold' : 'font-medium'}`}>{a.name}</span>
                       {a.price > 0 && (
                         <span className={`block text-[11px] ${on ? 'text-blue-600' : 'text-gray-500'}`}>+{formatCurrency(a.price)}</span>
                       )}

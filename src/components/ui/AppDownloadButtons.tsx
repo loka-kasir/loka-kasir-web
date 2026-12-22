@@ -1,4 +1,4 @@
-import { Download, Monitor } from 'lucide-react'
+import { Download, Monitor } from '@/components/icons/loka'
 import GooglePlayBadge from './GooglePlayBadge'
 import { APK_DOWNLOAD_URL, WINDOWS_DOWNLOAD_URL } from '@/lib/constants'
 import { t } from '@/lib/i18n'

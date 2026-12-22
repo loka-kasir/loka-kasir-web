@@ -21,7 +21,7 @@ export default function TablesOpenOrdersPage() {
     enabled: !!outletId, refetchInterval: 15_000,
   })
   const orders = useQuery({ queryKey: ['open-orders', outletId], queryFn: () => getOpenOrders(outletId), enabled: !!outletId, refetchInterval: 15_000 })
-  const tone = { available: 'border-green-200 bg-green-50 text-green-800', occupied: 'border-amber-200 bg-amber-50 text-amber-800', reserved: 'border-blue-200 bg-blue-50 text-blue-800' } as const
+  const tone = { available: 'border-green-200 dark:border-green-500/30 bg-green-50 dark:bg-green-500/15 text-green-800 dark:text-green-300', occupied: 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300', reserved: 'border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300' } as const
   return (
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
       <Header title={t('tbTitle')} subtitle={t('tbHint')} />
@@ -42,7 +42,7 @@ export default function TablesOpenOrdersPage() {
             </section>
             <section className="space-y-2">
               <p className="font-semibold">{t('tbOpenOrders')}</p>
-              <DataTable<Transaction>
+              <DataTable<Transaction> framed
                 loading={orders.isLoading} error={orders.isError} onRetry={() => void orders.refetch()} data={orders.data ?? []} emptyMessage={t('tbNoOrders')}
                 columns={[
                   { key: 'bill', label: t('qtNumber'), render: o => <span className="font-mono text-xs">{o.bill_number}</span> },

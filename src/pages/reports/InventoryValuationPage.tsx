@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Boxes, CheckCircle2, HandHeart, HelpCircle, Info, Package, Scale, Search, Warehouse } from 'lucide-react'
+import { AlertTriangle, Boxes, CheckCircle as CheckCircle2, HandHeart, HelpCircle, Info, Box as Package, Scale, Search, Warehouse } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -14,7 +14,7 @@ import {
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, todayISODate } from '@/lib/utils'
 import { formatAccDate } from '@/lib/accounting'
-import { formatQuantity, formatStockQuantity, pricePerWeightUnit, weightUnitLabel, weightUnitScale } from '@/lib/money'
+import { formatQuantity, formatStockQuantity, pricePerWeightUnit, weightUnitLabel, weightUnitScale, formatPercent } from '@/lib/money'
 import { t } from '@/lib/i18n'
 import ExportMenu from '@/components/ui/ExportMenu'
 
@@ -276,7 +276,7 @@ export default function InventoryValuationPage() {
               ))}
               <div className="flex justify-between py-2">
                 <span className="font-medium text-foreground">{t('ivrLedgerDiff')}</span>
-                <span className={`font-semibold ${Math.abs(ledgerDiff) < 1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
+                <span className={`font-semibold ${Math.abs(ledgerDiff) < 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
                   {formatCurrency(ledgerDiff)}
                 </span>
               </div>
@@ -316,7 +316,7 @@ export default function InventoryValuationPage() {
                         <div className="h-full bg-primary" style={{ width: `${Math.min(100, share)}%` }} />
                       </div>
                       <span className="text-xs text-muted-foreground shrink-0">
-                        {t('ivrItemCount', { count: c.item_count })} · {share.toFixed(1)}%
+                        {t('ivrItemCount', { count: c.item_count })} · {formatPercent(share)}
                       </span>
                     </div>
                   </button>
@@ -344,7 +344,7 @@ export default function InventoryValuationPage() {
             </div>
             <ExportMenu rows={handleExport} filename={data?.as_of ? `nilai-persediaan-${data.as_of}` : 'nilai-persediaan'} title={t('navInventoryValuation')} withTotal={false} disabled={empty || isLoading} />
           </div>
-          <DataTable
+          <DataTable searchable={false}
             columns={columns as never[]}
             data={items.slice(0, shown) as never[]}
             loading={isLoading} error={error} onRetry={refetch}

@@ -2,10 +2,7 @@ import Form from '@/components/ui/Form'
 import { useState, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import {
-  Camera, Save, Eye, EyeOff, Mail,
-  Building2, User, Shield, Crown, X, CheckCircle, MessageCircle,
-} from 'lucide-react'
+import { Camera, Save, Eye, EyeOff, Mail, Store as Building2, User, Shield, Crown, X, CheckCircle, Chat as MessageCircle } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ImageCropModal from '@/components/ui/ImageCropModal'
 import PasswordStrengthBar from '@/components/ui/PasswordStrengthBar'
@@ -44,14 +41,14 @@ function EmailOtpModal({ email, onClose, onVerified }: { email: string; onClose:
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-foreground">{t('profileVerifyEmail')}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('profileVerifyEmail')}</h2>
           <button onClick={onClose} aria-label={t('actionClose')} className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition">
             <X size={18} />
           </button>
         </div>
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">{t('profileOtpSentToEmail', { email })}</p>
-          <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 rounded-lg">{t('profileCheckSpam')}</p>
+          <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 rounded-lg">{t('profileCheckSpam')}</p>
           <input
             type="text"
             inputMode="numeric"
@@ -107,7 +104,7 @@ function ChangeEmailModal({ onClose }: { onClose: () => void }) {
       <div className="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-lg font-bold text-foreground">{t('profileChangeEmailTitle')}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{t('profileChangeEmailTitle')}</h2>
             {step === 'otp' && <p className="text-xs text-muted-foreground mt-0.5">{t('profileStep2Otp')}</p>}
           </div>
           <button onClick={onClose} aria-label={t('actionClose')} className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition"><X size={18} /></button>
@@ -173,7 +170,7 @@ function ChangeWhatsAppModal({ current, onClose }: { current?: string; onClose: 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-foreground">{t('profileChangeWhatsappTitle')}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('profileChangeWhatsappTitle')}</h2>
           <button onClick={onClose} aria-label={t('actionClose')} className="p-1.5 text-muted-foreground hover:bg-muted rounded-lg transition"><X size={18} /></button>
         </div>
         <Form onSubmit={(e) => { e.preventDefault(); if (number.trim()) saveMutation.mutate() }} className="space-y-4">
@@ -220,7 +217,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-foreground">{t('accountChangePassword')}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('accountChangePassword')}</h2>
           <button onClick={onClose} aria-label={t('actionClose')} className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition">
             <X size={18} />
           </button>
@@ -400,11 +397,11 @@ export default function ProfilePage() {
             dua pertiga layar kosong pada monitor lebar. Identitas usaha berdiri
             sendiri di kiri karena logonya paling besar; email, keamanan, dan
             paket berlangganan menumpuk di kanan sebagai daftar rujukan singkat. */}
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
 
           {/* ── Logo & Business Name ──────────────────────────────────────────── */}
           <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-            <h3 className="text-sm font-bold text-foreground mb-5 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-foreground mb-5 flex items-center gap-2">
               <Building2 size={15} className="text-blue-600 dark:text-blue-400" />
               {t('profileBusinessInfo')}
             </h3>
@@ -421,7 +418,7 @@ export default function ProfilePage() {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={logoMutation.isPending || allOutlets.length === 0}
-                  className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center shadow transition disabled:opacity-60"
+                  className="absolute -bottom-1.5 -right-1.5 h-7 min-h-0 w-7 min-w-0 after:absolute after:-inset-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center shadow transition disabled:opacity-60"
                   title={t('profileUploadLogo')}
                   aria-label={t('profileUploadLogo')}
                 >
@@ -431,9 +428,9 @@ export default function ProfilePage() {
               </div>
 
               {/* Business name & owner */}
-              <div className="flex-1 space-y-3">
+              <div className="min-w-0 flex-1 space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{t('profileBusinessName')}</label>
+                  <label className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileBusinessName')}</label>
                   <input
                     type="text"
                     value={businessName}
@@ -442,7 +439,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{t('profileOwnerName')}</label>
+                  <label className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileOwnerName')}</label>
                   <input
                     type="text"
                     value={ownerName}
@@ -463,7 +460,7 @@ export default function ProfilePage() {
                     <button
                       onClick={() => removeLogoMutation.mutate()}
                       disabled={removeLogoMutation.isPending}
-                      className="flex items-center gap-1.5 px-3 py-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 text-sm rounded-xl transition border border-red-100"
+                      className="flex items-center gap-1.5 px-3 py-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 text-sm rounded-xl transition border border-red-100 dark:border-red-500/30"
                     >
                       {t('profileRemoveLogo')}
                     </button>
@@ -485,18 +482,18 @@ export default function ProfilePage() {
           <div className="space-y-6">
             {/* ── Account Info ──────────────────────────────────────────────────── */}
             <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-              <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <User size={15} className="text-blue-600 dark:text-blue-400" />
                 {t('profileAccountInfo')}
               </h3>
               <div className="space-y-1">
                 {/* Email */}
-                <div className="flex items-center justify-between py-3 border-b border-border">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 border-b border-border">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center">
                       <Mail size={15} className="text-blue-600 dark:text-blue-400" />
                     </div>
-                    <div>
+                    <div className="min-w-0 break-words">
                       <p className="text-xs text-muted-foreground font-medium">{t('labelEmail')}</p>
                       {/* Dinormalkan ke huruf kecil: alamat email tidak peka
                           huruf besar-kecil di bagian domainnya, dan pemilik yang
@@ -509,10 +506,10 @@ export default function ProfilePage() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="ml-auto flex shrink-0 items-center gap-2">
                     {(profile?.email ?? user?.email) ? (
                       (profile?.is_email_verified ?? user?.is_email_verified) ? (
-                        <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium bg-green-50 dark:bg-green-500/10 px-2 py-0.5 rounded-lg">
+                        <span className="flex items-center gap-1 text-xs text-green-700 dark:text-green-400 font-medium bg-green-50 dark:bg-green-500/10 px-2 py-0.5 rounded-lg">
                           <CheckCircle size={11} />
                           {t('statusVerified')}
                         </span>
@@ -544,7 +541,7 @@ export default function ProfilePage() {
                 <div className="flex items-center justify-between py-3">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center">
-                      <MessageCircle size={15} className="text-emerald-600 dark:text-emerald-400" />
+                      <MessageCircle size={15} className="text-emerald-700 dark:text-emerald-400" />
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">{t('profileWhatsapp')}</p>
@@ -565,7 +562,7 @@ export default function ProfilePage() {
 
             {/* ── Security ─────────────────────────────────────────────────────── */}
             <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-              <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Shield size={15} className="text-blue-600 dark:text-blue-400" />
                 {t('labelSecurity')}
               </h3>
@@ -589,7 +586,7 @@ export default function ProfilePage() {
             {/* ── Membership ───────────────────────────────────────────────────── */}
             {membership && (
               <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-                <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                   <Crown size={15} className="text-blue-600 dark:text-blue-400" />
                   {t('profileSubscription')}
                 </h3>

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown, Store, Check } from 'lucide-react'
+import { ChevronDown, Store, Check } from '@/components/icons/loka'
 import { useBusinessOutlets } from '@/hooks/useBusinessOutlets'
 import { useOutletStore } from '@/store/outletStore'
 import { toTitleCase } from '@/lib/utils'

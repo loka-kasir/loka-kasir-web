@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, Check, Trash2 } from 'lucide-react'
+import { Bell, CheckDouble as CheckCheck, Check, Trash as Trash2 } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Pagination from '@/components/ui/Pagination'
@@ -124,7 +124,7 @@ export default function NotificationsPage() {
                   }}
                   className={cn(
                     'px-5 py-4 flex gap-3 hover:bg-muted transition-colors',
-                    !notif.is_read && 'bg-blue-50/50',
+                    !notif.is_read && 'bg-blue-50/50 dark:bg-blue-500/10',
                     notificationRoute(notif.type) && 'cursor-pointer'
                   )}
                 >
@@ -160,7 +160,7 @@ export default function NotificationsPage() {
                           <Trash2 size={15} />
                           <span className="hidden md:inline">{t('notifDelete')}</span>
                         </button>
-                        <Badge variant={notif.is_read ? 'gray' : 'blue'} className="text-[10px]">
+                        <Badge variant={notif.is_read ? 'gray' : 'blue'} className="text-[11px]">
                           {notif.type}
                         </Badge>
                       </div>

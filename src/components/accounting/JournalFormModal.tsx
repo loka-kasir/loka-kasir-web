@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash as Trash2 } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'

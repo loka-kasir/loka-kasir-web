@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Info, Plus, Search } from 'lucide-react'
+import { BookOpen, Info, Plus, Search } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
@@ -63,7 +63,7 @@ export default function ChartOfAccountsPage() {
     {
       key: 'code', label: t('accColCode'),
       render: (row: AccountTreeRow) => (
-        <span className={cn('font-mono text-sm', row.account.is_group ? 'font-semibold text-foreground' : 'text-muted-foreground')}
+        <span className={cn('inline-block whitespace-nowrap font-mono text-sm', row.account.is_group ? 'font-semibold text-foreground' : 'text-muted-foreground')}
           style={{ paddingLeft: `${row.level * 1.25}rem` }}>{row.account.code}</span>
       ),
     },
@@ -71,10 +71,10 @@ export default function ChartOfAccountsPage() {
       key: 'name', label: t('accColAccount'),
       render: (row: AccountTreeRow) => (
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 max-md:justify-end">
             <span className={cn('text-sm text-foreground', row.account.is_group && 'font-semibold', !row.account.is_active && 'text-muted-foreground')}>{row.account.name}</span>
             {row.account.is_group && <Badge variant="blue">{t('accBadgeGroup')}</Badge>}
-            {row.account.cash_account_id && <Badge variant="purple">{t('accBadgeCashTwin')}</Badge>}
+            {row.account.cash_account_id && <Badge variant="gray">{t('accBadgeCashTwin')}</Badge>}
             {row.account.is_system && !row.account.cash_account_id && <Badge variant="gray">{t('accBadgeSystem')}</Badge>}
           </div>
           {row.account.description && <p className="text-xs text-muted-foreground">{row.account.description}</p>}
@@ -157,7 +157,7 @@ export default function ChartOfAccountsPage() {
               <h2 className="text-sm font-semibold text-foreground">{typeLabel(group.type)}</h2>
               <span className="text-xs text-muted-foreground">{t('accAccountCount', { count: group.rows.length })}</span>
             </div>
-            <DataTable columns={columns as never[]} data={group.rows.map(row => ({ ...row, id: row.account.id })) as never[]} />
+            <DataTable searchable={false} columns={columns as never[]} data={group.rows.map(row => ({ ...row, id: row.account.id })) as never[]} />
           </section>
         ))}
 

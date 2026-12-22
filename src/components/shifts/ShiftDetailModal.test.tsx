@@ -41,7 +41,7 @@ it('shows counted zero cash, the real shortage, payment breakdown, and notes', (
   expect(host.textContent).toContain('Rina')
   expect(host.textContent).toContain('Penjualan lunas tunai')
   expect(host.textContent).toContain('Penjualan lunas QRIS')
-  expect(host.textContent).toContain('Kas AktualRp')
+  expect(host.textContent).toContain('Kas aktualRp')
   expect(host.textContent).toContain('-Rp')
   expect(host.textContent).toContain('Laci kosong')
   expect(host.textContent).not.toContain('Tidak dihitung fisik')
@@ -55,13 +55,13 @@ it('does not portray forced closure as counted and balanced cash', () => {
 })
 it('shows unavailable closing data as unknown rather than a zero balance', () => {
   render({ closing_cash: null, discrepancy: null, expected_cash: null })
-  expect(host.textContent).toContain('Kas Aktual—')
-  expect(host.textContent).toContain('Selisih Kas—')
+  expect(host.textContent).toContain('Kas aktual—')
+  expect(host.textContent).toContain('Selisih kas—')
 })
 it('shows corrected counted cash after an earlier forced closure', () => {
   render({ closing_cash: 0, discrepancy: -10000,
     notes: 'Ditutup paksa oleh Budi — kas tidak dihitung fisik. Alasan: rusak\nKoreksi kas penutup oleh Budi: 10000 → 0. Alasan: salah input' })
-  expect(host.textContent).toContain('Kas AktualRp')
+  expect(host.textContent).toContain('Kas aktualRp')
   expect(host.textContent).not.toContain('Tidak dihitung fisik')
 })
 

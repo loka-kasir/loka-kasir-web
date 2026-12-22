@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Info, Landmark, Printer, Scale, Wallet } from 'lucide-react'
+import { AlertTriangle, CheckCircle as CheckCircle2, Info, Bank as Landmark, Printer, Balance, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
@@ -70,7 +70,7 @@ export default function BalanceSheetPage() {
 
         <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-4">
           <StatCard title={t('accTotalAssets')} value={formatCurrency(bs?.total_assets ?? 0)} icon={<Landmark size={18} />} color="blue" loading={query.isLoading} />
-          <StatCard title={t('accTotalLiabilities')} value={formatCurrency(bs?.total_liabilities ?? 0)} icon={<Scale size={18} />} color="orange" loading={query.isLoading} />
+          <StatCard title={t('accTotalLiabilities')} value={formatCurrency(bs?.total_liabilities ?? 0)} icon={<Balance size={18} />} color="orange" loading={query.isLoading} />
           <StatCard title={t('accTotalEquity')} value={formatCurrency(bs?.total_equity ?? 0)} icon={<Wallet size={18} />} color="purple" loading={query.isLoading} />
         </div>
 
@@ -78,7 +78,7 @@ export default function BalanceSheetPage() {
 
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-foreground min-w-0 flex-1">{period}</p>
+            <p className="text-sm font-semibold text-foreground min-w-0 flex-1 max-sm:basis-full">{period}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setPrinting(true)} disabled={!bs} className={exportButtonClass}><Printer size={14} /> {t('actionPrint')}</button>
               <ExportMenu rows={() => statementCsvRows(lines)} filename={`neraca-${asOf}`} title={t('navAccBalanceSheet')} subtitle={asOf} withTotal={false} disabled={!bs} />

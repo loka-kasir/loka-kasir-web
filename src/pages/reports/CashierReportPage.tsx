@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { IdCard, Info, Lightbulb, ThumbsUp, Trophy } from 'lucide-react'
+import { IdCard, Info, Bulb as Lightbulb, ThumbUp as ThumbsUp, Trophy } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import { getCashierReport, type CashierInsight, type CashierReportRow, type ReportPeriod } from '@/api/ownerInsights'
@@ -17,7 +17,7 @@ const barColor = (score: number) => (score >= 70 ? 'bg-success' : score >= 50 ? 
 function InsightList({ title, icon, tone, items }: { title: string; icon: React.ReactNode; tone: string; items: CashierInsight[] }) {
   return (
     <div className="space-y-1">
-      <p className={`text-xs font-bold ${tone}`}>{title}</p>
+      <p className={`text-xs font-semibold ${tone}`}>{title}</p>
       <ul className="space-y-1">
         {items.map((i) => (
           <li key={i.code} className="flex items-start gap-1.5 text-sm text-foreground">
@@ -83,14 +83,14 @@ export default function CashierReportPage() {
   })
 
   const tabClass = (active: boolean) =>
-    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`
+    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       <Header title={t('rptCashierTitle')} subtitle={t('rptCashierSubtitle')} />
 
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
-        <div className="inline-flex gap-1 rounded-xl border border-border bg-card p-1">
+        <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
           <button type="button" className={tabClass(period === '7d')} onClick={() => setPeriod('7d')}>{t('rptPeriod7')}</button>
           <button type="button" className={tabClass(period === '30d')} onClick={() => setPeriod('30d')}>{t('rptPeriod30')}</button>
         </div>

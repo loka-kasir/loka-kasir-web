@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  Store, CheckCircle2, AlertTriangle, Clock, XCircle,
-  PlusCircle, RefreshCw, ChevronRight,
-  Lock, Plus, Minus, Users,
-} from 'lucide-react'
+import { Store, CheckCircle as CheckCircle2, AlertTriangle, Clock, XCircle, AddCircle as PlusCircle, Refresh as RefreshCw, ChevronRight, Lock, Plus, Minus, Users } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
@@ -19,6 +15,7 @@ import { getMyOutlets, createOutlet, deleteOutlet } from '@/api/outlets'
 import { getActiveMembership, getUpgradePreview } from '@/api/membership'
 import { createPaymentOrder, type CreatePaymentOrderPayload } from '@/api/payment'
 import { usePaymentMethodPicker, PaymentPickCancelled } from '@/components/ui/PaymentMethodPicker'
+import { useCanPurchase } from '@/hooks/useAccountingAddon'
 import GymMemberQuotaSection from '@/pages/membership/GymMemberQuotaSection'
 import AccountingAddonSection from '@/pages/membership/AccountingAddonSection'
 import ProCheckoutAddons from '@/pages/membership/ProCheckoutAddons'
@@ -45,7 +42,7 @@ type PlanType     = 'monthly' | 'yearly'
 
 function getOutletStatus(outlet: Outlet) {
   const sub = outlet.subscription_status
-  if (sub === 'active')  return { color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-500/10 border-green-200 dark:border-green-500/20',  icon: <CheckCircle2 size={14} className="text-green-600 dark:text-green-400" />,  label: t('statusActive') }
+  if (sub === 'active')  return { color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-500/10 border-green-200 dark:border-green-500/20',  icon: <CheckCircle2 size={14} className="text-green-700 dark:text-green-400" />,  label: t('statusActive') }
   if (sub === 'trial')   return { color: 'text-blue-700 dark:text-blue-400',  bg: 'bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/20',    icon: <Clock size={14} className="text-blue-600 dark:text-blue-400" />,          label: t('statusTrial') }
   if (sub === 'expired') return { color: 'text-red-700 dark:text-red-400',   bg: 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20',      icon: <XCircle size={14} className="text-red-600 dark:text-red-400" />,         label: t('statusExpired') }
   return                        { color: 'text-muted-foreground',  bg: 'bg-muted border-border',    icon: <XCircle size={14} className="text-muted-foreground" />,        label: sub }
@@ -63,6 +60,7 @@ export default function MembershipPage() {
   const qc = useQueryClient()
   const businessId = useAuthStore((s) => s.user?.business?.id ?? '')
   const userEmail  = useAuthStore((s) => s.user?.email ?? '')
+  const canPurchase = useCanPurchase()
   const verticalCode = useAuthStore((s) => s.user?.business?.business_vertical?.code ?? '')
 
   // Business-tier billing cycle toggle. Tahunan lebih dulu: harganya jauh lebih
@@ -228,7 +226,7 @@ export default function MembershipPage() {
           quota={membership?.user_quota}
           showManageLink
           busy={createOrderMut.isPending}
-          onBuySlots={(qty, months, title) => {
+          onBuySlots={!canPurchase ? undefined : (qty, months, title) => {
             setUserAddonTitle(title)
             createOrderMut.mutate({
               business_id: businessId,
@@ -248,7 +246,7 @@ export default function MembershipPage() {
         />
 
         {/* ── Plan comparison ────────────────────────────────────────────── */}
-        <div className="mx-auto w-full max-w-5xl">
+        {canPurchase && <div className="mx-auto w-full max-w-5xl">
           <div className="text-center">
             <h3 className="font-semibold text-foreground mb-1">{t('memPickPlan')}</h3>
             <p className="text-sm text-muted-foreground">
@@ -289,14 +287,13 @@ export default function MembershipPage() {
               }}
             />
           </div>
-        </div>
-
+        </div>}
 
         {/* ── Outlet subscription section ────────────────────────────────── */}
         <div>
           <div className="flex items-center justify-between mb-1">
             <h3 className="font-semibold text-foreground">{t('memOutletSubscription')}</h3>
-            {currentTier === 'pro' && (
+            {canPurchase && currentTier === 'pro' && (
               <button
                 onClick={() => setAddOutletOpen(true)}
                 className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition"
@@ -315,7 +312,7 @@ export default function MembershipPage() {
 
           {/* Paket Pro diperlukan untuk mengelola outlet tambahan. */}
           {currentTier !== 'pro' && (
-            <div className="mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 dark:border-blue-500/20 rounded-xl p-4 flex items-start gap-3">
+            <div className="mb-4 bg-primary-subtle border border-primary/15 rounded-xl p-4 flex items-start gap-3">
               <div className="w-8 h-8 bg-blue-100 dark:bg-blue-500/15 rounded-lg flex items-center justify-center shrink-0">
                 <Lock size={15} className="text-blue-600 dark:text-blue-400" />
               </div>
@@ -333,16 +330,16 @@ export default function MembershipPage() {
           {/* Summary pill row */}
           <div className="flex gap-3 mb-4">
             <div className="px-4 py-2.5 bg-card border border-border rounded-xl text-center">
-              <p className="font-bold text-foreground text-lg leading-none">{outlets.length}</p>
+              <p className="font-semibold text-foreground text-lg leading-none">{outlets.length}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t('memTotalOutlets')}</p>
             </div>
-            <div className="px-4 py-2.5 bg-green-50 dark:bg-green-500/10 border border-green-100 rounded-xl text-center">
-              <p className="font-bold text-green-700 dark:text-green-400 text-lg leading-none">{formatQuantity(activeCount)}</p>
-              <p className="text-xs text-green-500 dark:text-green-400 mt-0.5">{t('statusActive')}</p>
+            <div className="px-4 py-2.5 bg-green-50 dark:bg-green-500/10 border border-green-100 dark:border-green-500/30 rounded-xl text-center">
+              <p className="font-semibold text-green-700 dark:text-green-400 text-lg leading-none">{formatQuantity(activeCount)}</p>
+              <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">{t('statusActive')}</p>
             </div>
             {expiredCount > 0 && (
-              <div className="px-4 py-2.5 bg-red-50 dark:bg-red-500/10 border border-red-100 rounded-xl text-center">
-                <p className="font-bold text-red-600 dark:text-red-400 text-lg leading-none">{formatQuantity(expiredCount)}</p>
+              <div className="px-4 py-2.5 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/30 rounded-xl text-center">
+                <p className="font-semibold text-red-600 dark:text-red-400 text-lg leading-none">{formatQuantity(expiredCount)}</p>
                 <p className="text-xs text-red-400 mt-0.5">{t('memNeedsRenewal')}</p>
               </div>
             )}
@@ -431,7 +428,7 @@ export default function MembershipPage() {
                           {t('statusAutomatic')}
                         </div>
                       ) : canActivate ? (
-                        needsRenewal(outlet) ? (
+                        !canPurchase ? null : needsRenewal(outlet) ? (
                           <>
                             <button
                               onClick={() => openOutletConfirm(outlet, 'monthly')}
@@ -441,7 +438,7 @@ export default function MembershipPage() {
                             </button>
                             <button
                               onClick={() => openOutletConfirm(outlet, 'yearly')}
-                              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition"
+                              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition"
                             >
                               {t('planYearly')}
                             </button>
@@ -472,9 +469,9 @@ export default function MembershipPage() {
         </div>
 
         {/* ── Info note ──────────────────────────────────────────────────── */}
-        <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-100 rounded-2xl p-4">
+        <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/30 rounded-2xl p-4">
           <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">{t('memHowPricingWorks')}</p>
-          <p className="text-sm text-amber-600 dark:text-amber-400 mt-1">
+          <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
             {t('memPricingExplainer', {
               price: prices.displayOf('pro'),
               included: t('memFirstOutletFree'),
@@ -482,12 +479,11 @@ export default function MembershipPage() {
             })}
           </p>
         </div>
-      </div>
 
       {/* ── Kuota member gym ─────────────────────────────────────────────── */}
       <GymMemberQuotaSection
         busy={createOrderMut.isPending}
-        onBuy={(plan, title) => {
+        onBuy={!canPurchase ? undefined : (plan, title) => {
           setGymQuotaTitle(title)
           createOrderMut.mutate({ business_id: businessId, type: 'gym_member_addon', plan, email: userEmail })
         }}
@@ -501,6 +497,10 @@ export default function MembershipPage() {
           createOrderMut.mutate({ business_id: businessId, type: 'accounting_addon', plan, email: userEmail })
         }}
       />
+      {/* Kuota gym dan add-on Akuntansi ikut di dalam area gulir. Dulu
+          keduanya berada di luar .page-content, sehingga add-on Akuntansi
+          menempel di dasar layar dan menutupi isi halaman di atasnya. */}
+      </div>
 
       {/* ── Payment Order Modal ───────────────────────────────────────────── */}
       {methodPicker.element}
@@ -577,7 +577,7 @@ export default function MembershipPage() {
                     }`}
                   >
                     {saving && (
-                      <span className="absolute -top-2.5 right-3 text-[10px] bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400 font-bold px-2 py-0.5 rounded-full">
+                      <span className="absolute -top-2.5 right-3 text-[11px] bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400 font-semibold px-2 py-0.5 rounded-full">
                         {saving}
                       </span>
                     )}
@@ -596,7 +596,7 @@ export default function MembershipPage() {
           {/* Ringkasan biaya */}
           <div className="bg-muted rounded-xl px-4 py-3 flex items-center justify-between">
             <span className="text-sm text-muted-foreground">{t('memTotalPayable')}</span>
-            <span className="text-sm font-bold text-foreground">
+            <span className="text-sm font-semibold text-foreground">
               {prices.displayOf(newOutletBilling === 'yearly' ? 'outlet-yearly' : 'outlet')}
               <span className="text-xs font-normal text-muted-foreground ml-0.5">
                 {newOutletBilling === 'yearly' ? t('perYearSuffix') : t('perMonthSuffix')}
@@ -614,7 +614,7 @@ export default function MembershipPage() {
             <button
               onClick={() => createOutletMut.mutate()}
               disabled={!newOutletName.trim() || createOutletMut.isPending}
-              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className="flex-auto whitespace-nowrap px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               {createOutletMut.isPending ? t('processing') : t('memContinueToPayment')}
             </button>
@@ -740,7 +740,7 @@ export default function MembershipPage() {
                         >
                           <Minus size={13} />
                         </button>
-                        <span className="w-9 text-center text-sm font-bold text-foreground">+{proExtraQty}</span>
+                        <span className="w-9 text-center text-sm font-semibold text-foreground">+{proExtraQty}</span>
                         <button
                           type="button"
                           disabled={proExtraQty >= 50}
@@ -765,7 +765,7 @@ export default function MembershipPage() {
                             >
                               <Minus size={13} />
                             </button>
-                            <span className="min-w-[4rem] text-center text-sm font-bold text-foreground">
+                            <span className="min-w-[4rem] text-center text-sm font-semibold text-foreground">
                               {t('uqAddonMonthsShort', { months: effectiveMonths })}
                             </span>
                             <button
@@ -835,7 +835,7 @@ export default function MembershipPage() {
                 ))}
                 <div className="border-t border-border pt-2 flex justify-between items-center">
                   <span className="text-sm font-medium text-foreground">{t('memTotalPayable')}</span>
-                  <span className="text-base font-bold text-foreground">{formatMoneyIn(totalIdr, 'IDR')}</span>
+                  <span className="text-base font-semibold text-foreground">{formatMoneyIn(totalIdr, 'IDR')}</span>
                 </div>
               </div>
 
@@ -851,7 +851,7 @@ export default function MembershipPage() {
                   type="button"
                   disabled={createOrderMut.isPending || proSubmitting}
                   onClick={() => { void submitPro() }}
-                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition"
+                  className="flex-auto whitespace-nowrap px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition"
                 >
                   {createOrderMut.isPending || proSubmitting ? t('processing') : t('memContinueToPayment')}
                 </button>
@@ -905,7 +905,7 @@ export default function MembershipPage() {
                   email: userEmail,
                 })}
                 disabled={createOrderMut.isPending}
-                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition disabled:opacity-60"
+                className="flex-auto whitespace-nowrap px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition disabled:opacity-60"
               >
                 {createOrderMut.isPending ? t('processing') : t('memContinueToPayment')}
               </button>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { HandCoins } from 'lucide-react'
+import { HandCoins } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'

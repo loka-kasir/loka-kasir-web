@@ -1,4 +1,4 @@
-import { Search, CalendarRange, GitBranch, X } from 'lucide-react'
+import { Search, CalendarRange, Store as GitBranch, X } from '@/components/icons/loka'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import type { Transaction } from '@/types'
 import { formatDateTime } from '@/lib/utils'
@@ -72,7 +72,7 @@ export default function TransactionFilters({
   return (
     <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
       {/* Search */}
-      <div className="relative flex-1 min-w-[160px] max-w-xs">
+      <div className="relative flex-1 min-w-56 max-w-xs">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
@@ -118,20 +118,22 @@ export default function TransactionFilters({
       />
 
       {/* Date range filter */}
-      <div className="flex items-center gap-1.5">
-        <CalendarRange size={14} className="text-muted-foreground shrink-0" />
+      <div className="flex w-full items-center gap-1.5 sm:w-auto">
+        <CalendarRange size={14} className="hidden shrink-0 text-muted-foreground sm:block" />
         <input
           type="date"
+          aria-label={msg('cashDiscFrom')}
           value={startDate}
           onChange={(e) => { setStartDate(e.target.value); setPage(1) }}
-          className="py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
+          className="min-w-0 flex-1 py-2 px-2 text-sm border sm:flex-none border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
         />
         <span className="text-muted-foreground text-xs">—</span>
         <input
           type="date"
+          aria-label={msg('cashDiscTo')}
           value={endDate}
           onChange={(e) => { setEndDate(e.target.value); setPage(1) }}
-          className="py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
+          className="min-w-0 flex-1 py-2 px-2 text-sm border sm:flex-none border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
         />
         {hasDateFilter && (
           <button

@@ -153,14 +153,14 @@ export default function PrivilegeListPage() {
         <div>
 
           {/* Role Tabs */}
-          <div className="flex border-b border-border mb-6">
+          <div className="mb-6 flex overflow-x-auto border-b border-border">
             {allRoles.map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => setActiveRole(r.id)}
                 className={[
-                  'px-5 py-3 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap',
+                  'shrink-0 px-5 py-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap',
                   activeRole === r.id
                     ? 'border-blue-600 text-blue-600 dark:text-blue-400'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
@@ -173,20 +173,11 @@ export default function PrivilegeListPage() {
 
           {/* Access columns */}
           <div className="bg-card rounded-2xl border border-border overflow-hidden">
-            {/* Column headers */}
-            <div className="grid grid-cols-2">
-              <div className="px-8 py-4 border-b border-r border-border">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t('privWebDashboard')}</span>
-              </div>
-              <div className="px-8 py-4 border-b border-border">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t('privRegisterApp')}</span>
-              </div>
-            </div>
-
             {/* Content */}
-            <div className="grid grid-cols-2 divide-x divide-border min-h-[200px]">
+            <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:min-h-[200px]">
               {/* CMS */}
-              <div className="px-8 py-6">
+              <div className="px-4 sm:px-8 py-6">
+                <p className="mb-4 text-xs font-semibold text-muted-foreground">{t('privWebDashboard')}</p>
                 {role.noCmsAccess ? (
                   <p className="text-sm text-muted-foreground italic">
                     {role.label} {t('privNoDashboardAccess')}
@@ -194,7 +185,7 @@ export default function PrivilegeListPage() {
                 ) : (
                   <ul className="space-y-4">
                     {role.cmsAccess.map((item, i) => (
-                      <li key={i} className="flex items-start gap-3">
+                      <li key={i} className="flex items-start gap-2 sm:gap-3">
                         <span className="mt-2 w-2 h-2 rounded-full bg-blue-500 shrink-0" />
                         <span className="text-sm text-foreground leading-relaxed">{item}</span>
                       </li>
@@ -204,7 +195,8 @@ export default function PrivilegeListPage() {
               </div>
 
               {/* Mobile POS */}
-              <div className="px-8 py-6">
+              <div className="px-4 sm:px-8 py-6">
+                <p className="mb-4 text-xs font-semibold text-muted-foreground">{t('privRegisterApp')}</p>
                 <ul className="space-y-4">
                   {role.mobileAccess.map((item, i) => (
                     <li key={i} className="flex items-start gap-3">
@@ -218,7 +210,7 @@ export default function PrivilegeListPage() {
           </div>
 
           {/* Default credentials note */}
-          <div className="mt-4 px-5 py-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 rounded-xl">
+          <div className="mt-4 px-5 py-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 rounded-xl">
             <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">{t('privSampleAccount')}</p>
             <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
               {t('privSampleBody')}

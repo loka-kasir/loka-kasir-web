@@ -1,7 +1,8 @@
 import Form from '@/components/ui/Form'
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, ShoppingBag, BarChart3, Package, Moon, Sun, MessageCircle } from 'lucide-react'
+import { Eye, EyeOff, Moon, Sun, Chat as MessageCircle } from '@/components/icons/loka'
+import AuthShowcase from '@/components/auth/AuthShowcase'
 import { whatsappContactUrl } from '@/lib/constants'
 import toast from 'react-hot-toast'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
@@ -20,15 +21,6 @@ import { Label } from '@/components/ui/label'
 import LanguageMenu from '@/components/ui/LanguageMenu'
 import AppDownloadButtons from '@/components/ui/AppDownloadButtons'
 import { t } from '@/lib/i18n'
-
-// Fungsi, bukan konstanta: isinya memanggil t(), dan konstanta modul
-// dievaluasi sekali saat berkas dimuat — bahasanya akan terkunci pada yang
-// kebetulan aktif saat itu dan tidak ikut berubah saat pengguna menggantinya.
-const featureList = () => [
-  { icon: ShoppingBag, text: t('loginPerkFastSales') },
-  { icon: Package, text: t('loginPerkMultiOutletStock') },
-  { icon: BarChart3, text: t('loginPerkRealtimeReports') },
-]
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -119,64 +111,12 @@ export default function LoginPage() {
       {loading && <LoadingOverlay message={t('processing')} />}
       <div className="flex h-dvh overflow-hidden bg-background">
 
-        {/* ── Left: Hero Panel ── */}
-        <div className="relative hidden h-full shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1B5AE8] via-[#1448C5] to-[#0d2d8a] p-12 lg:flex lg:w-1/2">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/5 rounded-full" />
-          <div className="absolute top-1/3 -right-16 w-64 h-64 bg-blue-400/20 rounded-full" />
-          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-indigo-500/20 rounded-full" />
-          <div className="absolute bottom-1/4 right-1/4 w-32 h-32 bg-white/5 rounded-full" />
-
-          <div className="relative z-10">
-            <img src="/logo.svg" alt="Loka Kasir" className="h-10 w-auto brightness-0 invert" />
-          </div>
-
-          <div className="relative z-10 space-y-8">
-            <div>
-              <p className="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-3">
-                {t('loginTagline')}
-              </p>
-              <h1 className="text-4xl xl:text-5xl font-extrabold text-white leading-tight">
-                {/* Spasi ada di dalam terjemahannya, bukan sebagai {' '} di
-                    sini — sebagian bahasa merangkainya tanpa spasi sama sekali. */}
-                {t('loginHeadlineLead')}
-                <span className="text-blue-200">{t('loginSmart')}</span>
-                {t('loginHeadlineAnd')}
-                <span className="text-blue-200">{t('loginEasy')}</span>
-              </h1>
-              <p className="mt-4 text-blue-100 text-lg leading-relaxed max-w-md">
-                {t('loginSubheadline')}
-              </p>
-            </div>
-
-            <ul className="space-y-3">
-              {featureList().map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-3 text-blue-100">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <Icon size={16} className="text-white" />
-                  </span>
-                  <span className="text-sm">{text}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              {[
-                { value: t('loginStatFree'), label: t('loginStatTrialLength') },
-                { value: t('loginStatMulti'), label: t('loginStatOutletCashier') },
-                { value: t('loginStatRealtime'), label: t('loginStatReports') },
-              ].map((s) => (
-                <div key={s.label} className="px-4 py-2 bg-white/10 backdrop-blur rounded-xl text-center">
-                  <p className="text-white font-bold text-lg leading-none">{s.value}</p>
-                  <p className="text-blue-200 text-xs mt-0.5">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <p className="relative z-10 text-blue-300 text-xs">
-            © {new Date().getFullYear()} Loka Kasir. {t('allRightsReserved')}
-          </p>
-        </div>
+        <AuthShowcase
+          title={t('authShowcaseLoginTitle')}
+          body={t('loginSubheadline')}
+          note={t('authShowcaseTrialNote')}
+          footer={`© ${new Date().getFullYear()} Loka Kasir. ${t('allRightsReserved')}`}
+        />
 
         {/* ── Right: Form Panel ──
             Mengikuti layar masuk di aplikasi: form langsung di atas panel
@@ -204,7 +144,7 @@ export default function LoginPage() {
               <div className="w-full max-w-sm">
                 <img src="/logo.svg" alt="Loka Kasir" className="mb-8 h-9 w-auto lg:hidden" />
 
-                <h2 className="text-2xl font-bold tracking-tight text-foreground">{t('loginTitle')}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground">{t('loginTitle')}</h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
 
                 <Form onSubmit={handleLogin} className="mt-8 space-y-4">
@@ -228,7 +168,7 @@ export default function LoginPage() {
                       required
                       className="h-11 rounded-[10px]"
                     />
-                    <p className="text-xs text-muted-foreground">{t('loginIdentifierHint')}</p>
+                    <p className="text-xs text-pretty text-muted-foreground">{t('loginIdentifierHint')}</p>
                   </div>
 
                   <div className="space-y-1.5">
@@ -294,7 +234,7 @@ export default function LoginPage() {
                 href={whatsappContactUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-success hover:underline"
+                className="inline-flex items-center gap-1 align-bottom font-semibold text-emerald-700 hover:underline dark:text-success"
               >
                 <MessageCircle size={13} /> {t('loginContactUs')}
               </a>

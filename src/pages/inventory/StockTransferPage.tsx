@@ -2,7 +2,7 @@ import { stockTransferQuantity } from '@/lib/stockTransfer'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Eye, Check, ArrowRight, X, GitBranch, Package } from 'lucide-react'
+import { Plus, Eye, Check, ArrowRight, X, Store as GitBranch, Box as Package } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
@@ -280,9 +280,9 @@ export default function StockTransferPage() {
               <button
                 key={tab.value}
                 onClick={() => { setStatusFilter(tab.value); setPage(1) }}
-                className={`px-4 py-2 text-sm font-medium rounded-t-xl transition -mb-px border-b-2 ${
+                className={`px-4 py-2 text-sm font-medium transition-colors -mb-px border-b-2 ${
                   statusFilter === tab.value
-                    ? 'text-blue-600 dark:text-blue-400 border-blue-600 bg-blue-50 dark:bg-blue-500/10'
+                    ? 'text-blue-600 dark:text-blue-400 border-blue-600'
                     : 'text-muted-foreground border-transparent hover:text-foreground'
                 }`}
               >
@@ -318,7 +318,7 @@ export default function StockTransferPage() {
         {selected && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xl font-bold font-mono">{selected.transfer_code}</p>
+              <p className="text-xl font-semibold font-mono">{selected.transfer_code}</p>
               {statusBadge(selected.status)}
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
@@ -452,7 +452,7 @@ export default function StockTransferPage() {
                       key={s.product_id}
                       type="button"
                       onClick={() => setForm(f => ({ ...f, product_id: s.product_id }))}
-                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${form.product_id === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10 border-l-2 border-blue-500' : ''}`}
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${form.product_id === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10' : ''}`}
                     >
                       {s.product?.image
                         ? <img src={s.product.image} className="w-7 h-7 rounded-lg object-cover shrink-0" alt="" />

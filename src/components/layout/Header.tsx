@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Bell, RefreshCw, Moon, Sun, Menu, Search, Settings2, Store } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Bell, Refresh as RefreshCw, Moon, Sun, Menu, Search, Sliders as Settings2, Store } from '@/components/icons/loka'
+import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { useThemeStore } from '@/store/themeStore'
@@ -11,7 +11,6 @@ import CurrencyMenu from '@/components/ui/CurrencyMenu'
 import LanguageMenu from '@/components/ui/LanguageMenu'
 import { t } from '@/lib/i18n'
 import { toTitleCase } from '@/lib/utils'
-import { NAV_ITEMS, navGroupLabel } from './navItems'
 import HubNavigation from './HubNavigation'
 import TanyaLoka from './TanyaLoka'
 
@@ -24,8 +23,6 @@ interface HeaderProps { title: string; subtitle?: string }
  */
 export default function Header({ title, subtitle }: HeaderProps) {
   const navigate = useNavigate()
-  const location = useLocation()
-  const section = NAV_ITEMS.find(item => item.path === location.pathname)?.group
   const qc = useQueryClient()
   const { theme, toggleTheme } = useThemeStore()
   const { openMobileSidebar } = useUIStore()
@@ -59,18 +56,17 @@ export default function Header({ title, subtitle }: HeaderProps) {
     <>
     <header className="relative z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2 sm:px-4 lg:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
-        <Button variant="ghost" size="icon" onClick={openMobileSidebar} className="lg:hidden" aria-label={t('openMenu')}><Menu size={20} /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openMobileSidebar('left')} className="max-[359px]:hidden lg:hidden" aria-label={t('openMenu')}><Menu size={20} /></Button>
         <div className="min-w-0">
-          {section && <p className="hidden text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground lg:block">{navGroupLabel(section)}</p>}
-          <h1 className="truncate text-base font-bold leading-snug tracking-tight text-foreground lg:text-lg">{title}</h1>
+          <h1 className="line-clamp-2 break-words text-[15px] font-semibold leading-tight tracking-tight text-foreground sm:line-clamp-1 sm:text-base sm:leading-snug lg:text-lg">{title}</h1>
           {subtitle && <p className="hidden truncate text-xs text-muted-foreground lg:block" title={subtitle}>{subtitle}</p>}
-          <button type="button" onClick={openMobileSidebar} className="flex min-h-5 max-w-full min-w-0 items-center gap-1 text-xs text-muted-foreground lg:hidden"
+          <button type="button" onClick={() => openMobileSidebar('left')} className="flex min-h-5 max-w-full min-w-0 items-center gap-1 text-xs text-muted-foreground lg:hidden"
             aria-label={`${t('sidebarActiveOutlet')}: ${outletName}`}>
             <Store size={12} className="shrink-0" /><span className="truncate">{outletName}</span>
           </button>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center sm:gap-1">
         {/* Kolom cari seperti _HeaderSearchField di aplikasi: membuka pencarian
             fitur (Command Palette), bukan mencari data halaman. */}
         <button type="button" onClick={search} title={t('searchCommandTooltip')}
@@ -85,7 +81,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
         <Button variant="ghost" size="icon" onClick={() => { setMoreOpen(false); navigate('/notifications') }} className="relative"
           aria-label={unreadCount > 0 ? t('openNotificationsUnread', { count: unreadCount }) : t('openNotifications')} title={t('openNotifications')}>
           <Bell size={18} />
-          {unreadCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          {unreadCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
         </Button>
         <div ref={moreRef} className="relative">
           <Button variant="ghost" size="icon" aria-label={t('headerPreferences')} title={t('headerPreferences')} aria-expanded={moreOpen} aria-controls={moreId} onClick={() => setMoreOpen(value => !value)}>

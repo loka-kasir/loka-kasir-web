@@ -95,7 +95,7 @@ function PlanImage({ plan, className, icon }: { plan: { image_url?: string | nul
   return plan.image_url
     ? <img src={plan.image_url} alt="" loading="lazy" className={`${className} object-cover bg-gray-100`} />
     : (
-      <span className={`${className} bg-gradient-to-br from-blue-50 to-blue-100/80 text-blue-600 flex items-center justify-center`}>
+      <span className={`${className} bg-blue-50 text-blue-600 flex items-center justify-center`}>
         <Loka.MemberCard size={icon} />
       </span>
     )
@@ -157,7 +157,7 @@ function SignupSteps({ at }: { at: 1 | 2 | 3 | 4 | 5 }) {
         return (
           <li key={label} data-step-state={done ? 'done' : active ? 'active' : 'todo'}
             className="flex-1 min-w-0 flex flex-col items-center gap-1 text-center">
-            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
               done ? 'bg-green-600 text-white' : active ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
               {done ? <Loka.Check size={14} /> : n === 4 ? <Loka.Whatsapp size={14} /> : n}
             </span>
@@ -185,7 +185,7 @@ function WaButton({ href, label, primary }: { href: string; label: string; prima
 
 const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 p-4'
 const sheetCard = 'rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70 overflow-hidden'
-const primaryBtn = 'w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50'
+const primaryBtn = 'w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50'
 const backBtn = 'shrink-0 flex items-center justify-center gap-1 px-4 py-3 rounded-xl bg-white ring-1 ring-gray-200 text-sm font-semibold text-gray-700'
 
 type Step = 'data' | 'plan' | 'pay'
@@ -358,7 +358,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
           <div>
             <h2 className="text-base font-semibold text-gray-900 leading-snug">{titleCase(detail.name)}</h2>
             <p className="text-xs text-gray-500 mt-0.5">{planMeta(detail)}</p>
-            <p className="mt-2 text-lg font-bold text-blue-700 tabular-nums">{formatMoney(detail.price)}</p>
+            <p className="mt-2 text-lg font-semibold text-blue-700 tabular-nums">{formatMoney(detail.price)}</p>
           </div>
           {detail.description && (
             <p data-plan-description className="pt-3 border-t border-gray-100 text-sm text-gray-700 whitespace-pre-line">
@@ -389,7 +389,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
                 <span className="min-w-0 flex flex-col">
                   <span className="text-sm font-semibold text-gray-900 leading-snug">{titleCase(chosen.name)}</span>
                   <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(chosen)}</span>
-                  <span className="mt-1 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
+                  <span className="mt-1 text-sm font-semibold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
                 </span>
               </button>
               <button type="button" data-plan-change onClick={() => set('product_id')('')}
@@ -414,7 +414,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
                     <span className="flex-1 flex flex-col p-2.5">
                       <span className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{titleCase(p.name)}</span>
                       <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(p)}</span>
-                      <span className="mt-auto pt-1.5 text-sm font-bold text-blue-700 tabular-nums">{formatMoney(p.price)}</span>
+                      <span className="mt-auto pt-1.5 text-sm font-semibold text-blue-700 tabular-nums">{formatMoney(p.price)}</span>
                     </span>
                   </button>
                 </li>
@@ -501,7 +501,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
           {chosen && (
             <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between items-baseline">
               <span className="text-sm font-semibold text-gray-900">{t('signupTotal')}</span>
-              <span className="text-lg font-bold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
+              <span className="text-lg font-semibold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
             </div>
           )}
         </section>
@@ -585,7 +585,7 @@ function SignupQrPair({ name, business, cardQr, memberUrl }: {
   const pageImg = useQrImage(memberUrl)
   const tile = (key: string, title: string, hint: string, src: string | null) => (
     <div data-signup-qr={key} className="flex-1 min-w-0 rounded-xl ring-1 ring-gray-200 p-3 text-center bg-white">
-      <p className="text-xs font-bold text-gray-900">{title}</p>
+      <p className="text-xs font-semibold text-gray-900">{title}</p>
       {src && <img src={src} alt={title} className="mx-auto mt-2 w-full max-w-[9rem] aspect-square" />}
       <p className="mt-2 text-[11px] leading-snug text-gray-500">{hint}</p>
     </div>
@@ -746,7 +746,7 @@ function TransferPayment({ memberToken, transfer, account, wa }: {
       {wa && <SignupSteps at={3} />}
       <div className="rounded-xl bg-blue-50/60 ring-1 ring-blue-100 p-3 space-y-1">
         <p className="text-xs text-gray-600">{t('signupTransferTitle', { plan: titleCase(transfer.plan_name) })}</p>
-        <p className="text-2xl font-bold text-blue-700 tabular-nums" data-transfer-amount>{formatMoney(transfer.amount)}</p>
+        <p className="text-2xl font-semibold text-blue-700 tabular-nums" data-transfer-amount>{formatMoney(transfer.amount)}</p>
         {account ? (
           <div className="pt-2 space-y-0.5" data-transfer-account>
             <p className="text-xs text-gray-500">{account.bank_name}</p>

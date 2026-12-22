@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import { X, Upload, FileText, CheckCircle, XCircle, AlertCircle, Download, RotateCcw } from 'lucide-react'
-import { IconProduct } from '@/components/icons/LokaIcons'
+import { Box, X, Upload, Document as FileText, CheckCircle, XCircle, AlertCircle, Download, Replay as RotateCcw } from '@/components/icons/loka'
 import { importProductsCSV, downloadProductTemplate, type ImportResult } from '@/api/products'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -94,7 +93,7 @@ export default function BulkImportModal({ onClose, onSuccess, outletId }: Props)
         <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center">
-              <IconProduct size={18} className="text-blue-600 dark:text-blue-400" />
+              <Box size={18} className="text-blue-600 dark:text-blue-400" />
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">{t('csvImportTitle')}</p>
@@ -112,13 +111,13 @@ export default function BulkImportModal({ onClose, onSuccess, outletId }: Props)
               <FileText size={15} className="text-blue-500 dark:text-blue-400 shrink-0" />
               <span className="text-sm text-blue-700 dark:text-blue-400 font-medium">{t('csvDownloadFirst')}</span>
             </div>
-            <button onClick={handleDownloadTemplate} className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:text-blue-800 dark:hover:text-blue-300 transition-colors whitespace-nowrap">
+            <button onClick={handleDownloadTemplate} className="ml-2 flex shrink-0 items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:text-blue-800 dark:hover:text-blue-300 transition-colors whitespace-nowrap">
               <Download size={13} /> {t('csvDownload')}
             </button>
           </div>
 
           <div className="bg-muted rounded-xl px-4 py-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('csvColumns')}</p>
+            <p className="text-xs font-semibold text-muted-foreground mb-2">{t('csvColumns')}</p>
             <div className="flex flex-wrap gap-1.5">
               {TEMPLATE_COLUMNS.map((col) => (
                 <span key={col.key} title={t(col.descKey)} className={`rounded-lg px-2.5 py-1 text-xs font-mono border cursor-default ${col.required ? 'bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/20 text-blue-700 dark:text-blue-400' : 'bg-card border-border text-muted-foreground'}`}>
@@ -138,7 +137,7 @@ export default function BulkImportModal({ onClose, onSuccess, outletId }: Props)
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true) }}
               onDragLeave={() => setIsDragging(false)}
               onClick={() => !isLoading && fileRef.current?.click()}
-              className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isLoading ? 'cursor-not-allowed opacity-60 border-border bg-muted' : isDragging ? 'border-blue-400 bg-blue-50/40 cursor-copy' : file ? 'border-green-300 dark:border-green-500/20 bg-green-50/30 cursor-pointer' : 'border-border hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer'}`}
+              className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${isLoading ? 'cursor-not-allowed opacity-60 border-border bg-muted' : isDragging ? 'border-blue-400 bg-blue-50/40 cursor-copy' : file ? 'border-green-300 dark:border-green-500/20 bg-green-50/30 cursor-pointer' : 'border-border hover:border-blue-400 hover:bg-blue-50/20 dark:hover:bg-blue-500/10 cursor-pointer'}`}
             >
               {isLoading ? (
                 <div className="flex flex-col items-center gap-2">
@@ -174,30 +173,30 @@ export default function BulkImportModal({ onClose, onSuccess, outletId }: Props)
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-muted rounded-xl px-4 py-3 text-center">
-                  <p className="text-xl font-bold text-foreground">{result.total}</p>
+                  <p className="text-xl font-semibold text-foreground">{result.total}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{t('csvTotalRows')}</p>
                 </div>
                 <div className="bg-green-50 dark:bg-green-500/10 rounded-xl px-4 py-3 text-center">
-                  <p className="text-xl font-bold text-green-700 dark:text-green-400">{result.success}</p>
-                  <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">{t('statSucceeded')}</p>
+                  <p className="text-xl font-semibold text-green-700 dark:text-green-400">{result.success}</p>
+                  <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">{t('statSucceeded')}</p>
                 </div>
                 <div className={`rounded-xl px-4 py-3 text-center ${result.failed > 0 ? 'bg-red-50 dark:bg-red-500/10' : 'bg-muted'}`}>
-                  <p className={`text-xl font-bold ${result.failed > 0 ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}>{result.failed}</p>
+                  <p className={`text-xl font-semibold ${result.failed > 0 ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}>{result.failed}</p>
                   <p className={`text-xs mt-0.5 ${result.failed > 0 ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`}>{t('statFailedShort')}</p>
                 </div>
               </div>
               {result.failed === 0 && (
                 <div className="flex items-center gap-2 bg-green-50 dark:bg-green-500/10 rounded-xl px-4 py-3">
                   <CheckCircle size={16} className="text-green-500 dark:text-green-400 shrink-0" />
-                  <p className="text-sm text-green-700 dark:text-green-400 font-medium">Semua {result.total} produk berhasil diimport!</p>
+                  <p className="text-sm text-green-700 dark:text-green-400 font-medium">Semua {result.total} produk berhasil diimpor</p>
                 </div>
               )}
               {result.errors.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Detail Error ({result.errors.length} baris gagal)</p>
-                  <div className="border border-red-100 rounded-xl overflow-hidden max-h-52 overflow-y-auto">
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">Detail Error ({result.errors.length} baris gagal)</p>
+                  <div className="border border-red-100 dark:border-red-500/30 rounded-xl overflow-hidden max-h-52 overflow-y-auto">
                     {result.errors.map((err, i) => (
-                      <div key={i} className="flex items-start gap-3 px-4 py-2.5 border-b border-border last:border-0 hover:bg-red-50/30 transition-colors">
+                      <div key={i} className="flex items-start gap-3 px-4 py-2.5 border-b border-border last:border-0 hover:bg-red-50/30 dark:hover:bg-red-500/10 transition-colors">
                         <XCircle size={14} className="text-red-400 shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -228,7 +227,7 @@ export default function BulkImportModal({ onClose, onSuccess, outletId }: Props)
               {stage === 'done' ? t('actionClose') : t('actionCancel')}
             </button>
             {stage !== 'done' && (
-              <button onClick={handleImport} disabled={stage !== 'ready' || isLoading} className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+              <button onClick={handleImport} disabled={stage !== 'ready' || isLoading} className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                 {isLoading ? (
                   <><span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />{t('csvImporting')}</>
                 ) : (

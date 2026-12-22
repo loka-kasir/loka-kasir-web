@@ -8,7 +8,7 @@ export interface AccountingAddonState {
   /** Terbuka karena trial Loka, bukan karena add-on. */
   trial: boolean
   active_until: string | null
-  /** 'paid' | 'grandfather' | '' (belum pernah). */
+  /** 'paid' | 'grandfather' | 'demo' (akun demo, selalu terbuka) | '' (belum pernah). */
   source: string
   /** Pernah aktif lalu berakhir: data lama tetap bisa dibaca. */
   lapsed: boolean

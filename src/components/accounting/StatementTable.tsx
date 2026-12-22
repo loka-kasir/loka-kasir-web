@@ -2,6 +2,7 @@ import { changePercent, type StatementLine } from '@/lib/accounting'
 import { cn, formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import { thClass } from './accountingUi'
+import { formatPercent } from '@/lib/money'
 
 /**
  * Tabel Laba Rugi / Neraca: judul bagian, perkiraan bertingkat (indent =
@@ -37,7 +38,7 @@ export default function StatementTable({ lines, currentLabel, compareLabel, onAc
             if (line.kind === 'header') {
               return (
                 <tr key={index} className={cn(index > 0 && 'border-t', print ? 'border-black' : 'border-border')}>
-                  <td colSpan={withCompare ? 4 : 2} className="px-4 pt-4 pb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{line.label}</td>
+                  <td colSpan={withCompare ? 4 : 2} className="px-4 pt-4 pb-1 text-xs font-semibold text-muted-foreground">{line.label}</td>
                 </tr>
               )
             }
@@ -56,7 +57,7 @@ export default function StatementTable({ lines, currentLabel, compareLabel, onAc
                 )}>
                 <td className={cn('px-4 py-2 text-foreground', strong && 'font-semibold', line.kind === 'grand' && 'font-bold')}
                   style={line.kind === 'row' ? { paddingLeft: `${1 + (line.level ?? 0) * 1.25}rem` } : undefined}>
-                  {line.code && <span className="mr-2 font-mono text-xs text-muted-foreground">{line.code}</span>}
+                  {line.code && <span className="mr-2 whitespace-nowrap font-mono text-xs text-muted-foreground">{line.code}</span>}
                   <span className={cn(line.computed && 'italic')}>{line.label}</span>
                 </td>
                 <td className={cn('px-4 py-2 text-right tabular-nums whitespace-nowrap', strong && 'font-semibold', line.kind === 'grand' && 'font-bold', negative(line.amount))}>{money(line.amount)}</td>
@@ -64,7 +65,7 @@ export default function StatementTable({ lines, currentLabel, compareLabel, onAc
                 {withCompare && (
                   <td className={cn('px-4 py-2 text-right tabular-nums whitespace-nowrap text-xs', negative(diff))}>
                     {diff == null ? '' : formatCurrency(diff)}
-                    {pct != null && <span className="ml-1 text-muted-foreground">({pct > 0 ? '+' : ''}{pct.toFixed(1)}%)</span>}
+                    {pct != null && <span className="ml-1 text-muted-foreground">({pct > 0 ? '+' : ''}{formatPercent(pct)})</span>}
                   </td>
                 )}
               </tr>

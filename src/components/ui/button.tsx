@@ -21,7 +21,7 @@ const buttonVariants = cva(
         link:
           'text-primary underline-offset-4 hover:underline',
         success:
-          'bg-success text-white shadow hover:bg-success/90',
+          'bg-success text-white shadow hover:bg-success/90 dark:bg-emerald-700 dark:hover:bg-emerald-700/90',
       },
       size: {
         default: 'h-11 px-4 py-2',

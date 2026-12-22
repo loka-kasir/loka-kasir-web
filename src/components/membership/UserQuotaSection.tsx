@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Users, Plus, Minus } from 'lucide-react'
+import { Users, Plus, Minus } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import type { UserQuota } from '@/types'
 import { formatMoneyIn } from '@/lib/money'
@@ -79,7 +79,7 @@ export function UserAddonPickerModal({
               >
                 <Minus size={14} />
               </button>
-              <span className="w-10 text-center font-bold text-foreground">+{qty}</span>
+              <span className="w-10 text-center font-semibold text-foreground">+{qty}</span>
               <button
                 type="button"
                 disabled={qty >= 50}
@@ -105,7 +105,7 @@ export function UserAddonPickerModal({
                 >
                   <Minus size={14} />
                 </button>
-                <span className="min-w-[4.5rem] text-center font-bold text-foreground">
+                <span className="min-w-[4.5rem] text-center font-semibold text-foreground">
                   {t('uqAddonMonthsShort', { months })}
                 </span>
                 <button
@@ -151,7 +151,7 @@ export function UserAddonPickerModal({
           </div>
           <div className="border-t border-border pt-2 flex justify-between items-center">
             <span className="text-sm font-medium text-foreground">{t('memTotalPayable')}</span>
-            <span className="text-base font-bold text-foreground">{rupiah(total)}</span>
+            <span className="text-base font-semibold text-foreground">{rupiah(total)}</span>
           </div>
         </div>
 
@@ -159,7 +159,7 @@ export function UserAddonPickerModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 border border-border text-muted-foreground text-sm font-medium rounded-xl hover:bg-muted transition"
+            className="flex-1 px-3 py-2.5 border border-border text-muted-foreground text-sm font-medium rounded-xl hover:bg-muted transition"
           >
             {t('actionCancel')}
           </button>
@@ -175,7 +175,7 @@ export function UserAddonPickerModal({
                   : t('uqAddonPayTitle', { qty }),
               )
             }}
-            className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition"
+            className="flex-auto whitespace-nowrap px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition"
           >
             {busy ? t('processing') : t('memContinueToPayment')}
           </button>
@@ -247,7 +247,7 @@ export default function UserQuotaSection({
               size={18}
               className={cn(
                 'shrink-0',
-                overAllowed ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400',
+                overAllowed ? 'text-amber-700 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400',
               )}
             />
             <span className="font-semibold text-sm text-foreground">
@@ -305,7 +305,7 @@ export default function UserQuotaSection({
         <div className="h-2 rounded-full bg-muted overflow-hidden">
           <div
             className={cn(
-              'h-full transition-all',
+              'h-full transition-[width] motion-reduce:transition-none',
               overAllowed ? 'bg-amber-500' : ratio >= 1 ? 'bg-amber-500' : 'bg-blue-600',
             )}
             style={{ width: `${ratio * 100}%` }}

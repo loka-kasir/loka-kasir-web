@@ -39,7 +39,7 @@ export default function SalesCustomersPage() {
   return (
     <section className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight">Pelanggan</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Pelanggan</h1>
         <p className="mt-1 text-sm text-muted-foreground">Usaha yang memakai kode Anda. Hubungi pelanggan yang jatuh tempo supaya langganannya berlanjut.</p>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1">

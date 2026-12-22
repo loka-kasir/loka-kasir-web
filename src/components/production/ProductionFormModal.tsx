@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, X, AlertTriangle } from 'lucide-react'
+import { Plus, X, AlertTriangle } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import NumericInput from '@/components/ui/NumericInput'

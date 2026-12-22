@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, Gift } from 'lucide-react'
+import { Copy, Gift } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { applyReferral, getReferral, reconcileReferral } from '@/api/referral'
 import { useAuthStore } from '@/store/authStore'
@@ -50,7 +50,7 @@ export default function ReferralCard({ plan, amount, extraUserCharge = 0 }: { pl
     <p className="text-sm text-muted-foreground">Dapatkan saldo Rp15.000 jika teman membeli Pro bulanan atau Rp59.000 untuk tahunan. Teman mendapat diskon pertama Rp10.000 / Rp50.000.</p>
     <div className="flex flex-wrap items-center gap-3"><code className="rounded-lg bg-muted px-3 py-2 font-semibold select-all">{data.code}</code><button type="button" onClick={() => void share()} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm"><Copy size={14} />Salin link undangan</button></div>
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {[[data.balance, 'Saldo tersedia'], [data.pending_reward, 'Menunggu 7 hari'], [data.reserved, 'Dicadangkan untuk tagihan']].map(([n, label]) => <div key={String(label)} className="rounded-xl bg-muted p-3"><p className="font-bold">{rupiah(Number(n))}</p><p className="text-xs text-muted-foreground">{label}</p></div>)}
+      {[[data.balance, 'Saldo tersedia'], [data.pending_reward, 'Menunggu 7 hari'], [data.reserved, 'Dicadangkan untuk tagihan']].map(([n, label]) => <div key={String(label)} className="rounded-xl bg-muted p-3"><p className="font-semibold">{rupiah(Number(n))}</p><p className="text-xs text-muted-foreground">{label}</p></div>)}
     </div>
     <p className="text-xs text-muted-foreground">Saldo otomatis memotong maksimal 50% tagihan Pro bulanan atau tahunan. Berlaku 7 hari setelah pembayaran teman berhasil, tidak kedaluwarsa, dan tidak dapat dicairkan. Satu reward per pelanggan baru. Referral sendiri atau pemilik yang sama tidak berlaku. Reward pembayaran yang direfund dapat dibatalkan.</p>
     {amount !== undefined && discount > 0 && <p className="rounded-xl bg-green-50 dark:bg-green-500/10 p-3 text-sm">Potongan untuk paket yang dipilih: <strong>{rupiah(discount)}</strong>. Perkiraan pembayaran: <strong>{rupiah(amount + extraUserCharge - discount)}</strong>. Nominal akhir dikonfirmasi pada tagihan.</p>}

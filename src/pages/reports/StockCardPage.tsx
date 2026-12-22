@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowUpRight, Boxes, Flag, Info, Package, Search, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Boxes, Flag, Info, Box as Package, Search, X } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Pagination from '@/components/ui/Pagination'

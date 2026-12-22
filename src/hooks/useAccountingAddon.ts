@@ -10,3 +10,15 @@ export function useAccountingAddon() {
     retry: false,
   })
 }
+
+/**
+ * Boleh menawarkan pembelian? Akun demo tidak pernah perlu membayar, dan
+ * server menandainya lewat `source: 'demo'` di keadaan add-on. Selama dimuat
+ * jawabannya belum, supaya tombol beli tidak sempat berkedip di akun demo;
+ * bila gagal dimuat tetap boleh, supaya toko sungguhan tidak kehilangan
+ * tombol bayarnya.
+ */
+export function useCanPurchase(): boolean {
+  const { data, isPending } = useAccountingAddon()
+  return !isPending && data?.source !== 'demo'
+}

@@ -8,12 +8,13 @@ import { getRentalBoard, type PublicRentalBoardUnit, type RentalBoardStatus } fr
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
 import { durationText } from './publicBookingTime'
+import { activeMoney } from '@/lib/money'
 
 /** Selang memuat ulang: unit mulai dan selesai dipakai sepanjang waktu. */
 const REFRESH_MS = 20_000
 
 const clockOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  new Date(iso).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })
 
 const STATUS: Record<RentalBoardStatus, { label: MessageKey; card: string; badge: string }> = {
   available: { label: 'ubAvailable', card: 'ring-2 ring-emerald-500/70 bg-emerald-50', badge: 'bg-emerald-600 text-white' },
@@ -102,15 +103,15 @@ export default function RentalBoardPage() {
           {total === 0
             ? <p className="text-sm text-gray-600">{t('ubNoUnits')}</p>
             : <>
-              <p className={`text-lg font-bold ${data.available > 0 ? 'text-emerald-700' : 'text-gray-900'}`}>
+              <p className={`text-lg font-semibold ${data.available > 0 ? 'text-emerald-700' : 'text-gray-900'}`}>
                 {t('ubSummary', { free: data.available, units: total })}
               </p>
               <p className="text-xs text-gray-600">
                 {booking ? t('ubHintBooking') : data.available > 0 ? t('ubHint') : t('ubAllBusy')}
               </p>
             </>}
-          <p className="text-[11px] text-gray-400 pt-1">
-            {t('ubUpdated', { time: new Date(dataUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) })}
+          <p className="text-[11px] text-gray-500 pt-1">
+            {t('ubUpdated', { time: new Date(dataUpdatedAt).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) })}
           </p>
         </div>
 
@@ -145,7 +146,7 @@ export default function RentalBoardPage() {
         <div className="fixed inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur border-t border-gray-200">
           <div className="max-w-2xl mx-auto px-4 py-3">
             <Link to={`/unit/${token}/booking`}
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-blue-600 text-white text-sm font-bold active:bg-blue-700">
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-blue-600 text-white text-sm font-semibold active:bg-blue-700">
               <Loka.CalendarCheck size={18} /> {t('ubBookCta')}
             </Link>
             <p className="text-[11px] text-gray-500 text-center mt-1.5">{t('ubBookCtaHint')}</p>
@@ -184,7 +185,7 @@ function UnitCard({ unit, now, bookHref }: { unit: PublicRentalBoardUnit; now: n
     <div className={`rounded-2xl px-3 py-3 flex flex-col ${style.card}`}>
       <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.badge}`}>{t(style.label)}</span>
       {/* Utuh, tidak dipotong: nomor unit sering membawa jenis konsolnya. */}
-      <p className="mt-1.5 text-[15px] font-bold leading-snug text-gray-900 break-words">{unit.name}</p>
+      <p className="mt-1.5 text-[15px] font-semibold leading-snug text-gray-900 break-words">{unit.name}</p>
       {unit.product && <p className="text-xs text-gray-500 leading-snug break-words mt-0.5">{unit.product}</p>}
       {mode && (
         <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
@@ -202,7 +203,7 @@ function UnitCard({ unit, now, bookHref }: { unit: PublicRentalBoardUnit; now: n
       )}
       {bookHref && (
         <Link to={bookHref}
-          className="mt-auto pt-2.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700">
+          className="mt-auto pt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
           <Loka.CalendarCheck size={13} /> {t('ubBookUnit')} <Loka.ChevronRight size={12} />
         </Link>
       )}

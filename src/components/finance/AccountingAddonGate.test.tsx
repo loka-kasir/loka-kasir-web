@@ -8,6 +8,7 @@ import { setActiveLocale, t } from '@/lib/i18n'
 import AccountingAddonGate from './AccountingAddonGate'
 
 vi.mock('@/api/accountingAddon', async (orig) => ({ ...(await orig<object>()), getAccountingAddon: vi.fn() }))
+vi.mock('@/components/layout/Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }))
 vi.mock('@/hooks/useSubscriptionPrices', () => ({ useSubscriptionPrices: () => ({ displayOf: (p: string) => (p === 'accounting' ? 'Rp29.000' : '') }) }))
 
 let host: HTMLDivElement
@@ -30,7 +31,7 @@ async function render(state: AccountingAddonState | Error) {
   else vi.mocked(getAccountingAddon).mockResolvedValue({ data: { status: true, data: state } } as never)
   await act(async () => {
     root.render(
-      <QueryClientProvider client={qc}><MemoryRouter>
+      <QueryClientProvider client={qc}><MemoryRouter initialEntries={['/accounting/balance-sheet']}>
         <AccountingAddonGate><p>ISI NERACA</p></AccountingAddonGate>
       </MemoryRouter></QueryClientProvider>,
     )
@@ -46,12 +47,20 @@ it('belum pernah punya add-on: kartu penawaran, bukan halamannya', async () => {
   expect(host.textContent).not.toContain('ISI NERACA')
   expect(host.textContent).toContain(t('accAddonTitle'))
   expect(host.textContent).toContain('Rp29.000')
+  // Tetap terlihat sebagai halaman Neraca, dengan header dan jarak yang sama.
+  expect(host.querySelector('h1')?.textContent).toBe(t('navAccBalanceSheet'))
+  expect(host.querySelector('.page-content section')).not.toBeNull()
 })
 
 it('trial atau dibayar: halaman tampil', async () => {
   await render({ ...base, active: true, trial: true })
   expect(host.textContent).toContain('ISI NERACA')
   expect(host.textContent).not.toContain(t('accAddonBuy'))
+})
+
+it('akun demo: halaman tampil tanpa pita dan tanpa ajakan membeli', async () => {
+  await render({ ...base, active: true, source: 'demo' })
+  expect(host.textContent).toBe('ISI NERACA')
 })
 
 it('masa gratis pengguna lama: halaman tampil dengan pita gratis', async () => {

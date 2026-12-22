@@ -1,4 +1,5 @@
-import { Banknote, Landmark, QrCode, Receipt, Wallet } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Money as Banknote, Bank as Landmark, Qr as QrCode, Receipt, Wallet } from '@/components/icons/loka'
 import type { HistoryMethodTotal, TransactionHistorySummary } from '@/api/transactions'
 import { t } from '@/lib/i18n'
 import { cn, formatCurrency } from '@/lib/utils'
@@ -33,6 +34,22 @@ const countFor = (list: HistoryMethodTotal[], code: string) =>
  * Rincian per metode bisa diklik untuk menyaring daftarnya. Bila omzet
  * disembunyikan dari karyawan, hanya jumlah nota yang tampil.
  */
+function SummaryStat({ label, sub, tone = 'text-foreground', testId, children }: {
+  label: string
+  sub?: string
+  tone?: string
+  testId?: string
+  children: ReactNode
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={cn('mt-0.5 text-lg font-semibold leading-7 tabular-nums', tone)} data-testid={testId}>{children}</p>
+      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    </div>
+  )
+}
+
 export default function HistorySummaryBar({ summary, methodFilter, onPickMethod, revenueHidden }: {
   summary: TransactionHistorySummary | undefined
   methodFilter: string
@@ -57,34 +74,22 @@ export default function HistorySummaryBar({ summary, methodFilter, onPickMethod,
 
   return (
     <div className="border-t border-border px-4 py-3 space-y-3" data-testid="history-summary">
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-2 text-sm">
+      {/* Semua angka memakai susunan yang sama (label, angka, keterangan) dan
+          rata atas, supaya label dan angkanya sejajar dalam satu baris. */}
+      <div className="flex flex-wrap items-start gap-x-10 gap-y-3">
         {showRevenue && (
-          <div>
-            <p className="text-xs text-muted-foreground">{paidTitle}</p>
-            <p className="text-lg font-bold text-foreground tabular-nums" data-testid="history-summary-paid">
-              {formatCurrency(summary.paid_total)}
-            </p>
-            <p className="text-xs text-muted-foreground">{t('txSumPaidCount', { count: summary.paid_count })}</p>
-          </div>
+          <SummaryStat label={paidTitle} sub={t('txSumPaidCount', { count: summary.paid_count })} testId="history-summary-paid">
+            {formatCurrency(summary.paid_total)}
+          </SummaryStat>
         )}
-        <div>
-          <p className="text-xs text-muted-foreground">{t('txSumCount')}</p>
-          <p className="font-semibold text-foreground tabular-nums">{summary.transaction_count}</p>
-        </div>
+        <SummaryStat label={t('txSumCount')}>{summary.transaction_count}</SummaryStat>
         {summary.unpaid_count > 0 && (
-          <div>
-            <p className="text-xs text-muted-foreground">{t('txSumUnpaid')}</p>
-            <p className="font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
-              {formatCurrency(summary.unpaid_amount)}
-            </p>
-            <p className="text-xs text-muted-foreground">{t('txSumUnpaidCount', { count: summary.unpaid_count })}</p>
-          </div>
+          <SummaryStat label={t('txSumUnpaid')} sub={t('txSumUnpaidCount', { count: summary.unpaid_count })} tone="text-amber-700 dark:text-amber-400">
+            {formatCurrency(summary.unpaid_amount)}
+          </SummaryStat>
         )}
         {summary.void_count > 0 && (
-          <div>
-            <p className="text-xs text-muted-foreground">{t('txSumVoid')}</p>
-            <p className="font-semibold text-foreground tabular-nums">{summary.void_count}</p>
-          </div>
+          <SummaryStat label={t('txSumVoid')}>{summary.void_count}</SummaryStat>
         )}
       </div>
 
@@ -103,7 +108,7 @@ export default function HistorySummaryBar({ summary, methodFilter, onPickMethod,
                 </>
               )
               const cls = cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition',
+                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors',
                 selected ? 'border-primary bg-primary/10' : 'border-border bg-card',
               )
               return p.code === null ? (

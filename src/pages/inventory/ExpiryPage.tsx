@@ -2,7 +2,7 @@ import { validWholeNumberInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2, Pencil } from 'lucide-react'
+import { Plus, Trash as Trash2, Pencil } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
@@ -31,8 +31,8 @@ function ExpiryChip({ date }: { date: string }) {
       : days === 0 ? t('pharmExpiresToday')
       : `${days} ${t('pharmDaysLeft')}`
   const tone =
-    days < 0 ? 'bg-red-50 text-red-700 border-red-200'
-      : days <= 30 ? 'bg-orange-50 text-orange-700 border-orange-200'
+    days < 0 ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30'
+      : days <= 30 ? 'bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30'
       : 'bg-muted/40 text-muted-foreground border-border'
   return <span className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
 }
@@ -45,12 +45,12 @@ function SummaryTile({ label, value, count, tone }: {
   label: string; value: number; count: number; tone: 'red' | 'orange'
 }) {
   const cls = tone === 'red'
-    ? 'border-red-200 bg-red-50 text-red-700'
-    : 'border-orange-200 bg-orange-50 text-orange-700'
+    ? 'border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300'
+    : 'border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300'
   return (
     <div className={`rounded-xl border p-4 ${cls}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-foreground">{formatCurrency(value)}</p>
+      <p className="text-xs font-semibold">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-foreground">{formatCurrency(value)}</p>
       <p className="text-xs text-muted-foreground">{formatQuantity(count)} batch</p>
     </div>
   )
@@ -156,7 +156,7 @@ function BatchModal({ open, onClose, productId, productName, outletId }: {
 
         <div className="rounded-xl border border-border">
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase text-muted-foreground">
+            <thead className="border-b border-border text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">{t('pharmBatchCode')}</th>
                 <th className="px-3 py-2">{t('pharmExpiryDate')}</th>
@@ -194,7 +194,7 @@ function BatchModal({ open, onClose, productId, productName, outletId }: {
                       <button type="button"
                         onClick={() => remove.mutate(b.id)}
                         aria-label={t('actionDelete')}
-                        className="rounded p-1 text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
+                        className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"><Trash2 className="size-4" /></button>
                     </div>
                   </td>
                 </tr>
@@ -244,7 +244,7 @@ export default function ExpiryPage() {
           count={board?.soon.length ?? 0} tone="orange" />
       </div>
 
-      <DataTable<ExpiringBatch>
+      <DataTable<ExpiringBatch> framed
         loading={isLoading}
         data={rows}
         emptyMessage={t('pharmExpiryEmpty')}
@@ -257,7 +257,7 @@ export default function ExpiryPage() {
                 onClick={() => setPicked({ id: r.product_id, name: r.product_name })}>
                 {r.product_name}
                 {r.drug_class && (
-                  <span className={`ml-2 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${drugClassAccent(r.drug_class)}`}>
+                  <span className={`ml-2 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${drugClassAccent(r.drug_class)}`}>
                     {t(`drugClass${r.drug_class}` as never)}
                   </span>
                 )}

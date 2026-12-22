@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Clock, LayoutGrid, List, GitBranch, QrCode, BookmarkCheck, BookmarkX, CheckCheck, Gift, Dices, Gamepad2 } from 'lucide-react'
+import { Plus, Clock, Grid as LayoutGrid, List, Store as GitBranch, Qr as QrCode, BookmarkCheck, BookmarkX, CheckDouble as CheckCheck, Gift, Dice as Dices, Gamepad as Gamepad2 } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import TableQrModal from '@/components/tables/TableQrModal'
 import RentalPromoModal from '@/components/tables/RentalPromoModal'
@@ -215,7 +215,7 @@ export default function TablesPage() {
       render: (row: Table) => (
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-amber-50 dark:bg-amber-500/10 rounded-lg flex items-center justify-center">
-            <LayoutGrid size={14} className="text-amber-600 dark:text-amber-400" />
+            <LayoutGrid size={14} className="text-amber-700 dark:text-amber-400" />
           </div>
           <p className="font-semibold text-foreground">{row.number}</p>
           {row.kind === 'RENTAL' && <Badge variant="gray">{t('tableKindRentalBadge')}</Badge>}
@@ -237,7 +237,7 @@ export default function TablesPage() {
       render: (row: Table) => (
         <div className="flex items-center gap-1">
           {canManageRentalPromos && row.kind === 'RENTAL' && <button onClick={() => setPromoTable(row)} className="p-1.5 rounded-lg text-blue-600 hover:bg-muted" title={t('rentalPromoSettings')} aria-label={t('rentalPromoSettings')}><Clock size={15} /></button>}
-          {canManageRentalPromos && row.kind === 'RENTAL' && <button onClick={() => freeTodayMut.mutate({ id: row.id, free: !row.free_today })} disabled={freeTodayMut.isPending} className={`p-1.5 rounded-lg hover:bg-muted ${row.free_today ? 'text-emerald-600' : 'text-muted-foreground'}`} title={row.free_today ? t('rentalFreeTodayCancel') : t('rentalFreeTodayAction')} aria-label={row.free_today ? t('rentalFreeTodayCancel') : t('rentalFreeTodayAction')}><Gift size={15} /></button>}
+          {canManageRentalPromos && row.kind === 'RENTAL' && <button onClick={() => freeTodayMut.mutate({ id: row.id, free: !row.free_today })} disabled={freeTodayMut.isPending} className={`p-1.5 rounded-lg hover:bg-muted ${row.free_today ? 'text-emerald-700' : 'text-muted-foreground'}`} title={row.free_today ? t('rentalFreeTodayCancel') : t('rentalFreeTodayAction')} aria-label={row.free_today ? t('rentalFreeTodayCancel') : t('rentalFreeTodayAction')}><Gift size={15} /></button>}
           <button
             onClick={() => setQrTable(row)}
             title={t('tableQrMenu')}
@@ -381,7 +381,7 @@ export default function TablesPage() {
                         className={`flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border-2 ${style.card} ${style.border} transition h-24 ${canSetup ? 'hover:opacity-80 cursor-pointer' : 'cursor-default'}`}
                       >
                         <span className="text-2xl">&#x1FA91;</span>
-                        <p className="text-sm font-bold text-foreground leading-tight">{t.number}</p>
+                        <p className="text-sm font-semibold text-foreground leading-tight">{t.number}</p>
                         <span className={`text-xs font-medium ${style.text}`}>{cfg.label}</span>
                       </button>
                     )

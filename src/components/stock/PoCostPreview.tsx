@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getCostBasis } from '@/api/stock'
 import { costChange } from '@/lib/purchaseOrderLines'
 import { costAverages, weightedCost } from '@/lib/productCost'
-import { formatStockQuantity } from '@/lib/money'
+import { formatStockQuantity, formatPercent } from '@/lib/money'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import type { POItem } from '@/types'
@@ -56,11 +56,11 @@ export default function PoCostPreview({ item, baseQty, baseUnitCost }: {
   const text = change.kind === 'first'
     ? t('poCostFirst', { after: formatCurrency(next), unit: unitLabel })
     : t('poCostChange', { before: formatCurrency(current), after: formatCurrency(next), unit: unitLabel })
-  const trend = change.kind === 'up' ? `▲${Math.abs(change.percent).toFixed(0)}%` : change.kind === 'down' ? `▼${Math.abs(change.percent).toFixed(0)}%` : ''
+  const trend = change.kind === 'up' ? `▲${formatPercent(Math.abs(change.percent), 0)}` : change.kind === 'down' ? `▼${formatPercent(Math.abs(change.percent), 0)}` : ''
   return (
     <div className="mt-1">
       <p className={`text-xs font-medium ${jump ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}>
-        {text}{trend && <span className={`ml-1 ${change.kind === 'up' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>{trend}</span>}
+        {text}{trend && <span className={`ml-1 ${change.kind === 'up' ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>{trend}</span>}
       </p>
       {average}
       {jump && <p className="text-xs text-amber-700 dark:text-amber-400">{t('poCostJumpWarning')}</p>}

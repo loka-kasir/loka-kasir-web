@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash as Trash2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -39,8 +39,8 @@ export default function SaleUnitsPage() {
       <Header title={t('suTitle')} subtitle={t('suHint')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-4">
         <button type="button" onClick={() => setEditing('new')}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Plus className="size-4" />{t('suAdd')}</button>
-        <DataTable<Row>
+          className="ml-auto flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Plus className="size-4" />{t('suAdd')}</button>
+        <DataTable<Row> framed
           loading={units.isLoading} error={units.isError} onRetry={() => void units.refetch()} data={rows} emptyMessage={t('suEmpty')} onRowClick={setEditing}
           columns={[
             { key: 'p', label: t('cpProduct'), render: r => toTitleCase(r.productName) },
@@ -70,12 +70,12 @@ function UnitsDialog({ row, products, busy, onClose, onSave }: {
           {products.map(p => <option key={p.id} value={p.id}>{toTitleCase(p.name)}</option>)}
         </select>
         {units.map((u, i) => (
-          <div key={i} className="grid grid-cols-[1fr_90px_1fr_1fr_auto] items-end gap-2">
+          <div key={i} className="grid grid-cols-2 items-end gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_90px_1fr_1fr_auto] sm:border-0 sm:p-0">
             <label className="text-xs font-semibold text-muted-foreground">{t('suName')}<input className={`${inputCls} mt-1`} value={u.name} onChange={e => upd(i, { name: e.target.value })} /></label>
             <label className="text-xs font-semibold text-muted-foreground">{t('suConversion')}<NumericInput type="number" min={2} className={`${inputCls} mt-1`} value={u.conversion} onChange={e => upd(i, { conversion: Number(e.target.value) })} /></label>
             <label className="text-xs font-semibold text-muted-foreground">{t('gmPrice')}<NumericInput type="number" min={0} className={`${inputCls} mt-1`} value={u.sell_price} onChange={e => upd(i, { sell_price: Number(e.target.value) })} /></label>
             <label className="text-xs font-semibold text-muted-foreground">Barcode<input className={`${inputCls} mt-1`} value={u.barcode ?? ''} onChange={e => upd(i, { barcode: e.target.value })} /></label>
-            <button type="button" aria-label={t('actionDelete')} className="mb-1 rounded p-1 text-red-600 hover:bg-red-50" onClick={() => setUnits(us => us.filter((_, j) => j !== i))}><Trash2 className="size-4" /></button>
+            <button type="button" aria-label={t('actionDelete')} className="col-span-2 mb-1 flex items-center justify-center justify-self-end rounded p-1 text-red-600 sm:col-span-1 hover:bg-red-50 dark:hover:bg-red-500/10" onClick={() => setUnits(us => us.filter((_, j) => j !== i))}><Trash2 className="size-4" /></button>
           </div>
         ))}
         <button type="button" className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold" onClick={() => setUnits(us => [...us, { name: '', conversion: 2, sell_price: 0, barcode: null }])}>

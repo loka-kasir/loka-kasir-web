@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Check, Plus, Store, Users, X } from 'lucide-react'
+import { BookOpen, Check, Plus, Store, Users, X } from '@/components/icons/loka'
 import { getMemberQuota, type MemberQuotaOffer } from '@/api/gymQuota'
 import { useAccountingAddon } from '@/hooks/useAccountingAddon'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
@@ -104,7 +104,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, 
               <p className="text-xs text-muted-foreground">{t('coPerOutlet', { price: period(outletPrice) })}</p>
             </div>
             {outletCount > 0 && (
-              <span className="text-sm font-bold text-blue-700 dark:text-blue-300">+{money(outletCount * outletPrice)}</span>
+              <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">+{money(outletCount * outletPrice)}</span>
             )}
           </div>
           {addOnOutlets.map((o) => {
@@ -120,7 +120,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, 
                 />
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm text-foreground truncate">{o.name}</span>
-                  <span className={cn('block text-xs', active ? 'text-muted-foreground' : 'text-amber-600 dark:text-amber-400')}>
+                  <span className={cn('block text-xs', active ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400')}>
                     {active && o.subscription_end_date
                       ? t('coOutletActiveUntil', { date: formatDate(o.subscription_end_date) })
                       : t('coOutletInactive')}
@@ -175,7 +175,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, 
               <p className="text-xs text-muted-foreground">{t('coMembersSub', { base: quota.data?.base_limit ?? 50 })}</p>
             </div>
             {selectedOffer && (
-              <span className="text-sm font-bold text-blue-700 dark:text-blue-300">+{money(offerPrice(selectedOffer) ?? 0)}</span>
+              <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">+{money(offerPrice(selectedOffer) ?? 0)}</span>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -204,7 +204,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, 
         </div>
       )}
 
-      {accPrice != null && (
+      {accPrice != null && a?.source !== 'demo' && (
         <button
           type="button"
           role="checkbox"
@@ -231,7 +231,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, 
                 : ''}
             </span>
           </span>
-          <span className={cn('text-sm font-bold whitespace-nowrap', accounting ? 'text-blue-700 dark:text-blue-300' : 'text-muted-foreground')}>
+          <span className={cn('text-sm font-semibold whitespace-nowrap', accounting ? 'text-blue-700 dark:text-blue-300' : 'text-muted-foreground')}>
             {accounting ? `+${money(accPrice)}` : period(accPrice)}
           </span>
         </button>

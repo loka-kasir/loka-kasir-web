@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, Package, PiggyBank, ShoppingCart, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, Box as Package, Piggy as PiggyBank, Cart as ShoppingCart, TrendingUp } from '@/components/icons/loka'
 import { Link } from 'react-router-dom'
 import { getSalesSummary, type SalesSummaryGroup } from '@/api/salesReports'
 import { getProfitSummary, getSoldProducts } from '@/api/transactions'

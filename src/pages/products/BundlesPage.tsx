@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Plus } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
@@ -120,7 +120,7 @@ export default function BundlesPage() {
                     <div className={cn('flex items-center gap-3 min-w-0 flex-1', !b.is_active && 'opacity-60')}>
                       <Avatar className="h-11 w-11 rounded-xl">
                         {b.image && <AvatarImage src={b.image} alt="" />}
-                        <AvatarFallback className="rounded-xl bg-muted text-xs font-bold text-muted-foreground">
+                        <AvatarFallback className="rounded-xl bg-muted text-xs font-semibold text-muted-foreground">
                           {bundleInitials(b.name)}
                         </AvatarFallback>
                       </Avatar>
@@ -128,7 +128,7 @@ export default function BundlesPage() {
                         <p className="truncate text-sm font-semibold text-foreground">{b.name}</p>
                         <p className="truncate text-xs text-muted-foreground" title={bundleItemsPreview(b)}>{bundleItemsPreview(b)}</p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-bold text-primary">{formatCurrency(b.sell_price ?? 0)}</span>
+                          <span className="text-sm font-semibold text-primary">{formatCurrency(b.sell_price ?? 0)}</span>
                           {saving > 0 && <Badge variant="green">{t('bdlSavingBadge', { amount: formatCurrency(saving) })}</Badge>}
                           {!b.is_active && <Badge variant="gray">{t('bdlInactive')}</Badge>}
                         </div>

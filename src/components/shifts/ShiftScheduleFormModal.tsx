@@ -94,7 +94,7 @@ export default function ShiftScheduleFormModal({ schedule, open, onClose, onSucc
             <div className="flex gap-1.5 items-center">
               <NumericInput type="number" min={0} max={23} value={form.start_hour} onChange={(e) => set('start_hour', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="HH" />
-              <span className="text-muted-foreground font-bold">:</span>
+              <span className="text-muted-foreground font-semibold">:</span>
               <NumericInput type="number" min={0} max={59} value={form.start_minute} onChange={(e) => set('start_minute', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="MM" />
             </div>
@@ -104,7 +104,7 @@ export default function ShiftScheduleFormModal({ schedule, open, onClose, onSucc
             <div className="flex gap-1.5 items-center">
               <NumericInput type="number" min={0} max={23} value={form.end_hour} onChange={(e) => set('end_hour', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="HH" />
-              <span className="text-muted-foreground font-bold">:</span>
+              <span className="text-muted-foreground font-semibold">:</span>
               <NumericInput type="number" min={0} max={59} value={form.end_minute} onChange={(e) => set('end_minute', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="MM" />
             </div>

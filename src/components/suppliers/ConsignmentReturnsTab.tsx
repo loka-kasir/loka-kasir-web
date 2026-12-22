@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, RotateCcw } from 'lucide-react'
+import { Printer, Replay as RotateCcw } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import { ActionButton } from '@/components/ui/RowActions'
 import Modal from '@/components/ui/Modal'
@@ -29,14 +29,14 @@ function ReturnDetailModal({ r, onClose, onPrint }: { r: ConsignmentReturn; onCl
             {r.items.map((i, idx) => (
               <li key={idx} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="text-foreground">{i.variant_name ? `${i.product_name} (${i.variant_name})` : i.product_name}</span>
-                <span className="font-bold text-foreground">{formatQuantity(i.quantity)}</span>
+                <span className="font-semibold text-foreground">{formatQuantity(i.quantity)}</span>
               </li>
             ))}
           </ul>
         )}
         <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
           <span className="text-muted-foreground">{t('csReturnTotalItems')}</span>
-          <span className="font-bold text-foreground">{formatQuantity(r.total_quantity)}</span>
+          <span className="font-semibold text-foreground">{formatQuantity(r.total_quantity)}</span>
         </div>
         {r.notes?.trim() && <p className="text-xs text-muted-foreground">{t('csPrintNoteLine', { note: r.notes.trim() })}</p>}
         <div className="flex justify-end pt-1">

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Lock } from 'lucide-react'
+import { Lock } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import { Button } from '@/components/ui/button'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'

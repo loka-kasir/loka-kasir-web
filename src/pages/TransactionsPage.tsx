@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ShoppingCart, Package, Trash2 } from 'lucide-react'
+import { Cart as ShoppingCart, Box as Package, Trash as Trash2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import EmptyState from '@/components/ui/EmptyState'
 import { DataTable } from '@/components/ui/Table'
@@ -296,7 +296,7 @@ export default function TransactionsPage() {
       render: (row: Transaction) => {
         const value = transactionProfit(row)
         return (
-          <span className={'whitespace-nowrap font-semibold ' + (value > 0 ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground')}>
+          <span className={'whitespace-nowrap font-semibold ' + (value > 0 ? 'text-green-700 dark:text-green-400' : 'text-muted-foreground')}>
             {formatCurrency(value)}
           </span>
         )
@@ -324,21 +324,25 @@ export default function TransactionsPage() {
       <Header title={t('navTransactions')} subtitle={t('txPageSubtitle')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6">
         {/* ── Tab switch: Transaksi vs Produk Terjual ─────────────────────── */}
-        <div className="mb-4 inline-flex rounded-xl border border-border bg-card p-1">
+        <div className="mb-4 inline-flex gap-1 rounded-lg bg-muted/60 p-1">
           <button
+            type="button"
+            aria-pressed={tab === 'transactions'}
             onClick={() => setTab('transactions')}
             className={
-              'flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition ' +
-              (tab === 'transactions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted')
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ' +
+              (tab === 'transactions' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')
             }
           >
             <ShoppingCart size={15} /> {t('labelTransactions')}
           </button>
           <button
+            type="button"
+            aria-pressed={tab === 'products'}
             onClick={() => setTab('products')}
             className={
-              'flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition ' +
-              (tab === 'products' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted')
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ' +
+              (tab === 'products' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')
             }
           >
             <Package size={15} /> {t('txProductsSold')}

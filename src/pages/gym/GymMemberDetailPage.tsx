@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import toast from 'react-hot-toast'
-import { ArrowLeft, CalendarClock, NotebookPen, Pause, Plus, Trash2, UserCheck } from 'lucide-react'
+import { ArrowLeft, CalendarClock, NoteEdit as NotebookPen, Pause, Plus, Trash as Trash2, UserCheck } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -144,7 +144,7 @@ export default function GymMemberDetailPage() {
                     </p>
                   </div>
                   {canManage && !p.voided_at && (
-                    <button type="button" aria-label={t('gmVoidPeriod')} className="rounded p-1 text-red-600 hover:bg-red-50"
+                    <button type="button" aria-label={t('gmVoidPeriod')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                       onClick={() => {
                         const reason = window.prompt(t('gmVoidReason'))
                         if (reason?.trim()) run.mutate(() => voidGymPeriod(p.id, reason.trim()))
@@ -274,7 +274,7 @@ export function PrivateScheduleDialog({ access, initial, busy, onClose, onSave }
                 ))}
               </div>
               {rows.length > 1 && (
-                <button type="button" aria-label={t('actionDelete')} className="ml-auto rounded p-1 text-red-600 hover:bg-red-50"
+                <button type="button" aria-label={t('actionDelete')} className="ml-auto rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                   onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}><Trash2 className="size-4" /></button>
               )}
             </div>

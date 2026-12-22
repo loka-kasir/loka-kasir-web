@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, MessageCircle, Moon, Sun } from 'lucide-react'
+import { Eye, EyeOff, Chat as MessageCircle, Moon, Sun } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Form from '@/components/ui/Form'
 import { Button } from '@/components/ui/button'
@@ -44,7 +44,7 @@ export default function SalesLoginPage() {
       <div className="flex flex-1 items-center justify-center py-6">
         <div className="w-full max-w-sm">
           <img src="/logo.svg" alt="Loka Kasir" className="mb-8 h-9 w-auto" />
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Portal Mitra Sales</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Portal Mitra Sales</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">Pantau pelanggan dan komisi Anda dari jualan Loka Kasir.</p>
           <Form onSubmit={submit} className="mt-8 space-y-4">
             <div className="space-y-1.5">

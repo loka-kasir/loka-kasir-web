@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ShoppingBasket } from 'lucide-react'
+import { Basket as ShoppingBasket } from '@/components/icons/loka'
 import { Button } from '@/components/ui/button'
 import { recordPractice } from '@/api/onboarding'
 import { t } from '@/lib/i18n'
@@ -39,7 +39,7 @@ export default function PracticeSalePage() {
       </Link>
       <div className="flex items-center gap-3">
         <ShoppingBasket className="text-primary" aria-hidden />
-        <h1 className="text-2xl font-bold">{t('practiceTitle')}</h1>
+        <h1 className="text-2xl font-semibold">{t('practiceTitle')}</h1>
       </div>
       <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">{t('practiceIsolation')}</p>
       <section className="space-y-4 rounded-2xl border bg-card p-5" aria-live="polite">

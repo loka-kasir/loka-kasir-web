@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { PackageCheck } from 'lucide-react'
+import { BoxCheck as PackageCheck } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import EmptyState from '@/components/ui/EmptyState'
 import { getConsignmentProducts, type ConsignmentProduct } from '@/api/consignment'

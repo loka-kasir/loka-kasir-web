@@ -38,7 +38,7 @@ export default function CarRentalBoardPage() {
               <input type="date" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" value={date} onChange={e => setDate(e.target.value)} />
               <p className="text-sm text-muted-foreground">{t('crbSummary', { units: units.length, rented: new Set(rows.filter(r => r.status !== 'cancelled').map(r => r.court_id)).size })}</p>
             </div>
-            <DataTable<Booking>
+            <DataTable<Booking> framed
               loading={isLoading} error={isError} onRetry={() => void refetch()} data={rows} emptyMessage={t('crbEmpty')}
               columns={[
                 { key: 'unit', label: t('crUnitName'), render: b => toTitleCase(unitName(b.court_id)) },

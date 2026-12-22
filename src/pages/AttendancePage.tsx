@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useKeysetPager } from '@/lib/keyset'
-import { Search, Smartphone } from 'lucide-react'
+import { Search, Smartphone } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'

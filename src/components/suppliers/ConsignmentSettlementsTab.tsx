@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Printer } from 'lucide-react'
+import { Printer } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import { ActionButton } from '@/components/ui/RowActions'
 import { getConsignmentSettlement, getConsignmentSettlements, type ConsignmentSettlement } from '@/api/consignment'

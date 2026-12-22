@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Eye, EyeOff, X } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, X } from '@/components/icons/loka'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { changePassword, changePasswordWithOTP, requestChangePasswordOTP } from '@/api/auth'
@@ -144,7 +144,7 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
         </div>
         {confirmPass && (
           <p className={`text-xs font-semibold mt-1 text-right transition-colors ${
-            confirmPass === newPassword ? 'text-green-500 dark:text-green-400' : 'text-red-400'
+            confirmPass === newPassword ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'
           }`}>
             {confirmPass === newPassword ? t('pwMatch') : t('pwNoMatch')}
           </p>
@@ -163,7 +163,7 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
         {mode === 'password' && (
           <>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold text-foreground">{t('accountChangePassword')}</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t('accountChangePassword')}</h2>
               <button
                 onClick={onClose}
                 aria-label={t('actionClose')}
@@ -241,7 +241,7 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
               >
                 <ArrowLeft size={18} />
               </button>
-              <h2 className="text-lg font-bold text-foreground">{t('otpSend')}</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t('otpSend')}</h2>
               <button
                 onClick={onClose}
                 aria-label={t('actionClose')}
@@ -287,7 +287,7 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
               >
                 <ArrowLeft size={18} />
               </button>
-              <h2 className="text-lg font-bold text-foreground">{t('otpVerify')}</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t('otpVerify')}</h2>
               <button
                 onClick={onClose}
                 aria-label={t('actionClose')}

@@ -1,7 +1,8 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from '@/components/icons/loka'
 import { formatCurrency } from '@/lib/utils'
 import type { ProfitSummary } from '@/types'
 import { t } from '@/lib/i18n'
+import { formatPercent } from '@/lib/money'
 
 interface Props {
   summary: ProfitSummary | undefined
@@ -22,24 +23,24 @@ export default function ProfitSummaryBar({ summary }: Props) {
 
   return (
     <div className="border-t border-border px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
+      <div className="flex flex-wrap items-start gap-x-10 gap-y-3 text-sm">
         <div>
           <p className="text-xs text-muted-foreground">{t('txNetRevenue')}</p>
-          <p className="font-semibold text-foreground">{formatCurrency(summary.total_revenue)}</p>
+          <p className="mt-0.5 font-semibold tabular-nums text-foreground">{formatCurrency(summary.total_revenue)}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{t('txCogs')}</p>
-          <p className="font-semibold text-foreground">{formatCurrency(summary.total_cogs)}</p>
+          <p className="mt-0.5 font-semibold tabular-nums text-foreground">{formatCurrency(summary.total_cogs)}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{t('txGrossProfit')}</p>
-          <p className={'font-bold ' + (positive ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
+          <p className={'mt-0.5 font-semibold tabular-nums ' + (positive ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
             {formatCurrency(summary.gross_profit)}
           </p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{t('txMargin')}</p>
-          <p className="font-semibold text-foreground">{summary.gross_margin.toFixed(1)}%</p>
+          <p className="mt-0.5 font-semibold tabular-nums text-foreground">{formatPercent(summary.gross_margin)}</p>
         </div>
       </div>
 

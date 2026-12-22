@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Wallet } from 'lucide-react'
+import { Wallet } from '@/components/icons/loka'
 import Badge from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -91,7 +91,7 @@ export default function POPaymentSection({ po }: { po: PurchaseOrder }) {
         <div className="flex justify-between gap-2"><span className="text-muted-foreground">{t('htsPaid')}</span><span className="font-medium text-foreground">{formatCurrency(paid)}</span></div>
         <div className="flex justify-between gap-2">
           <span className="text-muted-foreground">{t('htsBalance')}</span>
-          <span className={`font-bold ${canPay(balance) ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>{formatCurrency(balance)}</span>
+          <span className={`font-semibold ${canPay(balance) ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>{formatCurrency(balance)}</span>
         </div>
         <div className="flex justify-between items-center gap-2">
           <span className="text-muted-foreground">{t('htsDueDate')}</span>

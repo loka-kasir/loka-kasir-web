@@ -1,7 +1,7 @@
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Gift, Plus, Clock, TrendingUp, TrendingDown, Wallet, Award } from 'lucide-react'
+import { Gift, Plus, Clock, TrendingUp, TrendingDown, Wallet, Medal as Award } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import Pagination from '@/components/ui/Pagination'
@@ -138,11 +138,11 @@ export default function CustomerLoyaltyModal({ customerId, customerName, onClose
         {isLoading ? (
           <div className="h-24 bg-muted rounded-xl animate-pulse" />
         ) : (
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl p-5 text-white">
-            <p className="text-sm opacity-80">{t('pointsTotal')}</p>
-            <p className="text-4xl font-bold mt-1">{formatNumber(balance)}</p>
+          <div className="rounded-xl border border-border bg-muted/50 p-5 text-foreground">
+            <p className="text-sm text-muted-foreground">{t('pointsTotal')}</p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums">{formatNumber(balance)}</p>
             {config && (
-              <p className="text-xs opacity-70 mt-2">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {t('loyaltyBalanceHint', {
                   value: formatCurrency(balance * config.point_value_idr),
                   min: config.min_redeem_points,
@@ -285,7 +285,7 @@ export default function CustomerLoyaltyModal({ customerId, customerName, onClose
                 onChange={(e) => setPoints(e.target.value)}
               />
               {action === 'redeem' && parseInt(points) > 0 && config && (
-                <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">
+                <p className="text-xs text-orange-700 dark:text-orange-400 mt-1">
                   {t('loyaltyRedeemEquiv', { value: formatCurrency(redeemValue) })}
                 </p>
               )}

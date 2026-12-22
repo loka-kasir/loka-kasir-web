@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, Crown } from 'lucide-react'
+import { ChevronRight, Crown } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import CurrencyMenu from '@/components/ui/CurrencyMenu'
@@ -86,7 +86,7 @@ export default function SettingsHubPage() {
         <div className="max-w-4xl space-y-7">
           {groups.map(({ group, items: groupItems }) => (
             <section key={group}>
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-muted-foreground">
                 {settingsGroupLabel(group)}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5 mb-3">
@@ -136,7 +136,7 @@ export default function SettingsHubPage() {
                             {navLabel(item)}
                           </span>
                           {lock && (
-                            <span className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-warning-subtle text-warning">
+                            <span className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-warning-subtle text-warning">
                               <Crown size={9} />
                               {lock}
                             </span>

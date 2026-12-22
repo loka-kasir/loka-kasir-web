@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { BookOpenCheck } from 'lucide-react'
+import { BookCheck as BookOpenCheck } from '@/components/icons/loka'
 import { useAccountingAddon } from '@/hooks/useAccountingAddon'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { ACCOUNTING_ADDON_PLAN, ACCOUNTING_ADDON_YEARLY_PLAN } from '@/api/accountingAddon'
@@ -25,8 +25,12 @@ export default function AccountingAddonSection({ onBuy, busy }: {
   }, [data])
   if (!data) return null
 
+  // Akun demo sudah termasuk semuanya: tidak ada yang perlu dibeli.
+  const demo = data.active && data.source === 'demo'
   const paidOrFree = !data.trial && data.active && !!data.active_until
-  const status = data.trial
+  const status = demo
+    ? t('accAddonStatusDemo')
+    : data.trial
     ? t('accAddonStatusTrial')
     : paidOrFree
       ? data.source === 'grandfather'
@@ -55,7 +59,7 @@ export default function AccountingAddonSection({ onBuy, busy }: {
           <p className="text-sm text-foreground">{status}</p>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      {!demo && <div className="grid gap-3 sm:grid-cols-2">
         {plans.map((p) => (
           <div key={p.plan} className="rounded-xl border border-border p-4 space-y-2">
             <p className="font-semibold text-foreground">{p.label}</p>
@@ -67,7 +71,7 @@ export default function AccountingAddonSection({ onBuy, busy }: {
             </Button>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

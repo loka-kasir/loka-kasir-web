@@ -16,7 +16,7 @@ import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
 import { loadContact, phoneLooksValid, saveContact } from '@/lib/publicOrderHistory'
-import { formatQuantity } from '@/lib/money'
+import { formatQuantity, activeMoney } from '@/lib/money'
 import { useNotificationPermission, useRentalAlert } from './rentalAlerts'
 import DepositPayForm from './DepositPay'
 import { publicErrorText } from './publicErrors'
@@ -225,7 +225,7 @@ export default function RentalCard({ token, tableNumber, initial, renderPay, onD
           <Loka.Gamepad size={20} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-gray-900 truncate">
+          <p className="text-sm font-semibold text-gray-900 truncate">
             {tableNumber.toUpperCase()}
             {(session || (rental.choices?.length ?? 0) <= 1) && !rental.closed ? ` · ${titleCase(rental.product.name)}` : ''}
           </p>
@@ -528,8 +528,8 @@ function StartForm({ token, rental, tableNumber, rejected, onChanged, onDraft }:
           >
             {canPrepay ? t('rentalAskCashier') : rejected ? t('rentalTryAgain') : t('rentalStart')}
           </button>
-          <p className="text-[11px] text-gray-400 text-center">{canPrepay ? t('rentalPrepayHint') : t('rentalStartHint')}</p>
-          {canDeposit && <p className="text-[11px] text-gray-400 text-center">{t('depositPayRentalHint')}</p>}
+          <p className="text-[11px] text-gray-500 text-center">{canPrepay ? t('rentalPrepayHint') : t('rentalStartHint')}</p>
+          {canDeposit && <p className="text-[11px] text-gray-500 text-center">{t('depositPayRentalHint')}</p>}
         </>
       )}
     </div>
@@ -555,7 +555,7 @@ function PackageStepper({ rental, packages, onChange }: {
           className="w-8 h-8 rounded-full flex items-center justify-center active:bg-gray-200 disabled:opacity-40" disabled={packages <= 1}>
           <Loka.Minus size={14} />
         </button>
-        <span className="min-w-6 text-center text-sm font-bold">{packages}</span>
+        <span className="min-w-6 text-center text-sm font-semibold">{packages}</span>
         <button onClick={() => onChange(Math.min(rental.product.max_packages, packages + 1))} aria-label="+"
           className="w-8 h-8 rounded-full flex items-center justify-center active:bg-gray-200 disabled:opacity-40" disabled={packages >= rental.product.max_packages}>
           <Loka.Plus size={14} />
@@ -567,7 +567,7 @@ function PackageStepper({ rental, packages, onChange }: {
 
 /** Paket (atau perpanjangan) yang menunggu dibayar QRIS. */
 function PendingPayment({ payment, onPay }: { payment: PublicRentalPayment; onPay: () => void }) {
-  const until = new Date(payment.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const until = new Date(payment.expires_at).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })
   return (
     <div className="rounded-xl bg-amber-50 px-3 py-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
@@ -684,7 +684,7 @@ function ExtendForm({ token, rental, onChanged }: {
 
 function Waiting({ session }: { session: PublicRentalSession }) {
   const until = session.request_expires_at
-    ? new Date(session.request_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? new Date(session.request_expires_at).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })
     : null
   return (
     <div className="flex items-center gap-3 rounded-xl bg-amber-50 px-3 py-3">
@@ -752,7 +752,7 @@ function Running({ token, rental, session, tableNumber, serverNow, onChanged, on
     <div className="space-y-2.5">
       <div className={`rounded-2xl px-4 py-3.5 ${tone}`}>
         <p className="text-xs font-semibold opacity-80 flex items-center gap-1"><Loka.Clock size={13} /> {label}</p>
-        <p className="text-4xl font-bold tabular-nums tracking-tight mt-0.5" aria-live="off">{big}</p>
+        <p className="text-4xl font-semibold tabular-nums tracking-tight mt-0.5" aria-live="off">{big}</p>
         {isPackage && !stopped && (
           <p className="text-xs opacity-80 mt-1">
             {t('rentalElapsed')} {clock(elapsed)} / {duration(session.planned_minutes)}
@@ -773,7 +773,7 @@ function Running({ token, rental, session, tableNumber, serverNow, onChanged, on
             <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">{t('rentalMemberSession')}</span>
           )}
         </span>
-        <span className={`font-bold tabular-nums ${session.is_free ? 'text-emerald-700' : ''}`}>{session.is_free ? t('rentalFreeTodayBadge') : formatCurrency(amount)}</span>
+        <span className={`font-semibold tabular-nums ${session.is_free ? 'text-emerald-700' : ''}`}>{session.is_free ? t('rentalFreeTodayBadge') : formatCurrency(amount)}</span>
       </div>
       {session.prepaid_amount > 0 && (
         <>
@@ -783,7 +783,7 @@ function Running({ token, rental, session, tableNumber, serverNow, onChanged, on
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500">{t('rentalDue')}</span>
-            <span className="font-bold tabular-nums">{formatCurrency(Math.max(0, amount - session.prepaid_amount))}</span>
+            <span className="font-semibold tabular-nums">{formatCurrency(Math.max(0, amount - session.prepaid_amount))}</span>
           </div>
         </>
       )}
@@ -835,12 +835,12 @@ function Orders({ session, serverNow }: { session: PublicRentalSession; serverNo
 
   return (
     <div className="border-t border-gray-100 px-3.5 py-3 space-y-2">
-      <p className="text-xs font-bold text-gray-900 flex items-center gap-1"><Loka.Receipt size={13} /> {t('rentalOrdersTitle')}</p>
+      <p className="text-xs font-semibold text-gray-900 flex items-center gap-1"><Loka.Receipt size={13} /> {t('rentalOrdersTitle')}</p>
       {session.orders.map((order) => (
         <div key={order.id} className="space-y-1">
           <div className="flex justify-between items-center">
-            <span className="text-[11px] text-gray-400">
-              {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <span className="text-[11px] text-gray-500">
+              {new Date(order.created_at).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })}
             </span>
             <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${order.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
               {order.status === 'pending' ? t('rentalOrderPending') : t('rentalOrderAccepted')}
@@ -864,7 +864,7 @@ function Orders({ session, serverNow }: { session: PublicRentalSession; serverNo
       )}
       <div className="flex justify-between text-sm pt-1.5 border-t border-dashed border-gray-200">
         <span className="font-semibold text-gray-700">{t('rentalGrandTotal')}</span>
-        <span className="font-bold tabular-nums">{formatCurrency(Math.max(0, rentalAmount - session.prepaid_amount) + session.orders_total)}</span>
+        <span className="font-semibold tabular-nums">{formatCurrency(Math.max(0, rentalAmount - session.prepaid_amount) + session.orders_total)}</span>
       </div>
     </div>
   )

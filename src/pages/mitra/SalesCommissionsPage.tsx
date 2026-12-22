@@ -30,7 +30,7 @@ export default function SalesCommissionsPage() {
   return (
     <section className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight">Riwayat komisi</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Riwayat komisi</h1>
         <p className="mt-1 text-sm text-muted-foreground">Setiap pembayaran pelanggan langsung tercatat di sini. Komisi bisa dicairkan setelah masa tahan selesai.</p>
       </div>
       <div className="overflow-hidden rounded-2xl border border-border bg-card">

@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Archive, Menu } from 'lucide-react'
-import { IconDashboard, IconHistory } from '@/components/icons/LokaIcons'
+import { History, Home, Archive, Menu } from '@/components/icons/loka'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useUIStore } from '@/store/uiStore'
 import { NAV_ITEMS, roleAllowsNav } from './navItems'
@@ -13,8 +12,8 @@ export default function MobileNavigation() {
   const { openMobileSidebar, mobileSidebarOpen } = useUIStore()
   const { pathname } = useLocation()
   const destinations = [
-    { path: '/', label: t('navHome'), icon: IconDashboard },
-    { path: '/transactions', label: t('mobileNavTransactions'), icon: IconHistory },
+    { path: '/', label: t('navHome'), icon: Home },
+    { path: '/transactions', label: t('mobileNavTransactions'), icon: History },
     { path: '/products', label: t('mobileNavProducts'), icon: Archive },
   ].filter(({ path }) => {
     const item = NAV_ITEMS.find(item => item.path === path)
@@ -38,7 +37,7 @@ export default function MobileNavigation() {
           <span className={iconClass(destinationActive(path))}><Icon size={20} aria-hidden="true" /></span><span className="max-w-full truncate">{label}</span>
         </Link>
       ))}
-      <button type="button" onClick={openMobileSidebar} aria-label={t('openMenu')} aria-expanded={mobileSidebarOpen} className={cn(itemClass, inMore || mobileSidebarOpen ? 'text-primary' : 'text-muted-foreground')}>
+      <button type="button" onClick={() => openMobileSidebar('right')} aria-label={t('openMenu')} aria-expanded={mobileSidebarOpen} className={cn(itemClass, inMore || mobileSidebarOpen ? 'text-primary' : 'text-muted-foreground')}>
         <span className={iconClass(inMore || mobileSidebarOpen)}><Menu size={20} aria-hidden="true" /></span><span className="max-w-full truncate">{t('mobileNavMenu')}</span>
       </button>
     </nav>

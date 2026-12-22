@@ -135,7 +135,7 @@ export default function PublicBookingPage() {
         <div className="relative max-w-2xl mx-auto px-4 -mt-5">
           <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200/70 p-5 text-center space-y-2">
             <Loka.CheckCircle size={40} className="mx-auto text-emerald-500" />
-            <h2 className="text-lg font-bold text-gray-900">{t('pbSuccessTitle')}</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('pbSuccessTitle')}</h2>
             <p className="text-sm font-semibold text-gray-800">{t('pbSummary', { court: done.court_name, time })}</p>
             {done.total_price > 0 && (
               <p className="text-sm text-gray-600">{t('pbEstimate')}: <b>{formatCurrency(done.total_price)}</b></p>
@@ -145,7 +145,7 @@ export default function PublicBookingPage() {
               <div className="pt-1 space-y-1">
                 <a
                   href={done.manage_url}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold"
                 >
                   <Loka.Calendar size={16} /> {t('pbManage')}
                 </a>
@@ -280,7 +280,7 @@ export default function PublicBookingPage() {
                   className="w-full px-3 py-2 text-sm bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 {submitError && <p className="text-sm text-red-600">{submitError}</p>}
                 <button type="submit" disabled={!canSubmit}
-                  className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
+                  className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
                   {book.isPending ? t('pbSubmitting') : t('pbSubmit')}
                 </button>
               </>

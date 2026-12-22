@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { CheckCircle2, ArrowRight } from 'lucide-react'
+import { CheckCircle as CheckCircle2, ArrowRight } from '@/components/icons/loka'
 import LanguageMenu from '@/components/ui/LanguageMenu'
 import { APP_DOWNLOAD_URL } from '@/lib/constants'
 import { t } from '@/lib/i18n'
@@ -51,7 +51,7 @@ export default function GetStartedPage() {
             <CheckCircle2 size={13} /> {t('onboardAccountReady')}
           </span>
 
-          <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-foreground leading-tight">
+          <h1 className="mt-4 text-2xl sm:text-3xl font-semibold text-foreground leading-tight">
             {t('onboardTitle')}
           </h1>
           <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed">
@@ -69,7 +69,7 @@ export default function GetStartedPage() {
                 alt={t('onboardScanTitle')}
                 className="h-44 w-44 mx-auto rounded-xl border border-border bg-white p-2"
               />
-              <p className="mt-4 text-sm font-bold text-foreground">{t('onboardScanTitle')}</p>
+              <p className="mt-4 text-sm font-semibold text-foreground">{t('onboardScanTitle')}</p>
               <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                 {t('onboardScanBody')}
               </p>

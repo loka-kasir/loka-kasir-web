@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, X } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import {
@@ -137,7 +137,7 @@ function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProp
         <div className="grid grid-cols-2 gap-1 p-1 bg-muted/60 rounded-lg">
           {(['SINGLE', 'MULTIPLE'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={selectType === v} onClick={() => setSelectType(v)}
-              className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-all',
+              className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                 selectType === v ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
               {v === 'SINGLE' ? t('extraPickSingle') : t('extraPickMultiple')}
             </button>

@@ -2,7 +2,7 @@ import { parseNumericInput, validNumericInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Calculator, DollarSign, Target, TrendingUp, ArrowRight } from 'lucide-react'
+import { Calculator, Money as DollarSign, Target, TrendingUp, ArrowRight } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { getBusinessOpex, upsertBusinessOpex } from '@/api/businessOpex'
@@ -124,8 +124,8 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
       </div>
 
       {/* Live formula breakdown */}
-      <div className="bg-blue-50 dark:bg-blue-500/10 rounded-xl border border-blue-100 p-4 space-y-3">
-        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wide flex items-center gap-1.5">
+      <div className="bg-blue-50 dark:bg-blue-500/10 rounded-xl border border-blue-100 dark:border-blue-500/30 p-4 space-y-3">
+        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
           <Calculator size={13} /> {t('financeSimTitle', { hpp: formatCurrency(exampleHPP) })}
         </p>
 
@@ -145,7 +145,7 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
           </div>
           <div className="border-t border-blue-200 dark:border-blue-500/20 pt-2 flex items-center justify-between text-foreground">
             <span className="font-medium">{t('profitTotalCost')}</span>
-            <span className="font-bold">{formatCurrency(exampleCOGS)}</span>
+            <span className="font-semibold">{formatCurrency(exampleCOGS)}</span>
           </div>
           <div className="flex items-center justify-between text-muted-foreground">
             <span>{t('financeMarginRow', { pct: marginNum })}</span>
@@ -155,7 +155,7 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
             <span className="font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-1">
               <ArrowRight size={12} /> {t('navPricing')}
             </span>
-            <span className="font-bold text-blue-700 dark:text-blue-400 text-base">{formatCurrency(examplePrice)}</span>
+            <span className="font-semibold text-blue-700 dark:text-blue-400 text-base">{formatCurrency(examplePrice)}</span>
           </div>
         </div>
       </div>

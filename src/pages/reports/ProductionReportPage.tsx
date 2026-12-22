@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Factory, Package, Wallet, XCircle } from 'lucide-react'
+import { Production as Factory, Box as Package, Wallet, XCircle } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'

@@ -10,9 +10,9 @@ import { settlementStatus } from './consignmentUtils'
 export function PeriodInputs({ start, end, onStart, onEnd }: {
   start: string; end: string; onStart: (v: string) => void; onEnd: (v: string) => void
 }) {
-  const cls = 'py-1.5 px-2 text-sm border border-border rounded-xl bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500'
+  const cls = 'min-w-0 flex-1 sm:flex-none py-1.5 px-2 text-sm border border-border rounded-xl bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500'
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex w-full items-center gap-1.5 sm:w-auto">
       <input type="date" value={start} max={end} onChange={(e) => onStart(e.target.value)} className={cls} aria-label={t('csFrom')} />
       <span className="text-muted-foreground text-xs">—</span>
       <input type="date" value={end} min={start} onChange={(e) => onEnd(e.target.value)} className={cls} aria-label={t('csTo')} />

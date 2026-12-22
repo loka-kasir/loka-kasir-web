@@ -132,7 +132,7 @@ export default function BalanceQrPage() {
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button type="submit" disabled={!canSubmit}
-            className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
+            className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
             {check.isPending ? t('bqChecking') : t('bqSubmit')}
           </button>
           {/* Server lama tidak mengirim has_members → tetap tampil. */}

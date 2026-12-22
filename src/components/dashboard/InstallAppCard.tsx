@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 import AppDownloadButtons from '@/components/ui/AppDownloadButtons'
 
@@ -60,7 +60,7 @@ export default function InstallAppCard({ show }: InstallAppCardProps) {
         <X size={15} />
       </button>
 
-      <p className="text-sm font-bold text-foreground pr-7">
+      <p className="text-sm font-semibold text-foreground pr-7">
         {t('installAppTitle')}
       </p>
       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Check, ChevronRight, Eye, EyeOff, FileImage, Link2, MessageCircle, ShieldCheck, TrendingUp } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Eye, EyeOff, DocumentImage as FileImage, Link as Link2, Chat as MessageCircle, ShieldCheck, TrendingUp } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Form from '@/components/ui/Form'
 import Modal from '@/components/ui/Modal'
@@ -62,19 +62,18 @@ export default function SalesRegisterPage() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <a href="https://lokakasir.id" aria-label="Beranda Loka Kasir"><img src="/logo.svg" alt="Loka Kasir" className="h-8 w-auto" /></a>
-        <Button variant="outline" size="sm" asChild><Link to="/mitra/login">Sudah jadi mitra? Masuk<ChevronRight size={15} /></Link></Button>
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
+        <a href="https://lokakasir.id" aria-label="Beranda Loka Kasir"><img src="/logo.svg" alt="Loka Kasir" className="h-8 w-auto max-w-none" /></a>
+        <Button variant="outline" size="sm" asChild><Link to="/mitra/login"><span className="max-[359px]:hidden">Sudah jadi mitra?</span> Masuk<ChevronRight size={15} /></Link></Button>
       </header>
-      <main className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-4 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-7">
+      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-12 pt-4 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-7">
         <section>
-          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary"><span className="size-1.5 rounded-full bg-primary" /> PROGRAM MITRA SALES · MAKSIMAL 100 MITRA</span>
-          <h1 className="mt-5 text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">Bantu usaha lebih tertata.<br /><span className="text-primary">Jualan Loka Kasir.</span></h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">Kenalkan aplikasi kasir ke pemilik usaha di sekitar Anda. Materi promosi, tautan pribadi, dan pantauan komisi tersedia dalam satu portal.</p>
+          <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-balance sm:text-5xl">Bantu usaha lebih tertata.<br /><span className="text-primary">Jualan Loka Kasir.</span></h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">Kenalkan aplikasi kasir ke pemilik usaha di sekitar Anda. Materi promosi, tautan pribadi, dan pantauan komisi tersedia dalam satu portal. Program ini dibatasi 100 mitra.</p>
           <div className="relative mt-6 overflow-hidden rounded-[24px] bg-[#145cff]">
             <img src="/sales/recruitment-hero.jpg" alt="Mitra mendampingi pemilik kedai mencoba Loka Kasir" className="h-72 w-full object-cover object-[50%_73%] sm:h-80" fetchPriority="high" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081d3b] to-transparent p-5 pt-12 text-white">
-              <p className="text-lg font-bold">Anda fokus bantu pelanggan.</p><p className="mt-1 text-sm text-white/85">Bahan untuk mulai menawarkan sudah disiapkan.</p>
+              <p className="text-lg font-semibold">Anda fokus bantu pelanggan.</p><p className="mt-1 text-sm text-white/85">Bahan untuk mulai menawarkan sudah disiapkan.</p>
             </div>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -86,8 +85,8 @@ export default function SalesRegisterPage() {
         </section>
 
         <section className="self-start rounded-[24px] border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="sales-register-title">
-          {registered ? <div className="space-y-4 py-8"><Check className="size-12 rounded-full bg-success/10 p-2 text-success" /><h2 id="sales-register-title" className="text-2xl font-bold">Pendaftaran diterima.</h2><p className="text-sm leading-relaxed text-muted-foreground">Akun dan kode referral Anda sudah aktif. Masuk dengan email dan kata sandi yang baru Anda buat untuk mengambil materi jualan dan mulai membagikan kode.</p><Button asChild className="w-full"><Link to="/mitra/login">Masuk ke portal mitra<ArrowRight /></Link></Button></div> : <>
-            <h2 id="sales-register-title" className="text-2xl font-bold tracking-tight">Daftar jadi mitra sales</h2>
+          {registered ? <div className="space-y-4 py-8"><Check className="size-12 rounded-full bg-success/10 p-2 text-success" /><h2 id="sales-register-title" className="text-2xl font-semibold">Pendaftaran diterima.</h2><p className="text-sm leading-relaxed text-muted-foreground">Akun dan kode referral Anda sudah aktif. Masuk dengan email dan kata sandi yang baru Anda buat untuk mengambil materi jualan dan mulai membagikan kode.</p><Button asChild className="w-full"><Link to="/mitra/login">Masuk ke portal mitra<ArrowRight /></Link></Button></div> : <>
+            <h2 id="sales-register-title" className="text-2xl font-semibold tracking-tight">Daftar jadi mitra sales</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Buat akun, pelajari bahan jualan, lalu tunggu aktivasi dari tim Loka Kasir.</p>
             <div className="mt-5 rounded-xl bg-muted/60 p-3.5 text-sm" aria-live="polite">
               {quota.isPending ? <p className="text-muted-foreground">Memuat kuota pendaftaran…</p> : quota.isError ? <div className="flex items-center justify-between gap-3"><p className="text-muted-foreground">Kuota belum dapat dimuat.</p><button type="button" className="font-semibold text-primary underline" onClick={() => void quota.refetch()}>Coba lagi</button></div> : capacity && <>

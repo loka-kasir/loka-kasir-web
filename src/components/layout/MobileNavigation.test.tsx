@@ -42,6 +42,6 @@ describe('mobile navigation', () => {
   it('opens the full menu from another section', () => {
     render('/settings')
     act(() => host.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    expect(openMenu).toHaveBeenCalledOnce()
+    expect(openMenu).toHaveBeenCalledExactlyOnceWith('right')
   })
 })

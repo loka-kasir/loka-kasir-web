@@ -48,6 +48,9 @@
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-warning: var(--warning);
+  /* Khusus tulisan: di latar terang warna status perlu lebih gelap agar terbaca. */
+  --text-color-warning: var(--warning-text);
+  --text-color-success: var(--success-text);
   --color-warning-subtle: var(--warning-subtle);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -87,6 +90,8 @@
   --success: #059669;
   --success-subtle: #ECFDF5;
   --warning: #D97706;
+  --warning-text: #B45309;
+  --success-text: #047857;
   --warning-subtle: #FFFBEB;
   /* Permukaan pastel kartu KPI (AppColors.bluePastel dkk.). */
   --pastel-blue: #E9EEFF;
@@ -95,6 +100,9 @@
   --pastel-peach: #FFF0E3;
   --violet: #7C3AED;
 }
+
+/* Kontrol bawaan browser (ikon kalender, kotak centang, bilah gulir) ikut gelap. */
+.dark { color-scheme: dark; }
 
 .dark {
   /* Flutter dark theme colors */
@@ -121,6 +129,8 @@
   --success: #10B981;
   --success-subtle: #0D2B20;
   --warning: #FBBF24;
+  --warning-text: #FBBF24;
+  --success-text: #10B981;
   --warning-subtle: #2B2010;
   --pastel-blue: #1A2540;
   --pastel-lilac: #241B3D;
@@ -132,6 +142,12 @@
 * {
   font-family: var(--font-sans);
   box-sizing: border-box;
+}
+
+/* Struk thermal di panel Masuk/Daftar: huruf monospace seperti printer kasir.
+   Harus di luar @layer dan lebih spesifik dari aturan `*` di atas. */
+.receipt-mono, .receipt-mono * {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 }
 
 body {
@@ -259,6 +275,9 @@ body {
   .data-table-cards td[data-selection="true"] { display: flex; justify-content: space-between; }
   .data-table-cards td[colspan], .responsive-table td[colspan] { display: block; padding: 1rem 0; }
   .responsive-table td[colspan]::before { display: none; }
+  /* Baris aksi: tombolnya cukup menjelaskan diri, tanpa label "Aksi". */
+  .responsive-table td:last-child:has(> div button) { display: block; }
+  .responsive-table td:last-child:has(> div button)::before { display: none; }
   .responsive-table input, .responsive-table select { width: 100%; min-width: 0; }
   .responsive-table td:last-child > div, .table-cell-value > div:has(button) { gap: 0.25rem; }
   .page-content { scroll-padding-block: 1rem; }
@@ -278,7 +297,10 @@ body {
 
 @layer base {
   @media (max-width: 639px), (pointer: coarse) {
-    :where(button, [role="button"]) { min-height: 44px; min-width: 44px; }
+    :where(button:not([role="switch"]), [role="button"]) { min-height: 44px; min-width: 44px; }
+    /* Sakelar tetap berbentuk sakelar; area sentuhnya yang diperluas. */
+    :where(button[role="switch"].rounded-full) { position: relative; }
+    :where(button[role="switch"].rounded-full)::after { content: ''; position: absolute; inset: -0.625rem; }
   }
 }
 
@@ -302,6 +324,7 @@ body {
   .data-table-cards td[data-selection="true"] .table-cell-value { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   .data-table-cards td[data-actions="true"] { display: block; border-top: 1px solid var(--border); margin-top: 0.375rem; padding-top: 0.5rem; }
   .data-table-cards td[data-actions="true"] .table-cell-label { display: none; }
+  .data-table-cards td[data-actions="true"] .table-cell-value { display: flex; justify-content: flex-end; }
   .data-table-cards td[data-actions="true"] .table-cell-value > div { display: flex; justify-content: flex-end; }
   .data-table-cards tbody tr:has(td[colspan]) { border: 0; padding: 0; }
 }
@@ -310,7 +333,7 @@ body {
 .app-shell .rounded-2xl { border-radius: 12px; }
 .app-shell .rounded-xl { border-radius: 10px; }
 .operations-sidebar { background: var(--card); color: var(--foreground); }
-.dark .operations-sidebar img[src="/logo.svg"] { filter: brightness(0) invert(1); }
+.dark img[src="/logo.svg"] { filter: brightness(0) invert(1); }
 .app-main .data-table-cards thead { background: var(--muted); }
 .app-main .data-table-cards th { font-weight: 600; letter-spacing: 0.015em; }
 .app-main .data-table-cards tbody tr { transition: background-color 120ms, border-color 120ms; }
@@ -319,6 +342,9 @@ body {
 @media (min-width: 768px) {
   .app-main .data-table-cards th { padding-block: 0.625rem; }
   .app-main .data-table-cards td { padding-block: 0.625rem; }
+  /* Aksi baris selalu di tepi kanan dan sebaris. */
+  .app-main .data-table-cards :is(th, td)[data-actions="true"] { width: 1%; text-align: right; white-space: nowrap; }
+  .app-main .data-table-cards td[data-actions="true"] .table-cell-value > div { flex-wrap: nowrap; justify-content: flex-end; }
 }
 
 /* Halaman daftar: tombol Cetak QR hanya mencetak kotak dua QR. */
@@ -326,4 +352,17 @@ body {
   body:has([data-print-area]) * { visibility: hidden; }
   [data-print-area], [data-print-area] * { visibility: visible; }
   [data-print-area] { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+}
+
+/* Safari iPhone: isian tanggal/jam bawaan punya lebar sendiri sehingga keluar
+   dari kartu, dan yang kosong tampil sebagai kotak polos tanpa petunjuk. */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="time"], [type="month"], [type="datetime-local"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input::-webkit-date-and-time-value { min-height: 1.5em; text-align: left; }
+  input:is([type="date"], [type="time"])[value=""][aria-label]::before { content: attr(aria-label); color: var(--muted-foreground); }
 }

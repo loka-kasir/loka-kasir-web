@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, Store, Phone, MapPin, Lock } from 'lucide-react'
+import { Search, Plus, Store, Phone, Pin as MapPin, Lock } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -81,8 +81,8 @@ export default function OutletsPage() {
       label: t('labelOutlet'),
       render: (row: Outlet) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg flex items-center justify-center shrink-0">
-            <Store size={14} className="text-indigo-600 dark:text-indigo-400" />
+          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center shrink-0">
+            <Store size={14} className="text-primary" />
           </div>
           <p className="font-medium text-foreground">{row.name}</p>
         </div>
@@ -119,7 +119,7 @@ export default function OutletsPage() {
       render: (row: Outlet) => {
         const status = (row.subscription_status ?? 'inactive') as OutletSubscriptionStatus
         return (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col items-start gap-0.5">
             <Badge variant={subscriptionStatusVariant[status]}>{t(subscriptionStatusLabel[status])}</Badge>
             {row.subscription_end_date && (
               <span className="text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export default function OutletsPage() {
 
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 max-w-xs">
+            <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
@@ -161,6 +161,7 @@ export default function OutletsPage() {
                 className="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
+            <p className="text-sm text-muted-foreground ml-auto shrink-0">{t('totalColon')} <span className="font-semibold text-foreground">{totalOutlets}</span></p>
             {quotaFull ? (
               <button onClick={() => navigate('/membership')} title={t('outletUpgradeToAdd')}
                 className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 text-sm font-semibold rounded-xl hover:bg-amber-200 transition shrink-0 border border-amber-200 dark:border-amber-500/20">
@@ -171,7 +172,6 @@ export default function OutletsPage() {
                 <Plus size={14} /> {t('outletAdd')}
               </button>
             )}
-            <p className="text-sm text-muted-foreground shrink-0">{t('totalColon')} <span className="font-semibold text-foreground">{totalOutlets}</span></p>
           </div>
           <DataTable serverPaginated
             columns={columns as never[]}

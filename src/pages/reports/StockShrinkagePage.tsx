@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { PackageMinus, Boxes, UserX, Layers, Info } from 'lucide-react'
+import { BoxMinus as PackageMinus, Boxes, UserOff as UserX, Layers, Info } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { getStockShrinkageReport, type StockShrinkageRow } from '@/api/stock'
@@ -190,14 +190,14 @@ export default function StockShrinkagePage() {
             <table className="w-full">
               <thead className="bg-muted">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColProduct')}</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColOutlet')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColQty')}</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColValue')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColCount')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColGain')}</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColActors')}</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('shrinkColLast')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('shrinkColProduct')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('shrinkColOutlet')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('shrinkColQty')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('shrinkColValue')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('shrinkColCount')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('shrinkColGain')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('shrinkColActors')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('shrinkColLast')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

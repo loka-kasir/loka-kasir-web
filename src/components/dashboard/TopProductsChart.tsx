@@ -1,4 +1,4 @@
-import { Package } from 'lucide-react'
+import { Box as Package } from '@/components/icons/loka'
 import type { TopProduct } from '@/types'
 import { t } from '@/lib/i18n'
 import { formatQuantity } from '@/lib/money'

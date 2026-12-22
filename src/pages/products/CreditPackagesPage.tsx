@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash as Trash2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -34,8 +34,8 @@ export default function CreditPackagesPage({ kind }: { kind: CreditKind }) {
       <Header title={session ? t('cpSessionTitle') : t('cpTimeTitle')} subtitle={session ? t('cpSessionHint') : t('cpTimeHint')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-4">
         <button type="button" onClick={() => setEditing('new')}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Plus className="size-4" />{t('cpAdd')}</button>
-        <DataTable<CreditPackage>
+          className="ml-auto flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Plus className="size-4" />{t('cpAdd')}</button>
+        <DataTable<CreditPackage> framed
           loading={isLoading} error={isError} onRetry={() => void refetch()} data={data} emptyMessage={t('cpEmpty')} onRowClick={setEditing}
           columns={[
             { key: 'name', label: t('cpProduct'), render: r => toTitleCase(r.name) },
@@ -43,7 +43,7 @@ export default function CreditPackagesPage({ kind }: { kind: CreditKind }) {
             { key: 'amount', label: session ? t('cpSessionsCol') : t('cpMinutesCol'), render: r => amountLabel(r.amount) },
             { key: 'target', label: session ? t('cpService') : t('cpUnit'), render: r => toTitleCase(r.target_name) },
             { key: 'del', label: '', render: r => (
-              <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50"
+              <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                 onClick={e => { e.stopPropagation(); save.mutate({ productId: r.product_id, amount: 0, targetId: null }) }}><Trash2 className="size-4" /></button>
             ) },
           ]}

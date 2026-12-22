@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  CheckCircle2, Clock, AlertTriangle, ExternalLink, RefreshCw, CreditCard, Copy, Download,
-} from 'lucide-react'
+import { CheckCircle as CheckCircle2, Clock, AlertTriangle, External as ExternalLink, Refresh as RefreshCw, CreditCard, Copy, Download } from '@/components/icons/loka'
 import QRCode from 'qrcode'
 import Modal from '@/components/ui/Modal'
 import { getPaymentOrder } from '@/api/payment'
@@ -122,7 +120,7 @@ function VaBlock({ vaNumber }: { vaNumber: string }) {
     <div className="bg-muted border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{t('payVaNumber')}</p>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-lg font-bold tracking-wider text-foreground break-all">{vaNumber}</span>
+        <span className="font-mono text-lg font-semibold tracking-wider text-foreground break-all">{vaNumber}</span>
         <button
           type="button"
           onClick={copy}
@@ -242,7 +240,7 @@ export default function PaymentOrderModal({
             <CheckCircle2 size={36} className="text-green-500 dark:text-green-400" />
           </div>
           <div>
-            <p className="text-lg font-bold text-foreground">{t('payReceived')}</p>
+            <p className="text-lg font-semibold text-foreground">{t('payReceived')}</p>
             <p className="text-sm text-muted-foreground mt-1">
               {t('payConfirmedBody', { amount: displayAmountOf(order) })}
             </p>
@@ -261,7 +259,7 @@ export default function PaymentOrderModal({
             <AlertTriangle size={32} className="text-red-500 dark:text-red-400" />
           </div>
           <div>
-            <p className="text-lg font-bold text-foreground">{t('payOrderExpired')}</p>
+            <p className="text-lg font-semibold text-foreground">{t('payOrderExpired')}</p>
             <p className="text-sm text-muted-foreground mt-1">
               {t('payExpiredBody')}
             </p>
@@ -287,15 +285,15 @@ export default function PaymentOrderModal({
           <div className="bg-muted border border-border rounded-xl p-4 space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <CreditCard size={15} className="text-muted-foreground" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('payDetails')}</span>
+              <span className="text-xs font-semibold text-muted-foreground">{t('payDetails')}</span>
             </div>
             {((order.referral_discount ?? 0) + (order.referral_credit ?? 0)) > 0 && <>
               <div className="flex justify-between text-sm"><span>Sebelum potongan referral</span><span>{formatMoneyIn(order.amount + (order.referral_discount ?? 0) + (order.referral_credit ?? 0), 'IDR')}</span></div>
-              <div className="flex justify-between text-sm text-green-600"><span>{order.referral_discount ? 'Diskon pelanggan baru' : 'Saldo referral'}</span><span>−{formatMoneyIn((order.referral_discount ?? 0) + (order.referral_credit ?? 0), 'IDR')}</span></div>
+              <div className="flex justify-between text-sm text-green-700"><span>{order.referral_discount ? 'Diskon pelanggan baru' : 'Saldo referral'}</span><span>−{formatMoneyIn((order.referral_discount ?? 0) + (order.referral_credit ?? 0), 'IDR')}</span></div>
             </>}
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">{t('labelTotal')}</span>
-              <span className="font-bold text-foreground text-base">{displayAmountOf(order)}</span>
+              <span className="font-semibold text-foreground text-base">{displayAmountOf(order)}</span>
             </div>
             {/*
               Catatan ini wajib ada di mana pun nominal non-rupiah ditampilkan.
@@ -336,7 +334,7 @@ export default function PaymentOrderModal({
             <button
               onClick={openPaymentPage}
               disabled={!order.payment_url}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-muted text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-2"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-muted text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"
             >
               <ExternalLink size={15} />
               {t('payNow')}

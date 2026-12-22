@@ -145,15 +145,15 @@ export default function PublicUnitBookingPage() {
               return (
                 <button key={u.id} type="button" disabled={disabled} aria-pressed={active}
                   onClick={() => { setUnitId(u.id); setStart(null); setDuration(null) }}
-                  className={`text-left rounded-xl px-3 py-2.5 ring-1 transition disabled:opacity-50 ${
+                  className={`text-left rounded-xl px-2 py-2.5 ring-1 min-[360px]:px-3 transition disabled:opacity-50 ${
                     active ? 'bg-blue-50 ring-2 ring-blue-600' : 'bg-white ring-gray-200 hover:ring-blue-300'}`}>
-                  <span className="flex items-start gap-2">
+                  <span className="flex items-start gap-1.5 min-[360px]:gap-2">
                     <span className={`mt-0.5 w-4 h-4 shrink-0 rounded-full ring-2 flex items-center justify-center ${
                       active ? 'ring-blue-600 bg-blue-600' : 'ring-gray-300 bg-white'}`}>
                       {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-bold text-gray-900 break-words leading-snug">{u.name}</span>
+                      <span className="block text-sm font-semibold text-gray-900 break-words leading-snug">{u.name}</span>
                       {u.product ? (
                         <>
                           <span className="block text-xs text-gray-500 break-words">{u.product.name}</span>
@@ -185,7 +185,7 @@ export default function PublicUnitBookingPage() {
                     onClick={() => { setDate(d.date); setStart(null) }}
                     className={`shrink-0 w-[68px] py-2 rounded-xl ring-1 text-center transition ${
                       active ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-gray-800 ring-gray-200'}`}>
-                    <span className="block text-xs font-bold">{d.top}</span>
+                    <span className="block text-xs font-semibold">{d.top}</span>
                     <span className={`block text-[11px] ${active ? 'text-white/80' : 'text-gray-500'}`}>{d.bottom}</span>
                   </button>
                 )
@@ -266,7 +266,7 @@ export default function PublicUnitBookingPage() {
 
                 {submitError && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{submitError}</p>}
                 <button type="submit" disabled={!canSubmit}
-                  className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50 active:bg-blue-700">
+                  className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50 active:bg-blue-700">
                   {book.isPending ? t('unbSubmitting')
                     : payable && payNow ? t('unbSubmitPay', { amount: formatCurrency(price) }) : t('unbSubmit')}
                 </button>
@@ -292,7 +292,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   return (
     <div className="flex items-start justify-between gap-3">
       <dt className="text-gray-500 shrink-0">{label}</dt>
-      <dd className={`text-right break-words ${strong ? 'font-bold text-gray-900' : 'font-semibold text-gray-800'}`}>{value}</dd>
+      <dd className={`text-right break-words ${strong ? 'font-semibold text-gray-900' : 'font-semibold text-gray-800'}`}>{value}</dd>
     </div>
   )
 }

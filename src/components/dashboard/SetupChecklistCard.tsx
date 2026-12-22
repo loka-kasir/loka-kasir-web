@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Rocket, CheckCircle2, Circle, ChevronRight } from 'lucide-react'
+import { Rocket, CheckCircle as CheckCircle2, Circle, ChevronRight } from '@/components/icons/loka'
 import { getMyOutlets } from '@/api/outlets'
 import { getOnboardingProgress } from '@/api/onboarding'
 import { getEmployees } from '@/api/employees'
@@ -95,15 +95,15 @@ export default function SetupChecklistCard() {
     <div className="bg-card border border-blue-500/25 rounded-2xl p-4">
       <div className="flex items-center gap-2">
         <Rocket size={18} className="text-blue-600 dark:text-blue-400 shrink-0" />
-        <p className="flex-1 text-sm font-bold text-foreground">{t('setupTitle')}</p>
-        <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
+        <p className="flex-1 text-sm font-semibold text-foreground">{t('setupTitle')}</p>
+        <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
           {done}/{total}
         </span>
       </div>
 
       <div className="mt-2.5 h-1.5 rounded bg-blue-500/12 overflow-hidden">
         <div
-          className="h-full rounded bg-blue-600 dark:bg-blue-400 transition-all"
+          className="h-full rounded bg-blue-600 dark:bg-blue-400 transition-[width] motion-reduce:transition-none"
           style={{ width: `${(done / total) * 100}%` }}
         />
       </div>
@@ -118,7 +118,7 @@ export default function SetupChecklistCard() {
             className="w-full flex items-start gap-2.5 py-2 px-1 rounded-lg text-left transition enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-500/10 disabled:cursor-default"
           >
             {step.done ? (
-              <CheckCircle2 size={18} className="text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
+              <CheckCircle2 size={18} className="text-green-700 dark:text-green-400 shrink-0 mt-0.5" />
             ) : (
               <Circle size={18} className="text-muted-foreground shrink-0 mt-0.5" />
             )}

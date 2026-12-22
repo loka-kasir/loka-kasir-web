@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Minus, Plus, Search } from 'lucide-react'
+import { Minus, Plus, Search } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -110,8 +110,8 @@ export default function ConsignmentReturnFormModal({ outlet, consignors, initial
                 {visible.map((p) => {
                   const n = of(p)
                   return (
-                    <li key={p.id} className="flex items-center gap-2 px-3 py-2">
-                      <div className="min-w-0 flex-1">
+                    <li key={p.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                      <div className="min-w-0 flex-1 max-sm:basis-full">
                         <p className={`truncate text-sm ${n > 0 ? 'font-semibold text-foreground' : 'text-foreground'}`}>{p.name}</p>
                         <p className="text-xs text-muted-foreground">{t('csReturnStock', { n: p.stock })}{p.sku && ` · ${p.sku}`}</p>
                       </div>
@@ -120,7 +120,7 @@ export default function ConsignmentReturnFormModal({ outlet, consignors, initial
                       <input type="number" inputMode="numeric" min={0} max={p.stock} value={n} disabled={mut.isPending}
                         aria-label={`${t('labelQuantity')} ${p.name}`}
                         onChange={(e) => set(p, Number(e.target.value) || 0)}
-                        className="w-14 rounded-lg border border-border bg-card py-1.5 text-center text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        className="w-14 rounded-lg border border-border bg-card py-1.5 text-center text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500" />
                       <button type="button" aria-label={`${t('csQtyIncrease')} ${p.name}`} disabled={mut.isPending || n >= p.stock} onClick={() => set(p, n + 1)}
                         className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted disabled:opacity-40"><Plus size={14} /></button>
                       <button type="button" disabled={mut.isPending || n === p.stock} onClick={() => set(p, p.stock)}

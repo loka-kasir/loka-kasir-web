@@ -1,10 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  ShieldCheck, Plus, Settings2, Lock,
-  Users, ChevronRight,
-} from 'lucide-react'
+import { ShieldCheck, Plus, Sliders as Settings2, Lock, Users, ChevronRight } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -197,10 +194,10 @@ function PermissionModal({ role, onClose }: { role: Role; onClose: () => void })
                       ref={(el) => { if (el) el.indeterminate = !allChecked && someChecked }}
                       className="w-4 h-4 rounded border-border text-blue-600 dark:text-blue-400"
                     />
-                    <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                    <span className="text-xs font-semibold text-foreground">
                       {moduleLabels()[mod] ?? mod}
                     </span>
-                    <span className="ml-auto text-[10px] text-muted-foreground">
+                    <span className="ml-auto text-[11px] text-muted-foreground">
                       {perms.filter((p) => checked.has(p.id)).length}/{perms.length}
                     </span>
                   </label>
@@ -208,7 +205,7 @@ function PermissionModal({ role, onClose }: { role: Role; onClose: () => void })
                     {perms.map((p) => (
                       <label
                         key={p.id}
-                        className="flex items-start gap-3 px-4 py-2.5 hover:bg-blue-50/40 cursor-pointer transition"
+                        className="flex items-start gap-3 px-4 py-2.5 hover:bg-blue-50/40 dark:hover:bg-blue-500/10 cursor-pointer transition"
                       >
                         <input
                           type="checkbox"
@@ -289,7 +286,7 @@ function RoleCard({
         </div>
 
         {isSystem && (
-          <span className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted border border-border px-2 py-1 rounded-lg shrink-0">
+          <span className="flex items-center gap-1 text-[11px] text-muted-foreground bg-muted border border-border px-2 py-1 rounded-lg shrink-0">
             <Lock size={9} />
             {t('statusSystem')}
           </span>
@@ -406,13 +403,13 @@ export default function RbacPage() {
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {Array.from({ length: 7 }).map((_, i) => (
                 <div key={i} className="h-32 bg-muted rounded-2xl animate-pulse" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {systemRoles.map((role) => (
                 <RoleCard
                   key={role.id}
@@ -458,7 +455,7 @@ export default function RbacPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {customRoles.map((role) => (
                 <RoleCard
                   key={role.id}

@@ -2,7 +2,7 @@ import NumericInput from '@/components/ui/NumericInput'
 import Form from '@/components/ui/Form'
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Tag } from 'lucide-react'
+import { Plus, Tag } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import { DataTable } from '@/components/ui/Table'
@@ -412,7 +412,7 @@ export default function DiscountsTab() {
                 clearable={false}
               />
               {refOptions[form.scope].length === 0 ? (
-                <p className="mt-1 text-xs text-amber-600 dark:text-amber-500">
+                <p className="mt-1 text-xs text-amber-700 dark:text-amber-500">
                   {form.scope === 'variant'
                     ? t('discountNoVariants')
                     : t('discountNoTargets', {

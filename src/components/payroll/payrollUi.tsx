@@ -103,7 +103,7 @@ export function PayrollRow({ label, value, detail, note, negative, strong }: {
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <p className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{children}</p>
+  return <p className="mb-1 mt-4 text-[11px] font-semibold text-muted-foreground">{children}</p>
 }
 
 export function HintBox({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warning' }) {

@@ -101,7 +101,7 @@ function AttendanceForm({ data }: { data: AttendanceSettings }) {
         <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={geo} onChange={e => setGeo(e.target.checked)} />{t('attSetGeofence')}</label>
         <p className="text-xs text-muted-foreground">{t('attSetGeofenceHint')}</p>
         <label className="block text-xs font-semibold text-muted-foreground">{t('attSetRadius', { min: data.min_radius_meters, max: data.max_radius_meters })}
-          <NumericInput type="number" min={data.min_radius_meters} max={data.max_radius_meters} className={`${inputCls} mt-1 max-w-40`} value={radius} onChange={e => setRadius(Number(e.target.value))} />
+          <NumericInput type="number" min={data.min_radius_meters} max={data.max_radius_meters} className={`${inputCls} mt-1 block max-w-40`} value={radius} onChange={e => setRadius(Number(e.target.value))} />
         </label>
         {data.outlets.map(o => (
           <label key={o.id} className="block text-xs font-semibold text-muted-foreground">{o.name}

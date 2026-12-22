@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Info, Receipt, Truck, Wallet } from 'lucide-react'
+import { AlertTriangle, Info, Receipt, Truck, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
@@ -147,7 +147,7 @@ function SupplierPayableModal({ supplier, onClose }: { supplier: SupplierPayable
             <p className="text-sm font-semibold text-foreground mb-2">{t('htsOpenOrders')}</p>
             <div className="border border-border rounded-lg overflow-x-auto">
               <table className="responsive-table w-full min-w-[560px] text-sm">
-                <thead className="bg-muted text-muted-foreground text-xs uppercase">
+                <thead className="bg-muted text-muted-foreground text-xs">
                   <tr>
                     <th className="px-3 py-2 text-left">{t('pbrColPo')}</th>
                     <th className="px-3 py-2 text-left">{t('htsDueDate')}</th>
@@ -188,7 +188,7 @@ function SupplierPayableModal({ supplier, onClose }: { supplier: SupplierPayable
                       <p className="text-xs text-muted-foreground">{[formatDate(e.date), e.note].filter(Boolean).join(' · ')}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className={e.kind === 'receipt' ? 'font-semibold text-foreground' : 'font-semibold text-green-600 dark:text-green-400'}>
+                      <p className={e.kind === 'receipt' ? 'font-semibold text-foreground' : 'font-semibold text-green-700 dark:text-green-400'}>
                         {e.kind === 'receipt' ? '+' : '−'}{formatCurrency(e.amount)}
                       </p>
                       <p className="text-xs text-muted-foreground">{formatCurrency(e.balance)}</p>

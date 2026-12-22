@@ -1,6 +1,6 @@
 import { Component } from 'react'
 import type { ReactNode, ErrorInfo } from 'react'
-import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Refresh as RefreshCw } from '@/components/icons/loka'
 import { isChunkLoadError, clearStaleChunkFlag } from '@/lib/lazyWithRetry'
 import { t } from '@/lib/i18n'
 
@@ -49,14 +49,16 @@ export default class ErrorBoundary extends Component<Props, State> {
         <div>
           <p className="font-semibold text-foreground">{t('errorOccurred')}</p>
           <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-            {this.state.error?.message ?? t('errorPageUnavailable')}
+            {t('errorPageUnavailable')}
           </p>
           {/* Alamat halaman ikut ditampilkan karena pesan React versi produksi
               sudah dipendekkan sampai tidak menyebut apa pun yang bisa dicari.
+              Pesan teknisnya di baris kecil: berguna untuk tim, bukan pengguna.
               Tanpa ini, tangkapan layar dari pengguna tidak memberi tahu halaman
               mana yang gagal. */}
           <p className="text-xs text-muted-foreground/70 mt-2 font-mono break-all">
             {window.location.pathname}
+            {this.state.error?.message && <><br />{this.state.error.message}</>}
           </p>
         </div>
         <button

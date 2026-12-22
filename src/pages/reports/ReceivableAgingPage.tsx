@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck, CalendarX, Info, Wallet } from 'lucide-react'
+import { CalendarCheck, CalendarX, Info, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -139,7 +139,7 @@ export default function ReceivableAgingPage() {
               className="flex-1 min-w-[12rem] px-3 py-2 text-sm border border-border rounded-lg bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <ExportMenu rows={handleExport} filename="umur-piutang" title={t('navReceivableAging')} disabled={!rows.length} />
           </div>
-          <DataTable columns={columns as never[]} data={rows as never[]} loading={isLoading} error={error} onRetry={refetch}
+          <DataTable searchable={false} columns={columns as never[]} data={rows as never[]} loading={isLoading} error={error} onRetry={refetch}
             onRowClick={(row: AgingCustomer) => { if (row.customer_id) setLedgerOf(row) }}
             emptySlot={<EmptyState icon={<Wallet size={26} />} title={(data?.customers.length ?? 0) > 0 ? t('ragNoMatch') : t('ragEmpty')} />} />
         </div>

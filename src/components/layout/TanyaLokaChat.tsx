@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Send } from 'lucide-react'
+import { Send } from '@/components/icons/loka'
 
 import { askTanyaLoka, getTanyaLokaQuota, TanyaLokaError, type TanyaLokaAudience, type TanyaLokaQuota, type TanyaLokaTurn } from '@/api/tanyaLoka'
 import { Button } from '@/components/ui/button'
@@ -147,7 +147,7 @@ export default function TanyaLokaChat({ open, audience = 'owner' }: { open: bool
             ) : turn.content ? <AnswerText text={turn.content} /> : (
               <p role="status" className="flex h-5 items-center gap-1.5">
                 <span className="sr-only">{t('supportChatTyping')}</span>
-                {[0, 150, 300].map(delay => <span key={delay} aria-hidden className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce" style={{ animationDelay: `${delay}ms` }} />)}
+                {[0, 150, 300].map(delay => <span key={delay} aria-hidden className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse" style={{ animationDelay: `${delay}ms` }} />)}
               </p>
             )}
           </div>

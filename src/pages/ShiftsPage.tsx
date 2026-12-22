@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Clock, Plus } from 'lucide-react'
+import { Clock, Plus } from '@/components/icons/loka'
 import { ActionButton, EditButton, DeleteButton } from '@/components/ui/RowActions'
 import EmptyState from '@/components/ui/EmptyState'
 import toast from 'react-hot-toast'
@@ -243,7 +243,7 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
       render: (row: ShiftSchedule) => (
         <span className="text-sm text-foreground font-mono">
           {formatTime(row.start_hour, row.start_minute)} → {formatTime(row.end_hour, row.end_minute)}
-          {row.is_next_day && <span className="ml-1 text-xs text-amber-500 dark:text-amber-400">{t('shiftNextDay')}</span>}
+          {row.is_next_day && <span className="ml-1 text-xs text-amber-700 dark:text-amber-400">{t('shiftNextDay')}</span>}
         </span>
       ),
     },
@@ -311,11 +311,13 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
               <option value="open">{t('shiftOpen')}</option>
               <option value="closed">{t('shiftClosed')}</option>
             </select>
-            <input type="date" value={shiftFrom} max={shiftTo || undefined} onChange={e => { setShiftFrom(e.target.value); setShiftsPage(1) }} aria-label={t('shiftOpenedAt')}
-              className="h-9 rounded-xl border border-border bg-card px-3 text-sm" />
-            <span className="text-xs text-muted-foreground">–</span>
-            <input type="date" value={shiftTo} min={shiftFrom || undefined} onChange={e => { setShiftTo(e.target.value); setShiftsPage(1) }} aria-label={t('shiftClosedAt')}
-              className="h-9 rounded-xl border border-border bg-card px-3 text-sm" />
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <input type="date" value={shiftFrom} max={shiftTo || undefined} onChange={e => { setShiftFrom(e.target.value); setShiftsPage(1) }} aria-label={t('shiftOpenedAt')}
+                className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm sm:flex-none" />
+              <span className="text-xs text-muted-foreground">–</span>
+              <input type="date" value={shiftTo} min={shiftFrom || undefined} onChange={e => { setShiftTo(e.target.value); setShiftsPage(1) }} aria-label={t('shiftClosedAt')}
+                className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm sm:flex-none" />
+            </div>
           </div>
           <DataTable serverPaginated
             columns={shiftColumns as never[]}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { PackageCheck, ChevronRight } from 'lucide-react'
+import { BoxCheck as PackageCheck, ChevronRight } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import { getConsignmentSales, type ConsignmentSales } from '@/api/suppliers'
 import { formatCurrency } from '@/lib/utils'
@@ -55,9 +55,9 @@ export default function ConsignmentSalesPanel({ outletId }: { outletId?: string 
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-muted text-muted-foreground text-xs uppercase">
+          <thead className="bg-muted text-muted-foreground text-xs">
             <tr>
-              <th className="px-4 py-2.5 text-left">{t('csConsignor')}</th>
+              <th className="min-w-36 px-4 py-2.5 text-left">{t('csConsignor')}</th>
               <th className="px-4 py-2.5 text-right">{t('csSold')}</th>
               <th className="px-4 py-2.5 text-right">{t('csRevenue')}</th>
               <th className="px-4 py-2.5 text-right">{t('csOwed')}</th>
@@ -83,8 +83,8 @@ export default function ConsignmentSalesPanel({ outletId }: { outletId?: string 
                   <td className="px-4 py-2.5 text-right text-foreground">{qtyText(r.quantity)}</td>
                   <td className="px-4 py-2.5 text-right text-muted-foreground">{formatCurrency(r.revenue)}</td>
                   <td className="px-4 py-2.5 text-right font-semibold text-foreground">{formatCurrency(r.owed)}</td>
-                  <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400">{formatCurrency(r.profit)}</td>
-                  <td className={`px-4 py-2.5 text-right font-semibold ${r.unsettled > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>
+                  <td className="px-4 py-2.5 text-right text-green-700 dark:text-green-400">{formatCurrency(r.profit)}</td>
+                  <td className={`px-4 py-2.5 text-right font-semibold ${r.unsettled > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>
                     {formatCurrency(r.unsettled)}
                   </td>
                   <td className="px-4 py-2.5 text-right"><ChevronRight size={14} className="inline text-muted-foreground" /></td>
@@ -154,7 +154,7 @@ export function ConsignmentSalesModal({ supplierId, supplierName, outletId, init
         </div>
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground text-xs uppercase">
+            <thead className="bg-muted text-muted-foreground text-xs">
               <tr>
                 <th className="px-3 py-2 text-left">{t('csProduct')}</th>
                 <th className="px-3 py-2 text-right">{t('csSold')}</th>
@@ -174,7 +174,7 @@ export function ConsignmentSalesModal({ supplierId, supplierName, outletId, init
                   <td className="px-3 py-2 text-right">{qtyText(p.quantity)}</td>
                   <td className="px-3 py-2 text-right text-muted-foreground">{formatCurrency(p.revenue)}</td>
                   <td className="px-3 py-2 text-right font-semibold">{formatCurrency(p.owed)}</td>
-                  <td className="px-3 py-2 text-right text-green-600 dark:text-green-400">{formatCurrency(p.profit)}</td>
+                  <td className="px-3 py-2 text-right text-green-700 dark:text-green-400">{formatCurrency(p.profit)}</td>
                 </tr>
               ))}
             </tbody>
@@ -192,7 +192,7 @@ export function ConsignmentSalesModal({ supplierId, supplierName, outletId, init
           </table>
         </div>
         {total && (
-          <p className={`text-sm font-semibold ${total.unsettled > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>
+          <p className={`text-sm font-semibold ${total.unsettled > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>
             {t('csUnsettledLine', { amount: formatCurrency(total.unsettled) })}
           </p>
         )}

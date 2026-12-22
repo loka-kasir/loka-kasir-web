@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
-import { BadgePercent, DollarSign, Info, Landmark, Receipt } from 'lucide-react'
+import { BadgePercent, Money as DollarSign, Info, Bank as Landmark, Receipt } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { DataTable } from '@/components/ui/Table'
@@ -13,7 +13,7 @@ import {
 } from '@/api/salesReports'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
-import { formatQuantity } from '@/lib/money'
+import { formatQuantity, formatPercent } from '@/lib/money'
 import { businessTodayISO, isReportDate } from '@/lib/reportRange'
 import { activeLocale, t } from '@/lib/i18n'
 import { useAuthStore } from '@/store/authStore'
@@ -74,7 +74,7 @@ function salesSummaryRowLabel(group: SalesSummaryGroup, row: Pick<SalesSummaryRo
   return t(NONE_LABEL[group])
 }
 
-const pct = (value: number) => `${value.toFixed(1)}%`
+const pct = (value: number) => formatPercent(value)
 
 const ITEM_TYPE_LABEL: Record<string, MessageKey> = {
   PRODUCT: 'sicTypeProduct',
@@ -260,7 +260,7 @@ export default function SalesSummaryPage() {
               <span className="text-muted-foreground">
                 {t('ssmColRevenue')}: <span className="font-semibold text-foreground">{formatCurrency(totals.revenue)}</span>
                 {' · '}
-                {t('ssmColTotal')}: <span className="font-bold text-blue-600 dark:text-blue-400">{formatCurrency(totals.total)}</span>
+                {t('ssmColTotal')}: <span className="font-semibold text-blue-600 dark:text-blue-400">{formatCurrency(totals.total)}</span>
               </span>
             </div>
           )}

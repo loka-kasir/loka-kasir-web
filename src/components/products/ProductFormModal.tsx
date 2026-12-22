@@ -7,10 +7,10 @@ import Form from '@/components/ui/Form'
  */
 import { useState, useRef, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  ImagePlus, X, RefreshCw, Plus, ChevronDown, ChevronUp, Layers } from 'lucide-react'
+import { AddPhoto as ImagePlus, X, Refresh as RefreshCw, Plus, ChevronDown, ChevronUp, Layers } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
+import Switch from '@/components/ui/Switch'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { DeleteButton } from '@/components/ui/RowActions'
 import ImageCropModal from '@/components/ui/ImageCropModal'
@@ -164,14 +164,24 @@ function buildVariantRows(types: VariantType[], existing: VariantRow[]): Variant
 // ─── Sub-components ────────────────────────────────────────────────────────
 
 function TabBar({ tabs, active, onChange }: { tabs: string[]; active: number; onChange: (i: number) => void }) {
+  const bar = useRef<HTMLDivElement>(null)
+  // Di ponsel tidak semua tab muat: geser baris supaya tab aktif terlihat
+  // (scrollLeft saja, supaya isi formulir tidak ikut bergulir).
+  useEffect(() => {
+    const tab = bar.current?.children[active]
+    if (!bar.current || !tab) return
+    const box = bar.current.getBoundingClientRect()
+    const rect = tab.getBoundingClientRect()
+    bar.current.scrollLeft += rect.left + rect.width / 2 - (box.left + box.width / 2)
+  }, [active])
   return (
-    <div className="flex overflow-x-auto border-b border-border mb-6 -mx-1">
+    <div ref={bar} className="flex overflow-x-auto border-b border-border mb-6 -mx-1">
       {tabs.map((t, i) => (
         <button
           key={t}
           type="button"
           onClick={() => onChange(i)}
-          className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition border-b-2 -mb-px mx-1 ${
+          className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition border-b-2 mx-1 focus-visible:outline-none focus-visible:bg-muted ${
             active === i
               ? 'border-blue-600 text-blue-600 dark:text-blue-400'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -217,13 +227,7 @@ function Toggle({ checked, onChange, label, hint }: {
 }) {
   return (
     <label className="flex items-start gap-3 cursor-pointer select-none">
-      <button
-        type="button"
-        onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 w-10 h-5 rounded-full transition-colors shrink-0 ${checked ? 'bg-blue-600' : 'bg-muted'}`}
-      >
-        <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-card rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
-      </button>
+      <Switch size="sm" className="mt-0.5" checked={checked} onChange={onChange} label={label} />
       <div>
         <p className="text-sm text-foreground">{label}</p>
         {hint && <p className="text-xs text-muted-foreground mt-0.5">{hint}</p>}
@@ -951,7 +955,7 @@ export default function ProductFormModal({
                   ))}
                 </div>
                 {selectedOutletIds.length === 0 && (
-                  <p className="text-xs text-amber-500 dark:text-amber-400 mt-1.5">{t('productPickOneOutlet')}</p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-1.5">{t('productPickOneOutlet')}</p>
                 )}
               </div>
             )}
@@ -967,7 +971,7 @@ export default function ProductFormModal({
             {/* Variant builder */}
             {hasVariant && (
               <div className="border border-border rounded-xl p-4 space-y-4 bg-muted">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('productVariantType')}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t('productVariantType')}</p>
                 {variantTypes.map((vt, ti) => (
                   <div key={ti} className="space-y-2">
                     <div className="flex items-center gap-2">
@@ -1008,7 +1012,7 @@ export default function ProductFormModal({
                 {/* Generated variant matrix */}
                 {variantRows.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                    <p className="text-xs font-semibold text-muted-foreground mb-2">
                       Kombinasi Varian ({variantRows.length})
                     </p>
                     <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1">
@@ -1026,7 +1030,7 @@ export default function ProductFormModal({
                               className="w-full px-3 py-2 text-sm font-semibold border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
                             {vr.id && (
-                              <p className="mt-1 text-[10px] leading-tight text-muted-foreground">
+                              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">
                                 {t('productVariantRenameKeepsStock')}
                               </p>
                             )}
@@ -1165,7 +1169,7 @@ export default function ProductFormModal({
 
                 {perOutletPrice && outlets.length > 0 && (
                   <div className="border border-border rounded-xl overflow-hidden">
-                    <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_120px_120px] gap-3 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_120px_120px] gap-3 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                       <span>{t('labelOutlet')}</span><span>{t('productPriceHintCost')}</span><span>{t('productPriceHintSell')}</span>
                     </div>
                     {outletPrices
@@ -1198,7 +1202,7 @@ export default function ProductFormModal({
             )}
 
             {hasVariant && (
-              <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 px-4 py-3 text-sm text-blue-700 dark:text-blue-400">
+              <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 px-4 py-3 text-sm text-blue-700 dark:text-blue-400">
                 {t('productVariantPriceHint')}
               </div>
             )}
@@ -1342,7 +1346,7 @@ export default function ProductFormModal({
 
                 {trackStock && perOutletStock && outlets.length > 0 && (
                   <div className="border border-border rounded-xl overflow-hidden">
-                    <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_110px_110px] gap-3 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_110px_110px] gap-3 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                       <span>{t('labelOutlet')}</span>
                       <span>{t('productInitialStock')}{measuredStock ? ` (${weightLabel})` : ''}</span>
                       <span>{t('productMinStock')}{measuredStock ? ` (${weightLabel})` : ''}</span>
@@ -1377,7 +1381,7 @@ export default function ProductFormModal({
             )}
 
             {hasVariant && (
-              <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 px-4 py-3 text-sm text-blue-700 dark:text-blue-400">
+              <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 px-4 py-3 text-sm text-blue-700 dark:text-blue-400">
                 {t('productVariantStockNote', { menu: t('productOutletStock') })}
               </div>
             )}
@@ -1423,7 +1427,7 @@ export default function ProductFormModal({
             </div>
 
             <div className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('productKitchen')}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{t('productKitchen')}</p>
               <Toggle checked={isCookable} onChange={setIsCookable} label={t('productNeedsCooking')}
                 hint={t('productNeedsCookingHint')} />
               <Toggle checked={excludeFromStaffSales} onChange={setExcludeFromStaffSales} label={t('productExcludeStaffSales')}
@@ -1466,7 +1470,7 @@ export default function ProductFormModal({
                 dan isian nilainya bergantung pada pilihan ini. */}
             <div className="space-y-3">
               <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('productCommissionSection')}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t('productCommissionSection')}</p>
                 <p className="text-xs text-muted-foreground mt-1">{t('productCommissionHint')}</p>
               </div>
               <div className="inline-flex flex-wrap rounded-xl border border-border p-0.5">
@@ -1504,7 +1508,7 @@ export default function ProductFormModal({
 
             {showPharmacyFields && (
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {t('pharmSection')}
                 </p>
 
@@ -1535,7 +1539,7 @@ export default function ProductFormModal({
                     })}
                   </div>
                   {drugClassRequiresPrescription(drugClass) && (
-                    <p className="mt-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
+                    <p className="mt-2 rounded-lg border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-800 dark:text-red-300">
                       {t('pharmPrescriptionWarning')}
                     </p>
                   )}
@@ -1572,7 +1576,7 @@ export default function ProductFormModal({
             )}
 
             <div className="space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('labelStatus')}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{t('labelStatus')}</p>
               <Toggle checked={isActive} onChange={setIsActive} label={t('statusActive')}
                 hint={t('productActiveHint')} />
               <Toggle checked={isAvailable} onChange={setIsAvailable} label={t('labelAvailable')}

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { QrCode, Landmark, Wallet, ArrowRight } from 'lucide-react'
+import { Qr as QrCode, Bank as Landmark, Wallet, ArrowRight } from '@/components/icons/loka'
 import StatCard from '@/components/ui/StatCard'
 import { getPaymentMethodReport, type PaymentMethodReport } from '@/api/transactions'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
-import { formatQuantity } from '@/lib/money'
+import { formatQuantity, activeMoney } from '@/lib/money'
 import ExportMenu from '@/components/ui/ExportMenu'
 
 type MethodChoice = '' | 'QRIS' | 'TRANSFER'
@@ -138,10 +138,10 @@ export default function NonCashPaymentReport({ outletId, startDate, endDate }: {
           <table className="w-full">
             <thead className="bg-muted">
               <tr>
-                <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground uppercase">{t('labelDate')}</th>
-                <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground uppercase">{t('payMethodColumn')}</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground uppercase">{t('payReportTxCount')}</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground uppercase">{t('labelTotal')}</th>
+                <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">{t('labelDate')}</th>
+                <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">{t('payMethodColumn')}</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">{t('payReportTxCount')}</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">{t('labelTotal')}</th>
                 <th className="px-4 py-2.5" />
               </tr>
             </thead>
@@ -159,8 +159,8 @@ export default function NonCashPaymentReport({ outletId, startDate, endDate }: {
               ) : (
                 daily.map((d) => (
                   <tr key={`${d.date}-${d.code}`} className="hover:bg-muted transition-colors">
-                    <td className="px-4 py-2.5 text-sm text-foreground">
-                      {new Date(`${d.date}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                    <td className="whitespace-nowrap px-4 py-2.5 text-sm text-foreground">
+                      {new Date(`${d.date}T00:00:00`).toLocaleDateString(activeMoney().intlLocale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-4 py-2.5 text-sm text-foreground">{methodLabel(d.code)}</td>
                     <td className="px-4 py-2.5 text-sm text-muted-foreground text-right">{formatQuantity(d.transaction_count)}</td>

@@ -1,6 +1,6 @@
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LogOut, Moon, Sun } from 'lucide-react'
+import { Logout as LogOut, Moon, Sun } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/button'
 import Modal from '@/components/ui/Modal'

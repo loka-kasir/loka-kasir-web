@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Info, Printer } from 'lucide-react'
+import { AlertTriangle, Info, Printer } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import Switch from '@/components/ui/Switch'
@@ -55,12 +55,12 @@ function TrialBalanceTable({ tb, onRowClick, print }: { tb: AccTrialBalance; onR
       <tbody>
         {groups.map(group => [
           <tr key={`h-${group.type}`} className={cn('border-t', border)}>
-            <td colSpan={7} className="px-3 pt-3 pb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{typeLabel(group.type)}</td>
+            <td colSpan={7} className="px-3 pt-3 pb-1 text-xs font-semibold text-muted-foreground">{typeLabel(group.type)}</td>
           </tr>,
           ...group.rows.map(row => (
             <tr key={row.account_id} onClick={!print && onRowClick ? () => onRowClick(row.account_id) : undefined}
               className={cn(!print && onRowClick && 'cursor-pointer hover:bg-muted/40')}>
-              <td className="px-3 py-2"><span className="mr-2 font-mono text-xs text-muted-foreground">{row.code}</span>{row.name}</td>
+              <td className="px-3 py-2"><span className="mr-2 whitespace-nowrap font-mono text-xs text-muted-foreground">{row.code}</span>{row.name}</td>
               <AmountCells a={row} />
             </tr>
           )),
@@ -70,7 +70,7 @@ function TrialBalanceTable({ tb, onRowClick, print }: { tb: AccTrialBalance; onR
           </tr>,
         ])}
         <tr className={cn('border-t-2', border, !print && 'bg-muted/40')}>
-          <td className="px-3 py-2 font-bold">{t('exportTotalRow')}</td>
+          <td className="px-3 py-2 font-semibold">{t('exportTotalRow')}</td>
           <AmountCells a={tb.totals} strong />
         </tr>
       </tbody>
@@ -121,7 +121,7 @@ export default function TrialBalancePage() {
 
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-foreground min-w-0 flex-1">{period}</p>
+            <p className="text-sm font-semibold text-foreground min-w-0 flex-1 max-sm:basis-full">{period}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setPrinting(true)} disabled={!tb} className={exportButtonClass}><Printer size={14} /> {t('actionPrint')}</button>
               <ExportMenu rows={() => tb ? trialBalanceCsvRows(tb) : []} filename={`neraca-saldo-${range.from}-${range.to}`} title={t('navAccTrialBalance')} subtitle={`${range.from} – ${range.to}`} withTotal={false} disabled={!tb?.rows.length} />

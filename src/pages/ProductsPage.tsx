@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useOutletStore } from '@/store/outletStore'
 import { useAuthStore } from '@/store/authStore'
-import { Search, CircleCheck, CircleOff, Upload, Download, Plus, Barcode, Trash2, Library } from 'lucide-react'
+import { Box, Search, CheckCircle as CircleCheck, Block as CircleOff, Upload, Download, Plus, Barcode, Trash as Trash2, Books as Library } from '@/components/icons/loka'
 import Switch from '@/components/ui/Switch'
 import { ActionButton, EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
@@ -17,7 +17,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import ExtrasTab from './library/ExtrasTab'
 import ProductFormModal from '@/components/products/ProductFormModal'
 import BarcodePrintModal from '@/components/products/BarcodePrintModal'
-import { IconProduct } from '@/components/icons/LokaIcons'
 import {
   getProducts, setProductActive, setProductAvailable, deleteProduct, exportProductsCSV,
 } from '@/api/products'
@@ -248,13 +247,13 @@ export default function ProductsPage() {
             <img src={row.image} className="w-8 h-8 shrink-0 rounded-lg object-cover" alt="" />
           ) : (
             <div className="w-8 h-8 shrink-0 bg-muted rounded-lg flex items-center justify-center">
-              <IconProduct size={14} className="text-muted-foreground" />
+              <Box size={14} className="text-muted-foreground" />
             </div>
           )}
           <div className="min-w-0">
             <p className="font-medium text-foreground capitalize">{row.name}</p>
             <p className="text-xs text-muted-foreground">
-              {row.sku || '-'} {row.is_consignment && <Badge variant="yellow">Titipan</Badge>}
+              {row.sku} {row.is_consignment && <Badge variant="yellow">Titipan</Badge>}
               {(row.modifier_groups?.length ?? 0) > 0 && (
                 <Badge variant="blue" title={row.modifier_groups!.map(g => g.name).join(', ')}>
                   {t('productExtrasBadge', { count: row.modifier_groups!.length })}
@@ -353,7 +352,7 @@ export default function ProductsPage() {
               aria-pressed={tab === key}
               onClick={() => setTab(key)}
               className={cn(
-                'px-4 py-2 rounded-lg text-sm font-medium transition-all',
+                'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
                 tab === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -403,7 +402,7 @@ export default function ProductsPage() {
                   <button
                     onClick={() => setShowBarcodeModal(true)}
                     disabled={bulkBusy}
-                    className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
                   >
                     <Barcode size={14} />
                     {t('labelBarcode')}

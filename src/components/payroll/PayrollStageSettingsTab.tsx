@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from '@/components/icons/loka'
 import NumericInput from '@/components/ui/NumericInput'
 import QueryErrorState from '@/components/ui/QueryErrorState'
 import { Button } from '@/components/ui/button'
@@ -97,7 +97,7 @@ function StageSettingsForm({ initial }: { initial: PayrollStageSetting }) {
         <FieldLabel hint={t('payrollStageCountHint')}>{t('payrollStageCountLabel')}</FieldLabel>
         <div className="flex items-center gap-3">
           <Button type="button" variant="outline" size="icon" aria-label={t('payrollStageDecrease')} disabled={count <= min} onClick={() => changeCount(count - 1)}><Minus /></Button>
-          <span className="w-8 text-center text-xl font-bold tabular-nums text-foreground" aria-live="polite">{count}</span>
+          <span className="w-8 text-center text-xl font-semibold tabular-nums text-foreground" aria-live="polite">{count}</span>
           <Button type="button" variant="outline" size="icon" aria-label={t('payrollStageIncrease')} disabled={count >= max} onClick={() => changeCount(count + 1)}><Plus /></Button>
         </div>
       </div>

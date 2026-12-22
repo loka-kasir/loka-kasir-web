@@ -21,7 +21,7 @@ export default function GymPlansPage() {
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
       <Header title={t('gmPlans')} subtitle={t('gmPlansHint')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6">
-        <DataTable<MemberPlan>
+        <DataTable<MemberPlan> framed
           loading={isLoading} error={isError} onRetry={() => void refetch()}
           data={data} emptyMessage={t('gmNoPlans')} onRowClick={setEditing}
           columns={[

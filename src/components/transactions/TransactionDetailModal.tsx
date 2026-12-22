@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Utensils, CreditCard, RotateCcw, XCircle, Trash2 } from 'lucide-react'
+import { Utensils, CreditCard, Replay as RotateCcw, XCircle, Trash as Trash2 } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Badge from '@/components/ui/Badge'
 import { getTransactionById } from '@/api/transactions'
@@ -84,7 +84,7 @@ export default function TransactionDetailModal({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xl font-bold font-mono">#{tx.bill_number}</p>
+              <p className="text-xl font-semibold font-mono">#{tx.bill_number}</p>
               <p className="text-sm text-muted-foreground">{formatDateTime(tx.created_at)}</p>
             </div>
             {statusBadge(tx)}
@@ -119,7 +119,7 @@ export default function TransactionDetailModal({
           <div className="border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 bg-muted flex items-center gap-2">
               <Utensils size={12} className="text-muted-foreground" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase">{t('txItems')}</span>
+              <span className="text-xs font-semibold text-muted-foreground">{t('txItems')}</span>
             </div>
             {tx.items?.map((item, i) => (
               <div key={item.id ?? i} className="px-4 py-3 flex items-start justify-between border-t border-border text-sm gap-3">
@@ -159,7 +159,7 @@ export default function TransactionDetailModal({
           {!!tx.field_values?.length && (
             <div className="border border-border rounded-xl overflow-hidden">
               <div className="px-4 py-2.5 bg-muted">
-                <span className="text-xs font-semibold text-muted-foreground uppercase">{t('txFieldValues')}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{t('txFieldValues')}</span>
               </div>
               {tx.field_values.map((f) => (
                 <div key={f.field_key} className="px-4 py-2.5 flex items-start justify-between border-t border-border text-sm gap-3">
@@ -218,7 +218,7 @@ export default function TransactionDetailModal({
                 <span>{formatCurrency(tx.rounding)}</span>
               </div>
             )}
-            <div className="flex justify-between font-bold text-foreground text-base pt-2 border-t border-border">
+            <div className="flex justify-between font-semibold text-foreground text-base pt-2 border-t border-border">
               <span>{t('labelTotal')}</span>
               <span>{formatCurrency(tx.final_price)}</span>
             </div>
@@ -255,7 +255,7 @@ export default function TransactionDetailModal({
             <div className="border border-border rounded-xl overflow-hidden">
               <div className="px-4 py-2.5 bg-muted flex items-center gap-2">
                 <CreditCard size={12} className="text-muted-foreground" />
-                <span className="text-xs font-semibold text-muted-foreground uppercase">{t('txPaymentBreakdown')}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{t('txPaymentBreakdown')}</span>
               </div>
               {tx.payments.map((p) => (
                 <div key={p.id} className="px-4 py-2.5 flex items-center justify-between border-t border-border text-sm">
@@ -276,14 +276,14 @@ export default function TransactionDetailModal({
             <div className="flex gap-3">
               <button
                 onClick={() => onRefund(tx.transaction_id)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 border border-yellow-200 dark:border-yellow-500/20 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-500/10 text-sm font-medium rounded-xl transition"
+                className="flex-auto whitespace-nowrap px-3 flex items-center justify-center gap-2 py-2.5 border border-yellow-200 dark:border-yellow-500/20 text-yellow-700 dark:text-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-500/10 text-sm font-medium rounded-xl transition"
               >
                 <RotateCcw size={15} />
                 {t('txRefundAction')}
               </button>
               <button
                 onClick={() => onCancel(tx.transaction_id)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 text-sm font-medium rounded-xl transition"
+                className="flex-auto whitespace-nowrap px-3 flex items-center justify-center gap-2 py-2.5 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 text-sm font-medium rounded-xl transition"
               >
                 <XCircle size={15} />
                 {t('actionCancelOrder')}

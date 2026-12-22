@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, Search, Check } from 'lucide-react'
+import { ChevronDown, Search, Check } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 

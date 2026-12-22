@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronUp } from '@/components/icons/loka'
 import { getLowStockRawMaterials } from '@/api/rawMaterials'
 import { formatQuantity } from '@/lib/money'
 import { t } from '@/lib/i18n'
@@ -30,9 +30,9 @@ export default function LowStockAlert() {
           <span>{t('lowStockCount', { count: items.length })}</span>
         </div>
         {expanded ? (
-          <ChevronUp size={16} className="text-amber-600 dark:text-amber-400" />
+          <ChevronUp size={16} className="text-amber-700 dark:text-amber-400" />
         ) : (
-          <ChevronDown size={16} className="text-amber-600 dark:text-amber-400" />
+          <ChevronDown size={16} className="text-amber-700 dark:text-amber-400" />
         )}
       </button>
 

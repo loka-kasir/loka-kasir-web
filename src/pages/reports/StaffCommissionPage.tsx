@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BadgePercent, Info, ShoppingBag, Users } from 'lucide-react'
+import { BadgePercent, Info, Bag as ShoppingBag, Users } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import StatCard from '@/components/ui/StatCard'
@@ -157,7 +157,7 @@ export default function StaffCommissionPage() {
     { key: 'lines', label: t('scmColLines'), className: 'text-right', render: (r: StaffCommissionRow) => <span className="text-sm text-muted-foreground">{formatQuantity(r.lines)}</span> },
     { key: 'quantity', label: t('scmColQty'), className: 'text-right', render: (r: StaffCommissionRow) => <span className="text-sm text-muted-foreground">{formatQuantity(r.quantity)}</span> },
     { key: 'sales', label: t('scmColSales'), className: 'text-right', render: (r: StaffCommissionRow) => <span className="text-sm text-foreground">{formatCurrency(r.sales)}</span> },
-    { key: 'commission', label: t('scmColCommission'), className: 'text-right', render: (r: StaffCommissionRow) => <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{formatCurrency(r.commission)}</span> },
+    { key: 'commission', label: t('scmColCommission'), className: 'text-right', render: (r: StaffCommissionRow) => <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">{formatCurrency(r.commission)}</span> },
   ]
 
   return (
@@ -236,7 +236,7 @@ export default function StaffCommissionPage() {
               <span className="text-muted-foreground">
                 {t('scmColSales')}: <span className="font-semibold text-foreground">{formatCurrency(data?.total_sales ?? 0)}</span>
                 {' · '}
-                {t('scmColCommission')}: <span className="font-bold text-blue-600 dark:text-blue-400">{formatCurrency(data?.total_commission ?? 0)}</span>
+                {t('scmColCommission')}: <span className="font-semibold text-blue-600 dark:text-blue-400">{formatCurrency(data?.total_commission ?? 0)}</span>
               </span>
             </div>
           )}

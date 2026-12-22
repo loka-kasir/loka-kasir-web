@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { TrendingUp, ShoppingCart, DollarSign, Percent, MinusCircle, Activity, Settings, AlertCircle } from 'lucide-react'
+import { TrendingUp, Cart as ShoppingCart, Money as DollarSign, Percent, MinusCircle, Pulse as Activity, Settings, AlertCircle } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -11,7 +11,7 @@ import { getProfitabilityReport } from '@/api/profitability'
 import { getBusinessOpex } from '@/api/businessOpex'
 import { formatCurrency } from '@/lib/utils'
 import type { ProductProfitability, BusinessOpex } from '@/types'
-import { formatNumber, formatStockQuantity } from '@/lib/money'
+import { formatNumber, formatStockQuantity, formatPercent } from '@/lib/money'
 import { t } from '@/lib/i18n'
 import { productHasCost } from '@/lib/profitability'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
@@ -41,20 +41,20 @@ function MarginBadge({ margin }: { margin: number }) {
   if (margin >= 30) {
     return (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400">
-        {margin.toFixed(1)}%
+        {formatPercent(margin)}
       </span>
     )
   }
   if (margin >= 15) {
     return (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-yellow-100 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-400">
-        {margin.toFixed(1)}%
+        {formatPercent(margin)}
       </span>
     )
   }
   return (
     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
-      {margin.toFixed(1)}%
+      {formatPercent(margin)}
     </span>
   )
 }
@@ -104,7 +104,7 @@ function SkeletonTableRows() {
 export function ProductRow({ product }: { product: ProductProfitability }) {
   return (
     <tr className="hover:bg-muted transition-colors">
-      <td className="px-4 py-3 text-sm font-medium text-foreground">{product.product_name}</td>
+      <td className="min-w-36 px-4 py-3 text-sm font-medium text-foreground">{product.product_name}</td>
       <td className="px-4 py-3 text-sm text-muted-foreground text-center">
         {formatStockQuantity(product.units_sold, product.is_weight_based, null, product.weight_unit)}
       </td>
@@ -164,12 +164,12 @@ export default function ProfitabilityPage() {
 
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
         {/* Period selector */}
-        <div className="flex gap-2 bg-muted p-1 rounded-xl w-fit">
+        <div className="flex max-w-full gap-1 overflow-x-auto bg-muted p-1 rounded-xl w-fit sm:gap-2">
           {periods().map((p) => (
             <button
               key={p.key}
               onClick={() => setPeriod(p.key)}
-              className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition ${
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-lg transition sm:px-4 ${
                 period === p.key ? 'bg-card shadow text-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -187,7 +187,7 @@ export default function ProfitabilityPage() {
 
         {/* Error state */}
         {isError && (
-          <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 rounded-xl px-4 py-3 text-sm text-red-600 dark:text-red-400">
+          <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/30 rounded-xl px-4 py-3 text-sm text-red-600 dark:text-red-400">
             {t('profitLoadFailed')}
           </div>
         )}
@@ -220,7 +220,7 @@ export default function ProfitabilityPage() {
             />
             <StatCard
               title={t('profitGrossMargin')}
-              value={costsComplete ? `${(data?.gross_margin ?? 0).toFixed(1)}%` : '—'}
+              value={costsComplete ? formatPercent(data?.gross_margin ?? 0) : '—'}
               icon={<Percent size={18} />}
               color="purple"
               loading={isLoading}
@@ -234,7 +234,7 @@ export default function ProfitabilityPage() {
             />
             <StatCard
               title={t('profitNetMargin')}
-              value={costsComplete ? `${netMargin.toFixed(1)}%` : '—'}
+              value={costsComplete ? formatPercent(netMargin) : '—'}
               icon={<Activity size={18} />}
               color={netMargin >= 0 ? 'green' : 'red'}
               loading={isLoading}
@@ -246,7 +246,7 @@ export default function ProfitabilityPage() {
         <div className="bg-card rounded-2xl border border-border overflow-hidden">
           <div className="px-5 py-4 border-b border-border">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="flex-1 min-w-0 text-sm font-semibold text-foreground">{t('profitBreakdown')}</h2>
+              <h2 className="flex-1 min-w-0 max-sm:basis-full text-sm font-semibold text-foreground">{t('profitBreakdown')}</h2>
               {products.length > 5 && <TableSearchInput value={tv.query} onChange={tv.setQuery} />}
               <ExportMenu rows={exportRows} filename="profitabilitas-produk" title={t('navProfitability')} disabled={!products.length} />
             </div>
@@ -273,7 +273,7 @@ export default function ProfitabilityPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-muted text-xs text-muted-foreground uppercase tracking-wide">
+                <tr className="bg-muted text-xs text-muted-foreground">
                   <th className="px-4 py-3 font-semibold">{t('labelProduct')}</th>
                   <th className="px-4 py-3 font-semibold text-center">{t('labelSold')}</th>
                   <th className="px-4 py-3 font-semibold text-right">{t('labelRevenue')}</th>
@@ -346,7 +346,7 @@ export default function ProfitabilityPage() {
             <AlertCircle size={18} className="text-amber-500 dark:text-amber-400 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{t('opexNotSet')}</p>
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
                 {t('opexNotSetBody')}
               </p>
             </div>

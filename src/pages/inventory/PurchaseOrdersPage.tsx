@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Plus, ShoppingCart, Sparkles } from 'lucide-react'
+import { AlertTriangle, Plus, Cart as ShoppingCart, Sparkles } from '@/components/icons/loka'
 import { ActionButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -576,7 +576,7 @@ function CreatePOModal({
           {rows.length > 0 && (
             <div className="border border-border rounded-lg overflow-x-auto">
               <table className="responsive-table w-full min-w-[560px] text-sm">
-                <thead className="bg-muted text-muted-foreground text-xs uppercase">
+                <thead className="bg-muted text-muted-foreground text-xs">
                   <tr>
                     <th className="px-3 py-2 text-left">{t('labelItem')}</th>
                     <th className="px-3 py-2 text-left">{t('labelUnit')}</th>
@@ -656,9 +656,9 @@ function CreatePOModal({
 
         {/* Total */}
         {rows.length > 0 && (
-          <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-500/10 border border-blue-100 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 rounded-lg px-4 py-3">
             <span className="text-sm font-semibold text-blue-700 dark:text-blue-400">{t('poTotalAmount')}</span>
-            <span className="text-lg font-bold text-blue-700 dark:text-blue-400">{formatCurrency(totalAmount)}</span>
+            <span className="text-lg font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(totalAmount)}</span>
           </div>
         )}
 
@@ -924,7 +924,7 @@ function ViewPOModal({
             </div>
             <div>
               <p className="text-muted-foreground text-xs mb-0.5">{t('poTotalAmount')}</p>
-              <p className="font-bold text-blue-700 dark:text-blue-400">{formatCurrency(po.total_amount)}</p>
+              <p className="font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(po.total_amount)}</p>
             </div>
             <div>
               <p className="text-muted-foreground text-xs mb-0.5">{po.is_direct ? t('dpurDate') : t('poOrderDate')}</p>
@@ -956,7 +956,7 @@ function ViewPOModal({
             <p className="text-sm font-semibold text-foreground mb-2">{t('labelItem')}</p>
             <div className="border border-border rounded-lg overflow-x-auto">
               <table className="responsive-table w-full min-w-[560px] text-sm">
-                <thead className="bg-muted text-muted-foreground text-xs uppercase">
+                <thead className="bg-muted text-muted-foreground text-xs">
                   <tr>
                     <th className="px-3 py-2 text-left">{t('labelItem')}</th>
                     <th className="px-3 py-2 text-left">{t('labelUnit')}</th>
@@ -1030,10 +1030,10 @@ function ViewPOModal({
           )}
 
           {canReceive && showReceive && (
-            <div className="border border-green-100 rounded-xl overflow-hidden">
-              <div className="bg-green-50 dark:bg-green-500/10 px-4 py-3 border-b border-green-100">
+            <div className="border border-green-100 dark:border-green-500/30 rounded-xl overflow-hidden">
+              <div className="bg-green-50 dark:bg-green-500/10 px-4 py-3 border-b border-green-100 dark:border-green-500/30">
                 <p className="text-sm font-semibold text-green-800 dark:text-green-300">{t('poReceiveGoods')}</p>
-                <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">{t('poReceiveHint')}</p>
+                <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">{t('poReceiveHint')}</p>
               </div>
               {untrackedItems.length > 0 && (
                 <div role="alert" className="flex items-start gap-2 px-4 py-3 border-b border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300">
@@ -1347,7 +1347,7 @@ export default function PurchaseOrdersPage() {
         ) : (
           <div className="bg-card rounded-xl border border-border overflow-x-auto">
             <table className="responsive-table w-full min-w-[720px] text-sm">
-              <thead className="bg-muted text-muted-foreground text-xs uppercase">
+              <thead className="bg-muted text-muted-foreground text-xs">
                 <tr>
                   <th className="px-4 py-3 text-left">{t('poNumber')}</th>
                   <th className="px-4 py-3 text-left">{t('navSuppliers')}</th>
@@ -1362,7 +1362,7 @@ export default function PurchaseOrdersPage() {
                 {!error && items.length === 0 && (
                   <tr>
                     <td colSpan={7} className="py-16 text-center">
-                      <div className="flex flex-col items-center gap-3 max-w-xs mx-auto">
+                      <div className="flex flex-col items-center gap-3 max-w-xs mx-auto text-center">
                         <div className="w-14 h-14 bg-muted rounded-2xl flex items-center justify-center border border-border">
                           <ShoppingCart size={26} className="text-muted-foreground" />
                         </div>

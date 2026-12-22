@@ -83,7 +83,7 @@ export default function SettlementFormModal({ consignor, onClose, onCreated }: {
         <QueryErrorState error={error} onRetry={refetch} />
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground text-xs uppercase">
+            <thead className="bg-muted text-muted-foreground text-xs">
               <tr>
                 <th className="w-8 px-3 py-2" />
                 <th className="px-3 py-2 text-left">{t('csProduct')}</th>
@@ -107,7 +107,7 @@ export default function SettlementFormModal({ consignor, onClose, onCreated }: {
                         aria-label={`${i.product_name} · ${formatCurrency(i.amount)}`} disabled={mut.isPending} />
                     </td>
                     <td className="px-3 py-2 text-foreground">{i.product_name}</td>
-                    <td className="px-3 py-2 text-muted-foreground">
+                    <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
                       <span className="font-mono text-xs">{i.bill_number ?? '—'}</span>
                       <span className="block text-xs">{formatDateTime(i.sold_at)}</span>
                     </td>

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { DollarSign, Info, Printer, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { Money as DollarSign, Info, Printer, TrendingDown, TrendingUp, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
@@ -77,7 +77,7 @@ export default function ProfitLossPage() {
 
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 max-sm:basis-full">
               <p className="text-sm font-semibold text-foreground">{period}</p>
               {comparePeriod && <p className="text-xs text-muted-foreground">{t('accComparedWith', { period: comparePeriod })}</p>}
             </div>

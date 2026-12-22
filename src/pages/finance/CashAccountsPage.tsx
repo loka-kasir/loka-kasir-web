@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, CalendarRange, Landmark, Plus, Wallet, X } from 'lucide-react'
+import { ArrowDownCircle, SwapH as ArrowLeftRight, ArrowUpCircle, Bank as Landmark, Plus, Wallet, X } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
+import ReportDateRange from '@/components/reports/ReportDateRange'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
@@ -233,7 +234,7 @@ export default function CashAccountsPage() {
     {
       key: 'in', label: t('cashAccIn'), className: 'text-right',
       render: (row: LedgerEntry) => row.type === 'IN'
-        ? <span className={cn('tabular-nums font-medium text-green-600 dark:text-green-400', struck(row))}>{formatCurrency(row.amount)}</span>
+        ? <span className={cn('tabular-nums font-medium text-green-700 dark:text-green-400', struck(row))}>{formatCurrency(row.amount)}</span>
         : <span className="text-muted-foreground">—</span>,
     },
     {
@@ -291,15 +292,15 @@ export default function CashAccountsPage() {
                 <p className="text-xs text-muted-foreground mt-0.5">{t('cashAccLedgerHint')}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={!writable} onClick={() => setEntryType('IN')} className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 border border-border px-4 py-2 rounded-xl text-sm font-semibold hover:bg-muted disabled:opacity-50">
-                  <ArrowDownCircle size={16} className="text-green-600 dark:text-green-400" /> {t('cashAccRecordIn')}
+                <button type="button" disabled={!writable} onClick={() => setEntryType('IN')} className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap border border-border px-4 py-2 rounded-xl text-sm font-semibold hover:bg-muted disabled:opacity-50">
+                  <ArrowDownCircle size={16} className="text-green-700 dark:text-green-400" /> {t('cashAccRecordIn')}
                 </button>
-                <button type="button" disabled={!writable} onClick={() => setEntryType('OUT')} className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 border border-border px-4 py-2 rounded-xl text-sm font-semibold hover:bg-muted disabled:opacity-50">
+                <button type="button" disabled={!writable} onClick={() => setEntryType('OUT')} className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap border border-border px-4 py-2 rounded-xl text-sm font-semibold hover:bg-muted disabled:opacity-50">
                   <ArrowUpCircle size={16} className="text-red-600 dark:text-red-400" /> {t('cashAccRecordOut')}
                 </button>
                 <button type="button" disabled={!writable || activeAccounts.length < 2} onClick={() => setTransferOpen(true)}
                   title={activeAccounts.length < 2 ? t('cashAccTransferNeedTwo') : undefined}
-                  className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-50">
+                  className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-50">
                   <ArrowLeftRight size={16} /> {t('cashAccTransfer')}
                 </button>
               </div>
@@ -307,19 +308,9 @@ export default function CashAccountsPage() {
             {!selected.is_active && <p className="text-xs text-muted-foreground">{t('cashAccInactiveNote')}</p>}
             {selectedGap && <CashLedgerGapNotice gap={selectedGap} />}
 
-            <div className="rounded-xl border border-border bg-card p-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <CalendarRange size={16} className="text-muted-foreground" />{t('labelPeriod')}
-                {!isDefaultRange && <button type="button" onClick={() => { setRange(defaultLedgerRange()); setPage(1) }} className="ml-auto text-xs font-medium text-muted-foreground hover:text-foreground" aria-label={t('cashAccResetRange')} title={t('cashAccResetRange')}><X size={16} /></button>}
-              </div>
-              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
-                <label className="min-w-0 space-y-1 text-xs text-muted-foreground">{t('cashDiscFrom')}
-                  <input type="date" value={range.start} max={range.end || undefined} onChange={e => changeRange({ start: e.target.value })} className="block min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground" />
-                </label>
-                <label className="min-w-0 space-y-1 text-xs text-muted-foreground">{t('cashDiscTo')}
-                  <input type="date" value={range.end} min={range.start || undefined} onChange={e => changeRange({ end: e.target.value })} className="block min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground" />
-                </label>
-              </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <ReportDateRange from={range.start} to={range.end} onChange={({ from, to }) => changeRange({ start: from, end: to })} />
+              {!isDefaultRange && <button type="button" onClick={() => { setRange(defaultLedgerRange()); setPage(1) }} className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t('cashAccResetRange')} title={t('cashAccResetRange')}><X size={16} /></button>}
             </div>
 
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
@@ -358,7 +349,7 @@ export default function CashAccountsPage() {
                 <p className="font-medium text-foreground">{categoryLabel(voidTarget.category)}{voidTarget.number ? ` · ${voidTarget.number}` : ''}</p>
                 <p className="text-xs text-muted-foreground">{formatDateTime(voidTarget.occurred_at)}{voidTarget.description ? ` · ${voidTarget.description}` : ''}</p>
               </div>
-              <span className={cn('font-semibold tabular-nums whitespace-nowrap', voidTarget.type === 'IN' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
+              <span className={cn('font-semibold tabular-nums whitespace-nowrap', voidTarget.type === 'IN' ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
                 {voidTarget.type === 'IN' ? '+' : '−'}{formatCurrency(voidTarget.amount)}
               </span>
             </div>

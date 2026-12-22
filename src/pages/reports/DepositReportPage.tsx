@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowDownCircle, ArrowUpCircle, Landmark, Users, Wallet, X } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Bank as Landmark, Users, Wallet, X } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import ExportMenu from '@/components/ui/ExportMenu'
 import StatCard from '@/components/ui/StatCard'
@@ -126,7 +126,7 @@ export default function DepositReportPage() {
     {
       key: 'in', label: t('cashAccIn'), className: 'text-right',
       render: (row: DepositMutation) => depositKindIsIn(row.kind)
-        ? <span className="tabular-nums font-medium text-green-600 dark:text-green-400">{formatCurrency(row.amount)}</span>
+        ? <span className="tabular-nums font-medium text-green-700 dark:text-green-400">{formatCurrency(row.amount)}</span>
         : <span className="text-muted-foreground">—</span>,
     },
     {

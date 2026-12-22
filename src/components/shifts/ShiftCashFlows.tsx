@@ -56,7 +56,7 @@ export default function ShiftCashFlows({ shiftId }: { shiftId: string }) {
 
   return (
     <div className="mt-5">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shiftCashFlowsTitle')}</p>
+      <p className="text-xs font-semibold text-muted-foreground mb-2">{t('shiftCashFlowsTitle')}</p>
       <div className="bg-muted rounded-xl px-4 py-1">
         {isLoading ? (
           <div className="py-3 space-y-2">
@@ -88,7 +88,7 @@ export default function ShiftCashFlows({ shiftId }: { shiftId: string }) {
                 )}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <span className={cn('text-sm font-semibold tabular-nums', flow.type === 'IN' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400', struck)}>
+                <span className={cn('text-sm font-semibold tabular-nums', flow.type === 'IN' ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400', struck)}>
                   {flow.type === 'IN' ? '+' : '−'}{formatCurrency(flow.amount)}
                 </span>
                 {flow.voidable && !flow.voided && (

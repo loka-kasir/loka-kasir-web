@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, BadgeCheck, ChevronRight, Eye, Flag, Info, QrCode, Receipt, ShieldAlert, Wallet } from 'lucide-react'
+import { AlertTriangle, Verified as BadgeCheck, ChevronRight, Eye, Flag, Info, Qr as QrCode, Receipt, ShieldAlert, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -116,8 +116,8 @@ export default function LeakRadarPage() {
             {/* Huruf dan angka Kontrol, sama dengan lingkaran nilai Rapor Toko;
                 warnanya mengikuti tingkat Radar. */}
             <div className={`size-16 shrink-0 rounded-full flex flex-col items-center justify-center leading-none ${level.ring}`}>
-              <span className="text-2xl font-extrabold">{control.grade}</span>
-              <span className="text-xs font-bold tabular-nums">{control.score}</span>
+              <span className="text-2xl font-semibold">{control.grade}</span>
+              <span className="text-xs font-semibold tabular-nums">{control.score}</span>
             </div>
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-base font-semibold text-foreground">
@@ -190,14 +190,14 @@ export default function LeakRadarPage() {
               <table className="w-full">
                 <thead className="bg-muted">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColCashier')}</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('lkrStatTransactions')}</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('lkrStatSales')}</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('lkrColCancel')}</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('lkrColRefund')}</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('lkrColDiscount')}</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('lkrColCashShort')}</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('lkrColStatus')}</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('cashDiscColCashier')}</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('lkrStatTransactions')}</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('lkrStatSales')}</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('lkrColCancel')}</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('lkrColRefund')}</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('lkrColDiscount')}</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('lkrColCashShort')}</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('lkrColStatus')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

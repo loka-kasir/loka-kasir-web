@@ -23,7 +23,7 @@ const dmyHm = (v: string | Date) => {
 
 function Line({ label, value, bold, indent }: { label: ReactNode; value: ReactNode; bold?: boolean; indent?: boolean }) {
   return (
-    <div className={`flex items-start justify-between gap-2 py-px ${bold ? 'font-bold' : ''}`}>
+    <div className={`flex items-start justify-between gap-2 py-px ${bold ? 'font-semibold' : ''}`}>
       <span className={`flex-1 ${indent ? 'pl-2' : ''}`}>{label}</span>
       <span className="text-right whitespace-nowrap">{value}</span>
     </div>
@@ -48,8 +48,8 @@ function Signatures({ left }: { left: string }) {
 function Header({ storeName, title }: { storeName?: string | null; title: string }) {
   return (
     <>
-      {storeName?.trim() && <p className="text-center text-base font-bold">{storeName.trim().toUpperCase()}</p>}
-      <p className="text-center font-bold">{title}</p>
+      {storeName?.trim() && <p className="text-center text-base font-semibold">{storeName.trim().toUpperCase()}</p>}
+      <p className="text-center font-semibold">{title}</p>
       <Divider />
     </>
   )

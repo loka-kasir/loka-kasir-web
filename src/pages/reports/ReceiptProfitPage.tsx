@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, DollarSign, Info, Percent, ShoppingCart, TrendingUp } from 'lucide-react'
+import { AlertTriangle, Money as DollarSign, Info, Percent, Cart as ShoppingCart, TrendingUp } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -18,6 +18,7 @@ import { formatCurrency, formatDateTime, todayISODate } from '@/lib/utils'
 import { monthStartISO } from '@/lib/reportRange'
 import { t } from '@/lib/i18n'
 import ExportMenu from '@/components/ui/ExportMenu'
+import { formatPercent } from '@/lib/money'
 
 const LIMIT = 50
 
@@ -29,7 +30,7 @@ function marginVariant(margin: number) {
   return 'red' as const
 }
 
-const pct = (value: number) => `${value.toFixed(1)}%`
+const pct = (value: number) => formatPercent(value)
 
 export default function ReceiptProfitPage() {
   const navigate = useNavigate()

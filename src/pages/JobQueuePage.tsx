@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { Clipboard } from '@/components/icons/loka'
+import EmptyState from '@/components/ui/EmptyState'
 import Header from '@/components/layout/Header'
 import { getTransactions, updateOrderStatus } from '@/api/transactions'
 import { useAuthStore } from '@/store/authStore'
@@ -53,7 +55,7 @@ export default function JobQueuePage() {
             </button>
           ))}
         </div>
-        {isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : error ? <p role="alert" className="text-sm text-destructive">{getErrorMessage(error)}</p> : data.length === 0 ? <p className="text-sm text-muted-foreground">{t('jqEmpty')}</p> : (
+        {isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : error ? <p role="alert" className="text-sm text-destructive">{getErrorMessage(error)}</p> : data.length === 0 ? <div className="rounded-2xl border border-border bg-card"><EmptyState icon={<Clipboard size={26} />} title={t('jqEmpty')} /></div> : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {data.map(tx => {
               const cur = tx.fulfillment_status ?? ''

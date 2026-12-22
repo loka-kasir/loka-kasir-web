@@ -57,7 +57,7 @@ export function PromoBanners({ urls }: { urls: string[] }) {
           {urls.map((u, i) => (
             <span
               key={u}
-              className={`h-1.5 rounded-full transition-all ${i === index ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`}
+              className={`h-1.5 rounded-full transition-[width,background-color] motion-reduce:transition-none ${i === index ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`}
             />
           ))}
         </div>

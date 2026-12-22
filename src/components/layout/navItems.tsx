@@ -1,7 +1,5 @@
 import type React from 'react'
-import {
-  AlertTriangle, Archive, BadgePercent, ArrowLeftRight, Banknote, BarChart3, Bell, Boxes, Calculator, CalendarCheck, CalendarDays, ClipboardCheck, ClipboardList, Clock, CreditCard, Cross, FlaskConical, Gift, HandHeart, Handshake, IdCard, History, KeyRound, Landmark, LandPlot, Layers, Monitor, Package, PackageMinus, Percent, Pill, Radar, Search, ShieldCheck, UserCheck, Dumbbell, Sparkles, Store, TrendingUp, Trophy, Truck, UserCircle, Users, Wallet, Warehouse, ScrollText, Hourglass, PiggyBank, FileDown, ShoppingBag, Factory, BookOpen, NotebookPen, Scale, Sigma, ListTree, Link2 } from 'lucide-react'
-import { IconDashboard, IconEmployee, IconHistory, IconLibrary, IconSettings, IconTable } from '@/components/icons/LokaIcons'
+import { Ruler, ClipboardReturn, Table, Settings, Books, Home, AlertTriangle, Archive, BadgePercent, SwapH as ArrowLeftRight, Money as Banknote, BarChart as BarChart3, Bell, Boxes, Calculator, CalendarCheck, Calendar as CalendarDays, ClipboardCheck, Clipboard as ClipboardList, Clock, CreditCard, Pharmacy as Cross, Flask as FlaskConical, Gift, HandHeart, Handshake, IdCard, History, Key as KeyRound, Bank as Landmark, Tennis as LandPlot, Layers, Monitor, Box as Package, BoxMinus as PackageMinus, Percent, Pill, Radar, Search, ShieldCheck, UserCheck, MemberCard as Dumbbell, Sparkles, Store, TrendingUp, Trophy, Truck, User as UserCircle, Users, Wallet, Warehouse, DocumentList as ScrollText, Hourglass, Piggy as PiggyBank, Download as FileDown, Bag as ShoppingBag, Production as Factory, BookOpen, NoteEdit as NotebookPen, Balance, TableChart, List as ListTree, Link as Link2 } from '@/components/icons/loka'
 import { PERMS } from '@/hooks/usePermissions'
 import { t } from '@/lib/i18n'
 import { purchaseOrdersEnabled } from '@/lib/purchaseMode'
@@ -256,7 +254,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'overview',
     labelKey: 'navHome',
-    icon: <IconDashboard size={15} />,
+    icon: <Home size={15} />,
     path: '/',
     permission: PERMS.REPORTS_VIEW,
     descriptionKey: 'navHomeDesc',
@@ -267,7 +265,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'daily',
     labelKey: 'navTransactions',
-    icon: <IconHistory size={15} />,
+    icon: <History size={15} />,
     path: '/transactions',
     permission: PERMS.POS_CREATE_ORDER,
     descriptionKey: 'navTransactionsDesc',
@@ -299,7 +297,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'daily',
     labelKey: 'navTablesBoard',
-    icon: <IconTable size={15} />,
+    icon: <Table size={15} />,
     path: '/tables-board',
     permission: PERMS.POS_VIEW_TABLES,
     verticals: ['RESTORAN', 'KAFE', 'FNB_LAINNYA', 'BILIAR', 'RENTAL_PS'],
@@ -358,7 +356,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'daily',
     labelKey: 'loanTitle',
-    icon: <Package size={15} />,
+    icon: <ClipboardReturn size={15} />,
     path: '/item-loans',
     permission: PERMS.POS_CREATE_ORDER,
     descriptionKey: 'loanHint',
@@ -416,7 +414,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'products',
     labelKey: 'navSaleUnits',
-    icon: <Package size={15} />,
+    icon: <Ruler size={15} />,
     path: '/products/sale-units',
     permission: PERMS.INVENTORY_EDIT,
     advanced: true,
@@ -774,7 +772,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'reports',
     labelKey: 'navAccBalanceSheet',
-    icon: <Scale size={15} />,
+    icon: <Balance size={15} />,
     path: '/accounting/balance-sheet',
     landing: false,
     anyOf: [PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL],
@@ -786,7 +784,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'reports',
     labelKey: 'navAccTrialBalance',
-    icon: <Sigma size={15} />,
+    icon: <TableChart size={15} />,
     path: '/accounting/trial-balance',
     landing: false,
     anyOf: [PERMS.FINANCE_ACCOUNTING, PERMS.REPORTS_FINANCIAL],
@@ -869,7 +867,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'products',
     labelKey: 'navLibrary',
-    icon: <IconLibrary size={15} />,
+    icon: <Books size={15} />,
     path: '/catalog/attributes',
     permission: PERMS.INVENTORY_VIEW,
     advanced: true,
@@ -1160,7 +1158,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'team',
     labelKey: 'navEmployees',
-    icon: <IconEmployee size={15} />,
+    icon: <Users size={15} />,
     path: '/employees',
     permission: PERMS.EMPLOYEE_VIEW,
     sidebar: false,
@@ -1191,7 +1189,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'team',
     labelKey: 'navTables',
-    icon: <IconTable size={15} />,
+    icon: <Table size={15} />,
     path: '/master/tables',
     permission: PERMS.SETTINGS_VIEW,
     planRequired: 'pro',
@@ -1205,7 +1203,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     group: 'settings',
     labelKey: 'navSettingsHub',
-    icon: <IconSettings size={15} />,
+    icon: <Settings size={15} />,
     path: '/settings',
     descriptionKey: 'navSettingsHubDesc',
     keywords: ['pengaturan', 'setting', 'konfigurasi'],

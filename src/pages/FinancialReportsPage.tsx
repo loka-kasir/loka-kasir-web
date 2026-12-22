@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { DollarSign, TrendingUp, ArrowDownCircle, ArrowUpCircle, CalendarRange, X, BookOpen } from 'lucide-react'
+import { Money as DollarSign, TrendingUp, ArrowDownCircle, ArrowUpCircle, X, BookOpen } from '@/components/icons/loka'
+import ReportDateRange from '@/components/reports/ReportDateRange'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
@@ -198,7 +199,7 @@ export default function FinancialReportsPage() {
       label: t('finNet'),
       render: (row: Shift) => {
         const net = (row.total_sales ?? 0) - (row.total_refunds ?? 0)
-        return <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{formatCurrency(net)}</span>
+        return <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">{formatCurrency(net)}</span>
       },
     },
     {
@@ -221,19 +222,9 @@ export default function FinancialReportsPage() {
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
 
         {/* Summary Cards */}
-        <div className="rounded-xl border border-border bg-card p-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <CalendarRange size={16} className="text-muted-foreground" />{t('labelPeriod')}
-            {hasDateFilter && <button type="button" onClick={() => { setStartDate(''); setEndDate('') }} className="ml-auto text-xs font-medium text-muted-foreground hover:text-foreground" aria-label={t('txClearDateFilter')}><X size={16} /></button>}
-          </div>
-          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
-            <label className="min-w-0 space-y-1 text-xs text-muted-foreground">{t('cashDiscFrom')}
-              <input type="date" value={startDate} max={endDate || undefined} onChange={e => setStartDate(e.target.value)} className="block min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground" />
-            </label>
-            <label className="min-w-0 space-y-1 text-xs text-muted-foreground">{t('cashDiscTo')}
-              <input type="date" value={endDate} min={startDate || undefined} onChange={e => setEndDate(e.target.value)} className="block min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground" />
-            </label>
-          </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <ReportDateRange from={startDate} to={endDate} onChange={({ from, to }) => { setStartDate(from); setEndDate(to) }} />
+          {hasDateFilter && <button type="button" onClick={() => { setStartDate(''); setEndDate('') }} className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t('txClearDateFilter')} title={t('txClearDateFilter')}><X size={16} /></button>}
         </div>
 
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
@@ -290,7 +281,7 @@ export default function FinancialReportsPage() {
 
         {/* Shift breakdown info */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-500/10 border border-green-100 rounded-xl text-xs text-green-700 dark:text-green-400 font-medium">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-500/10 border border-green-100 dark:border-green-500/30 rounded-xl text-xs text-green-700 dark:text-green-400 font-medium">
             <span className="w-2 h-2 rounded-full bg-green-400" />
             {t('shiftOpenCount', { count: openShifts })}
           </div>

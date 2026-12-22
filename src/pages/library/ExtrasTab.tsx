@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Layers } from 'lucide-react'
+import { Plus, Layers } from '@/components/icons/loka'
 import EmptyState from '@/components/ui/EmptyState'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'

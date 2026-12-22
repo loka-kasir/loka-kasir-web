@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from 'lucide-react'
+import { AlertCircle, Refresh as RefreshCw } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 
 export default function QueryErrorState({ error, onRetry }: { error?: unknown; onRetry?: () => unknown }) {

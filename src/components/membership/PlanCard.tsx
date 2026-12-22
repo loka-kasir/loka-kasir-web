@@ -1,4 +1,4 @@
-import { Check, Crown, Star } from 'lucide-react'
+import { Check, Crown } from '@/components/icons/loka'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { formatMoneyIn, minorToMajor } from '@/lib/money'
 import { t } from '@/lib/i18n'
@@ -44,11 +44,7 @@ export function ProPlanCard({ billingCycle, isCurrent, isLoading, onUpgrade, pre
   const totalPayableIdr = preview?.amount_to_pay ?? ((price?.charge_amount ?? 0) + extraCharge)
 
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 p-6 text-white shadow-2xl shadow-blue-500/25 ring-2 ring-blue-400 ring-offset-2 md:p-8">
-      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1 bg-amber-400 text-amber-900 text-xs font-bold rounded-full shadow-md whitespace-nowrap">
-        <Star size={10} className="fill-amber-900" />
-        {t('planRecommended')}
-      </div>
+    <div className="relative rounded-3xl bg-blue-600 p-6 text-white md:p-8">
 
       <div className="grid gap-7 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-8">
         <div className="flex flex-col md:border-r md:border-white/20 md:pr-8">
@@ -56,11 +52,12 @@ export function ProPlanCard({ billingCycle, isCurrent, isLoading, onUpgrade, pre
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/15">
               <Crown size={18} className="text-white" />
             </div>
-            <span className="text-xl font-bold text-white">Pro</span>
+            <span className="text-xl font-semibold text-white">Pro</span>
+            <span className="ml-auto rounded-md bg-white/15 px-2 py-0.5 text-xs font-medium text-white">{t('planRecommended')}</span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-1.5">
-            <p className="text-3xl font-bold tracking-tight md:text-4xl">{displayPrice}</p>
+            <p className="text-3xl font-semibold tracking-tight tabular-nums md:text-4xl">{displayPrice}</p>
             <span className="text-sm text-blue-200">{suffix}</span>
           </div>
           <p className="mt-1 text-sm text-blue-200">{t('planForOneBusiness')}</p>
@@ -92,10 +89,10 @@ export function ProPlanCard({ billingCycle, isCurrent, isLoading, onUpgrade, pre
           <button
             onClick={onUpgrade}
             disabled={isCurrent || isLoading}
-            className={`mt-6 w-full rounded-xl py-3 text-sm font-bold transition md:mt-auto ${
+            className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold transition-colors md:mt-auto ${
               isCurrent
                 ? 'bg-white/20 text-white/60 cursor-default'
-                : 'bg-white text-blue-700 hover:bg-blue-50 shadow-sm'
+                : 'bg-white text-blue-700 hover:bg-white/90'
             }`}
           >
             {isLoading ? t('processing') : isCurrent ? t('planActive') : t('planChoosePro')}

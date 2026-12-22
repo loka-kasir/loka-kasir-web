@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
-import { CalendarClock, CheckCircle2, Copy, Download, Hourglass, Send, TrendingUp, Users, Wallet } from 'lucide-react'
+import { CalendarClock, CheckCircle as CheckCircle2, Copy, Download, Hourglass, Send, TrendingUp, Users, Wallet } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import StatCard from '@/components/ui/StatCard'
 import QueryErrorState from '@/components/ui/QueryErrorState'
@@ -34,10 +34,10 @@ export default function SalesHomePage() {
   return (
     <>
       <section className="space-y-3">
-        <h1 className="text-xl font-bold tracking-tight">Halo, {profile.name}</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Halo, {profile.name}</h1>
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
           <h2 className="font-semibold">Mulai jualan dalam tiga langkah</h2><p className="mt-1 text-sm text-muted-foreground">Pakai materi resmi, ajak pelanggan mencoba, lalu dampingi sampai siap bertransaksi.</p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">{[['01', '/mitra/bahan#tutorial', 'Pelajari demo', 'Lihat alur kasir dan tutorial fitur.'], ['02', '/mitra/bahan#galeri', 'Ambil konten', 'Unduh gambar dan caption siap pakai.'], ['03', canShare ? '#kode-sales' : '/mitra/akun', canShare ? 'Bagikan link Anda' : 'Pantau aktivasi', canShare ? 'Atribusi pelanggan lewat kode pribadi.' : 'Kode siap dipakai setelah verifikasi.']].map(([n, href, title, body]) => <Link key={n} to={href} className="rounded-xl border border-border bg-card p-3 hover:border-primary/40"><span className="text-xs font-bold text-primary">{n}</span><p className="mt-1 text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{body}</p></Link>)}</div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">{[['01', '/mitra/bahan#tutorial', 'Pelajari demo', 'Lihat alur kasir dan tutorial fitur.'], ['02', '/mitra/bahan#galeri', 'Ambil konten', 'Unduh gambar dan caption siap pakai.'], ['03', canShare ? '#kode-sales' : '/mitra/akun', canShare ? 'Bagikan link Anda' : 'Pantau aktivasi', canShare ? 'Atribusi pelanggan lewat kode pribadi.' : 'Kode siap dipakai setelah verifikasi.']].map(([n, href, title, body]) => <Link key={n} to={href} className="rounded-xl border border-border bg-card p-3 hover:border-primary/40"><span className="text-xs font-semibold text-primary">{n}</span><p className="mt-1 text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{body}</p></Link>)}</div>
         </div>
         <QueryErrorState error={summary.error} onRetry={() => summary.refetch()} />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -61,7 +61,7 @@ export default function SalesHomePage() {
               <p className="mt-1 text-sm text-muted-foreground">Pelanggan baru memasukkan kode ini saat daftar atau di halaman Langganan, sebelum membayar pertama kali.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="select-all rounded-lg bg-muted px-4 py-2 text-xl font-bold tracking-wider">{profile.code}</code>
+              <code className="select-all rounded-lg bg-muted px-4 py-2 text-xl font-semibold tracking-wider">{profile.code}</code>
               <Button variant="outline" size="sm" disabled={!canShare} onClick={() => void copy(profile.code, 'Kode')}><Copy />Salin kode</Button>
             </div>
             <div className="flex flex-wrap gap-2">

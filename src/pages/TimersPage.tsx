@@ -45,7 +45,7 @@ export default function TimersPage() {
           ))}
         </div>
         {tab === 'open' ? (
-          <DataTable<TimerSession>
+          <DataTable<TimerSession> framed
             loading={open.isLoading} error={open.isError} onRetry={() => void open.refetch()} data={open.data ?? []} emptyMessage={t('tmEmpty')}
             columns={[
               { key: 'name', label: t('tmUnit'), render: s => name(s) },
@@ -65,7 +65,7 @@ export default function TimersPage() {
             ]}
           />
         ) : (
-          <DataTable<TimerSession>
+          <DataTable<TimerSession> framed
             loading={history.isLoading} error={history.isError} onRetry={() => void history.refetch()} data={history.data ?? []} emptyMessage={t('tmEmpty')}
             columns={[
               { key: 'name', label: t('tmUnit'), render: s => name(s) },

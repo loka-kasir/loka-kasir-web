@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { Search } from '@/components/icons/loka'
 import { productUsageLabel } from '@/lib/libraryList'
 
 /** Kolom cari di kepala tab Kategori/Satuan/Brand — bentuk sama dengan
@@ -10,7 +10,7 @@ export function LibrarySearchInput({ value, onChange, placeholder }: {
   placeholder: string
 }) {
   return (
-    <div className="relative flex-1 max-w-xs">
+    <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
       <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
       <input
         type="text"

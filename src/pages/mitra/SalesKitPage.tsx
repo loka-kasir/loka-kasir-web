@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, Copy, MonitorPlay, PlayCircle } from 'lucide-react'
+import { ChevronDown, Copy, Tv as MonitorPlay, PlayCircle } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -53,7 +53,7 @@ export default function SalesKitPage() {
   return (
     <>
       <section className="space-y-2">
-        <h1 className="text-xl font-bold tracking-tight">Bahan jualan</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Bahan jualan</h1>
         <p className="text-sm text-muted-foreground">Gambar resmi, caption, jawaban untuk calon pelanggan, dan demo cara pakai Loka Kasir. {canShare ? <>Kode <strong className="text-foreground">{profile.code}</strong> dan tautan pribadi Anda sudah disiapkan.</> : <>Mulai dari galeri dan tutorial. Tautan referral pribadi tersedia setelah akun aktif.</>}</p>
         <nav className="flex gap-2 overflow-x-auto pb-1 text-sm" aria-label="Bagian bahan jualan">
           {[['galeri', 'Gambar siap unduh'], ['caption', 'Caption'], ['poin', 'Poin jualan'], ['akun-demo', 'Akun demo'], ['tutorial', 'Demo & tutorial'], ['video', 'Semua video']].map(([id, label]) => (
@@ -115,7 +115,7 @@ export default function SalesKitPage() {
           <span>Login pemilik: <strong className="font-mono">{DEMO_EMAIL}</strong></span>
           <span>Password semua akun: <strong className="font-mono">{DEMO_PASSWORD}</strong></span>
           <span>PIN pemilik: <strong className="font-mono">{DEMO_PIN}</strong></span>
-          <Button size="sm" className="sm:ml-auto" onClick={() => void copyText(allDemoAccountsText(), 'Semua akun demo')}><Copy />Salin semua untuk WhatsApp</Button>
+          <Button size="sm" className="max-sm:w-full max-sm:px-2 sm:ml-auto" onClick={() => void copyText(allDemoAccountsText(), 'Semua akun demo')}><Copy />Salin semua untuk WhatsApp</Button>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {demoAccounts.map((a) => (

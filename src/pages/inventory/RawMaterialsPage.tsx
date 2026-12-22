@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, ArrowDownToLine, SlidersHorizontal, Package, AlertTriangle, TrendingUp, Upload, Flame } from 'lucide-react'
+import { Plus, Download as ArrowDownToLine, Sliders as SlidersHorizontal, Box as Package, AlertTriangle, TrendingUp, Upload, Flame } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -125,12 +125,12 @@ function StockInForm({
 
       {/* Moving average HPP preview */}
       {newAvgPreview !== null && (
-        <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 rounded-lg px-4 py-3 flex items-center justify-between">
+        <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 rounded-lg px-4 py-3 flex items-center justify-between">
           <div className="text-xs">
             <p className="text-blue-700 dark:text-blue-400 font-semibold">{t('rmNewAvgCost')}</p>
             <p className="text-muted-foreground mt-0.5">{t('rmMovingAverage')}</p>
           </div>
-          <p className="text-lg font-bold text-blue-700 dark:text-blue-400">{formatCurrency(newAvgPreview)}</p>
+          <p className="text-lg font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(newAvgPreview)}</p>
         </div>
       )}
 
@@ -347,7 +347,7 @@ export default function RawMaterialsPage() {
         ) : (
           <div className="bg-card rounded-xl border border-border overflow-x-auto">
             <table className="responsive-table w-full min-w-[720px] text-sm">
-              <thead className="bg-muted text-muted-foreground text-xs uppercase">
+              <thead className="bg-muted text-muted-foreground text-xs">
                 <tr>
                   <th className="px-4 py-3 text-left">{t('labelName')}</th>
                   <th className="px-4 py-3 text-left">{t('labelSku')}</th>
@@ -362,7 +362,7 @@ export default function RawMaterialsPage() {
                 {!error && items.length === 0 && (
                   <tr>
                     <td colSpan={7} className="py-16 text-center">
-                      <div className="flex flex-col items-center gap-3 max-w-xs mx-auto">
+                      <div className="flex flex-col items-center gap-3 max-w-xs mx-auto text-center">
                         <div className="w-14 h-14 bg-muted rounded-2xl flex items-center justify-center border border-border">
                           <Package size={26} className="text-muted-foreground" />
                         </div>
@@ -407,7 +407,7 @@ export default function RawMaterialsPage() {
                           title={t('rmStockIn')}
                           aria-label={t('rmStockIn')}
                           onClick={() => setStockInModal({ open: true, item })}
-                          className="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-500/10 text-green-600 dark:text-green-400"
+                          className="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-500/10 text-green-700 dark:text-green-400"
                         >
                           <ArrowDownToLine size={14} />
                         </button>
@@ -415,7 +415,7 @@ export default function RawMaterialsPage() {
                           title={t('rmAdjustStock')}
                           aria-label={t('rmAdjustStock')}
                           onClick={() => { setNewQty(String(item.stock)); setAdjustNotes(''); setAdjustModal({ open: true, item }) }}
-                          className="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                          className="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-500/10 text-orange-700 dark:text-orange-400"
                         >
                           <SlidersHorizontal size={14} />
                         </button>
@@ -535,7 +535,7 @@ export default function RawMaterialsPage() {
           <div className="space-y-4">
             <div className="bg-muted rounded-lg px-4 py-3 text-xs">
               <p className="text-muted-foreground">{t('rmRecordedStock')}</p>
-              <p className="font-bold text-foreground text-base mt-0.5">
+              <p className="font-semibold text-foreground text-base mt-0.5">
                 {formatQuantity(adjustModal.item.stock)}{' '}
                 <span className="font-normal text-muted-foreground">{adjustModal.item.unit?.alias ?? adjustModal.item.unit?.name ?? ''}</span>
               </p>
@@ -562,7 +562,7 @@ export default function RawMaterialsPage() {
               />
             </div>
             {newQty !== '' && parseNumericInput(newQty) !== adjustModal.item.stock && (
-              <div className={`rounded-lg px-4 py-3 text-xs flex items-center gap-2 ${parseNumericInput(newQty) < adjustModal.item.stock ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-100' : 'bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-400 border border-green-100'}`}>
+              <div className={`rounded-lg px-4 py-3 text-xs flex items-center gap-2 ${parseNumericInput(newQty) < adjustModal.item.stock ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-100 dark:border-red-500/30' : 'bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-500/30'}`}>
                 <AlertTriangle size={14} className="shrink-0" />
                 {parseNumericInput(newQty) < adjustModal.item.stock
                   ? t('stockWillDecrease', {
@@ -596,9 +596,9 @@ export default function RawMaterialsPage() {
       >
         {wasteModal.item && (
           <div className="space-y-4">
-            <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 rounded-lg px-4 py-3 text-xs">
+            <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/30 rounded-lg px-4 py-3 text-xs">
               <p className="text-muted-foreground">{t('rmCurrentStock')}</p>
-              <p className="font-bold text-foreground text-base mt-0.5">
+              <p className="font-semibold text-foreground text-base mt-0.5">
                 {formatQuantity(wasteModal.item.stock)}{' '}
                 <span className="font-normal text-muted-foreground">{wasteModal.item.unit?.alias ?? wasteModal.item.unit?.name ?? ''}</span>
               </p>
@@ -634,12 +634,12 @@ export default function RawMaterialsPage() {
               />
             </div>
             {wasteQty !== '' && parseNumericInput(wasteQty) > 0 && parseNumericInput(wasteQty) <= wasteModal.item.stock && (
-              <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 rounded-lg px-4 py-3 text-xs flex items-center justify-between">
+              <div className="bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/30 rounded-lg px-4 py-3 text-xs flex items-center justify-between">
                 <div>
                   <p className="text-red-700 dark:text-red-400 font-semibold">{t('rmStockAfterWaste')}</p>
                   <p className="text-muted-foreground mt-0.5">{t('rmStockRemaining')}</p>
                 </div>
-                <p className="text-lg font-bold text-red-700 dark:text-red-400">
+                <p className="text-lg font-semibold text-red-700 dark:text-red-400">
                   {formatQuantity(wasteModal.item.stock - parseNumericInput(wasteQty))}
                 </p>
               </div>

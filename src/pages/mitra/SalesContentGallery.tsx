@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Copy, Download, FileImage, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Copy, Download, DocumentImage as FileImage, Search } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/button'
 import Modal from '@/components/ui/Modal'
@@ -47,7 +47,7 @@ export default function SalesContentGallery() {
         return <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background">
           <button type="button" onClick={() => open(item)} aria-label={`Lihat ${salesContentTitle(item)}`} className="relative block w-full overflow-hidden bg-muted text-left">
             {image && <img src={salesContentImageURL(image)} alt={salesContentTitle(item)} loading="lazy" referrerPolicy="no-referrer" width={image.width} height={image.height} className="aspect-[4/5] w-full object-cover" />}
-            <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-2 py-1 text-[10px] font-semibold text-white">{item.media.length} slide</span>
+            <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-white">{item.media.length} slide</span>
           </button>
           <div className="flex flex-1 flex-col gap-2 p-3"><h3 className="line-clamp-3 text-sm font-semibold leading-snug">{salesContentTitle(item)}</h3>{item.scheduled_at && <p className="text-[11px] text-muted-foreground">Kalender brand · {new Date(item.scheduled_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>}<div className="mt-auto flex flex-wrap gap-1.5 pt-1"><Button variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => open(item)}>Lihat & salin</Button><Button size="sm" className="h-8 px-2 text-xs" disabled={Boolean(downloading)} onClick={() => void download(item)} aria-label={`Unduh paket ${salesContentTitle(item)}`}><Download size={13} />{downloading === item.id ? 'Menyiapkan…' : 'ZIP'}</Button></div></div>
         </article>

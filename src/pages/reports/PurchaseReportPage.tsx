@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Boxes, Info, Receipt, ShoppingCart, Truck } from 'lucide-react'
+import { Boxes, Info, Receipt, Cart as ShoppingCart, Truck } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'

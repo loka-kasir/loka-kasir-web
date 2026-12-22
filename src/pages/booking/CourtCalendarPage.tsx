@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import OutletRequiredState from '@/components/ui/OutletRequiredState'
@@ -10,6 +10,7 @@ import {
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { activeMoney, formatDate } from '@/lib/money'
 
 function isoDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -20,8 +21,8 @@ function isoDate(date: Date) {
  *  apa. */
 function statusTone(status: string) {
   switch (status) {
-    case 'confirmed': return 'bg-blue-100 text-blue-900 border-blue-200'
-    case 'ongoing': return 'bg-emerald-100 text-emerald-900 border-emerald-200'
+    case 'confirmed': return 'bg-blue-100 dark:bg-blue-500/15 text-blue-900 dark:text-blue-300 border-blue-200 dark:border-blue-500/30'
+    case 'ongoing': return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
     case 'completed': return 'bg-muted text-muted-foreground border-border'
     default: return 'bg-primary/15 text-foreground border-primary/30'
   }
@@ -46,8 +47,8 @@ function BookingModal({ booking, onClose }: { booking: Booking; onClose: () => v
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('bkToday')}</span>
           <span className="font-medium">
-            {from.toLocaleDateString()} {from.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            –{to.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {formatDate(from)} {from.toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })}
+            –{to.toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
         <div className="h-px bg-border" />
@@ -119,6 +120,17 @@ export default function CourtCalendarPage() {
   const step = courts.length ? Math.min(...courts.map(c => c.slot_minutes)) : 60
   const rowCount = step > 0 ? Math.floor((closeMinute - openMinute) / step) : 0
 
+  const bookingAt = (court: Court, minute: number) => {
+    if (minute < court.open_minute || minute + step > court.close_minute) return undefined
+    return bookings.find(b => {
+      if (b.court_id !== court.id) return false
+      const [start, end] = minuteRangeIn(b, date)
+      // Bersambung bukan bertabrakan: slot 18–19 dan pemesanan 19–20 tidak
+      // saling menyentuh.
+      return minute < end && minute + step > start
+    })
+  }
+
   if (!outletId) {
     return (
       <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
@@ -162,9 +174,7 @@ export default function CourtCalendarPage() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="w-16 px-2 py-2 text-left text-xs font-medium text-muted-foreground">
-                  {formatMinuteOfDay(openMinute)}
-                </th>
+                <th className="w-16 px-2 py-2"><span className="sr-only">{t('labelTime')}</span></th>
                 {courts.map(court => (
                   <th key={court.id} className="min-w-32 px-2 py-2 text-left">
                     <div className="font-semibold">{court.name}</div>
@@ -189,36 +199,31 @@ export default function CourtCalendarPage() {
                       if (minute < court.open_minute || minute + step > court.close_minute) {
                         return <td key={court.id} className="bg-muted/30 px-2 py-1" />
                       }
-                      const occupying = bookings.find(b => {
-                        if (b.court_id !== court.id) return false
-                        const [start, end] = minuteRangeIn(b, date)
-                        // Bersambung bukan bertabrakan: slot 18–19 dan
-                        // pemesanan 19–20 tidak saling menyentuh.
-                        return minute < end && minute + step > start
-                      })
+                      const occupying = bookingAt(court, minute)
                       if (!occupying) {
                         return (
-                          <td key={court.id} className="px-2 py-1 text-xs text-muted-foreground/60">
+                          <td key={court.id} className="px-2 py-1 text-xs text-muted-foreground">
                             {t('bkSlotFree')}
                           </td>
                         )
                       }
-                      const [start] = minuteRangeIn(occupying, date)
-                      const isFirstCell = start >= minute && start < minute + step
+                      // Sewa beberapa jam digambar sebagai SATU blok (rowSpan);
+                      // baris berikutnya milik pemesanan yang sama dilewati.
+                      const [start, end] = minuteRangeIn(occupying, date)
+                      const firstRow = Math.max(0, Math.floor((Math.max(start, court.open_minute) - openMinute) / step))
+                      if (row > firstRow && bookingAt(court, minute - step) === occupying) return null
+                      let span = 1
+                      while (row + span < rowCount && minute + span * step < end
+                        && minute + (span + 1) * step <= court.close_minute
+                        && bookingAt(court, minute + span * step) === occupying) span++
                       return (
-                        <td key={court.id} className="p-1">
+                        <td key={court.id} rowSpan={span} className="relative p-1">
                           <button type="button" onClick={() => setPicked(occupying)}
-                            className={`h-full w-full rounded border px-2 py-1 text-left text-xs ${statusTone(occupying.status)}`}>
-                            {/* Hanya kotak PERTAMA memuat namanya, supaya sewa
-                                dua jam terbaca sebagai satu blok. */}
-                            {isFirstCell && (
-                              <>
-                                <div className="font-semibold">
-                                  {occupying.customer_name || occupying.booking_number}
-                                </div>
-                                <div>{t(`bkStatus${occupying.status}` as never)}</div>
-                              </>
-                            )}
+                            className={`${span > 1 ? 'absolute inset-1' : 'w-full'} min-h-0 rounded-md border px-2 py-1 text-left align-top text-xs ${statusTone(occupying.status)}`}>
+                            <div className="font-semibold">
+                              {occupying.customer_name || occupying.booking_number}
+                            </div>
+                            <div>{t(`bkStatus${occupying.status}` as never)}</div>
                           </button>
                         </td>
                       )

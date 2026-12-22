@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Boxes, Download, IdCard, Info, Package, Truck, Users, Warehouse } from 'lucide-react'
+import { Boxes, Download, IdCard, Info, Box as Package, Truck, Users, Warehouse } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Badge from '@/components/ui/Badge'
 import { downloadMasterCsv } from '@/api/moneyReports'
@@ -80,7 +80,7 @@ export default function MasterExportPage() {
           {exports.map(e => (
             <div key={e.path} className="flex flex-wrap items-center gap-3 px-5 py-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">{e.icon}</div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
                 <p className="text-sm font-semibold text-foreground">{t(e.title)}</p>
                 <p className="text-xs text-muted-foreground">{t(e.description)}</p>
               </div>
@@ -88,7 +88,7 @@ export default function MasterExportPage() {
                 <Badge variant="yellow">{t('mexNeedsPro')}</Badge>
               ) : (
                 <button type="button" onClick={() => download(e)} disabled={busy !== null}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0">
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted disabled:opacity-40 transition shrink-0 max-sm:ml-[3.25rem]">
                   <Download size={14} />
                   {busy === e.path ? t('loading') : t('mexDownload')}
                 </button>

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Crown } from 'lucide-react'
+import { Crown } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 
 interface OutletQuotaBannerProps {

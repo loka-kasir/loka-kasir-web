@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import JsBarcode from 'jsbarcode'
-import { X, Printer, Minus, Plus } from 'lucide-react'
+import { X, Printer, Minus, Plus } from '@/components/icons/loka'
 import type { Product } from '@/types'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -46,7 +46,7 @@ function BarcodeLabel({ value, name, price, sku }: BarcodeLabelProps) {
       <div className="flex items-center justify-between w-full mt-1 px-1">
         <p className="text-[10px] text-muted-foreground">{sku || value.slice(0, 12)}</p>
         {price != null && (
-          <p className="text-xs font-bold text-foreground">{formatCurrency(price)}</p>
+          <p className="text-xs font-semibold text-foreground">{formatCurrency(price)}</p>
         )}
       </div>
     </div>
@@ -180,7 +180,7 @@ export default function BarcodePrintModal({ products, onClose }: Props) {
         <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
 
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+          <div className="flex items-center justify-between px-4 py-4 sm:px-6 border-b border-border">
             <div>
               <h2 className="text-base font-semibold text-foreground">{t('barcodePrint')}</h2>
               <p className="text-xs text-muted-foreground mt-0.5">{t('barcodeSummary', { products: products.length, labels: totalLabels })}</p>
@@ -191,16 +191,16 @@ export default function BarcodePrintModal({ products, onClose }: Props) {
           </div>
 
           {/* Product list with qty control */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-3">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
             {products.map(product => {
               const barcodeValue = product.sku ?? product.id.replace(/-/g, '').slice(0, 12)
               const price = product.has_variant ? null : (product.sell_price ?? product.final_price)
               const qty = quantities[product.id] ?? 1
 
               return (
-                <div key={product.id} className="flex items-center gap-4 p-4 border border-border rounded-xl hover:border-border transition">
+                <div key={product.id} className="flex flex-col gap-4 p-4 border border-border rounded-xl transition sm:flex-row sm:items-center">
                   {/* Barcode preview */}
-                  <div className="w-48 shrink-0">
+                  <div className="mx-auto w-48 shrink-0 sm:mx-0">
                     <BarcodeLabel
                       value={barcodeValue}
                       name={product.name}
@@ -210,13 +210,13 @@ export default function BarcodePrintModal({ products, onClose }: Props) {
                   </div>
 
                   {/* Product info + qty */}
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 sm:flex-1">
                     <p className="text-sm font-medium text-foreground capitalize truncate">{product.name}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       SKU: <span className="font-mono">{product.sku || '—'}</span>
                     </p>
                     {!product.sku && (
-                      <p className="text-[11px] text-amber-500 dark:text-amber-400 mt-1">
+                      <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-1">
                         {t('barcodeUsingProductId')}
                       </p>
                     )}
@@ -227,7 +227,7 @@ export default function BarcodePrintModal({ products, onClose }: Props) {
 
                   {/* Quantity control */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <p className="text-xs text-muted-foreground mr-1">{t('labelQuantity')}</p>
+                    <p className="mr-auto text-xs text-muted-foreground sm:mr-1">{t('labelQuantity')}</p>
                     <button
                       onClick={() => setQty(product.id, -1)}
                       aria-label={`${t('labelQuantity')} −1`}
@@ -250,20 +250,20 @@ export default function BarcodePrintModal({ products, onClose }: Props) {
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted rounded-b-2xl">
+          <div className="flex flex-col gap-3 px-4 py-4 border-t border-border bg-muted rounded-b-2xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-sm text-muted-foreground">
               {t('barcodeWillPrint', { count: totalLabels })}
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={onClose}
-                className="px-4 py-2 text-sm text-muted-foreground border border-border rounded-xl hover:bg-card transition"
+                className="flex-1 px-4 py-2 text-sm text-muted-foreground border border-border rounded-xl hover:bg-card transition sm:flex-none"
               >
                 {t('actionCancel')}
               </button>
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition"
+                className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition sm:flex-none"
               >
                 <Printer size={14} />
                 {t('barcodePrintCount', { count: totalLabels })}

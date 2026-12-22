@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bell, CheckCircle2, Clock3, CreditCard, PackageSearch, ChevronRight } from 'lucide-react'
+import { Bell, CheckCircle as CheckCircle2, Clock as Clock3, CreditCard, BoxSearch as PackageSearch, ChevronRight } from '@/components/icons/loka'
 import { Link } from 'react-router-dom'
 import { getShifts } from '@/api/shifts'
 import { getUnreadCount } from '@/api/notifications'
@@ -55,7 +55,7 @@ export default function ActionCenterCard({ home, outletId }: Props) {
       icon: Bell,
       label: t('dashUnreadNotifications', { count: unread }),
       href: '/notifications',
-      tone: 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-500/10',
+      tone: 'text-muted-foreground bg-muted',
     },
   ].filter(Boolean) as Array<{ icon: typeof Bell; label: string; href: string; tone: string }>
 

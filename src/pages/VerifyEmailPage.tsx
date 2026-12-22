@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { MailCheck } from 'lucide-react'
+import { MailCheck } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { resendAccountOtp, verifyAccountOtp } from '@/api/auth'
 import { useAuthStore } from '@/store/authStore'
@@ -110,7 +110,7 @@ export default function VerifyEmailPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <MailCheck size={24} />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-foreground">{t('verifyEmailTitle')}</h1>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground">{t('verifyEmailTitle')}</h1>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
             {t('verifyEmailBodyPrefix')}
             <span className="font-semibold text-foreground break-all">{email}</span>

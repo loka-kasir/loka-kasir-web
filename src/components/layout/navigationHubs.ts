@@ -88,3 +88,15 @@ export function groupSidebarItems(accessible: NavItem[], isPro: boolean, simpleM
   }
   return result
 }
+
+/** Menu yang menyala untuk satu alamat: pemilik jalur yang paling spesifik. */
+export function activeSidebarItem(items: SidebarNavItem[], pathname: string): SidebarNavItem | undefined {
+  let best: { item: SidebarNavItem; length: number } | undefined
+  for (const item of items) {
+    for (const path of item.activePaths ?? [item.path]) {
+      const matches = pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
+      if (matches && path.length > (best?.length ?? 0)) best = { item, length: path.length }
+    }
+  }
+  return best?.item
+}

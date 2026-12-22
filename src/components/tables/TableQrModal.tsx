@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Download, Printer, RefreshCw } from 'lucide-react'
+import { Download, Printer, Refresh as RefreshCw } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import Modal from '@/components/ui/Modal'

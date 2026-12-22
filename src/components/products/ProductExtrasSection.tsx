@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Layers, Pencil, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Layers, Pencil, Plus, X } from '@/components/icons/loka'
 import ModifierGroupEditor from './ModifierGroupEditor'
 import { getModifierGroups } from '@/api/products'
 import type { ModifierGroup } from '@/types'
@@ -74,7 +74,7 @@ export default function ProductExtrasSection({
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('productExtrasAttached')}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('productExtrasAttached')}</p>
           <span className="text-xs text-muted-foreground">{t('extraCountLabel', { count: attached.length })}</span>
         </div>
         {attached.length === 0 ? (

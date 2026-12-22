@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Info, Sparkles, Tag, TrendingDown, TrendingUp } from 'lucide-react'
+import { Info, Sparkles, Tag, TrendingDown, TrendingUp } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -114,7 +114,7 @@ export default function PriceLabPage() {
   const list = changes.data ?? []
   const ready = list.filter((c) => c.status === 'ready')
   const tabClass = (active: boolean) =>
-    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`
+    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
@@ -122,7 +122,7 @@ export default function PriceLabPage() {
 
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex gap-1 rounded-xl border border-border bg-card p-1">
+          <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
             <button type="button" className={tabClass(tab === 'changes')} onClick={() => setTab('changes')}>{t('plbTabChanges')}</button>
             <button type="button" className={tabClass(tab === 'menu')} onClick={() => setTab('menu')}>{t('plbTabMenu')}</button>
           </div>
@@ -204,12 +204,12 @@ export default function PriceLabPage() {
                     <table className="w-full">
                       <thead className="bg-muted">
                         <tr>
-                          <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground uppercase">{t('plbColItem')}</th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('plbColSold')}</th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('plbColMix')}</th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('plbColPrice')}</th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('plbColProfit')}</th>
-                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('plbColRevenue')}</th>
+                          <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground">{t('plbColItem')}</th>
+                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('plbColSold')}</th>
+                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('plbColMix')}</th>
+                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('plbColPrice')}</th>
+                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('plbColProfit')}</th>
+                          <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('plbColRevenue')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">{items.map((it) => <MenuRow key={it.item_id} item={it} />)}</tbody>

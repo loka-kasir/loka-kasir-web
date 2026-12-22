@@ -2,7 +2,7 @@ import { parseNumericInput, validWholeNumberInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, GitBranch, Plus, SlidersHorizontal, Layers, Printer } from 'lucide-react'
+import { Box, Search, Store as GitBranch, Plus, Sliders as SlidersHorizontal, Layers, Printer } from '@/components/icons/loka'
 import Switch from '@/components/ui/Switch'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -16,7 +16,6 @@ import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import StockCostField from '@/components/stock/StockCostField'
 import { stockEntryUnitCost } from '@/lib/productCost'
 import { useOutletStore } from '@/store/outletStore'
-import { IconProduct } from '@/components/icons/LokaIcons'
 import type { OutletStock, ProductVariant, StockAdjustmentReason } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -199,18 +198,18 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
               <button
                 key={s.product_id}
                 onClick={() => handleSelectProduct(s.product_id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${productId === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10 border-l-2 border-blue-500' : ''}`}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${productId === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10' : ''}`}
               >
                 {s.product?.image
                   ? <img src={s.product.image} className="w-7 h-7 rounded-lg object-cover shrink-0" alt="" />
-                  : <div className="w-7 h-7 bg-muted rounded-lg flex items-center justify-center shrink-0"><IconProduct size={12} className="text-muted-foreground" /></div>
+                  : <div className="w-7 h-7 bg-muted rounded-lg flex items-center justify-center shrink-0"><Box size={12} className="text-muted-foreground" /></div>
                 }
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground capitalize truncate">{s.product?.name}</p>
-                  <p className="text-xs text-muted-foreground font-mono">{s.product?.sku ?? (s.product?.has_variant ? t('stockHasVariants') : '-')}</p>
+                  {(s.product?.sku || s.product?.has_variant) && <p className="text-xs text-muted-foreground font-mono">{s.product.sku || t('stockHasVariants')}</p>}
                 </div>
                 {s.product?.has_variant ? (
-                  <span className="text-xs text-purple-600 dark:text-purple-400 shrink-0 flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
                     <Layers size={11} />{t('variantCountLabel', { count: s.product.variants?.length ?? 0 })}
                   </span>
                 ) : (
@@ -241,7 +240,7 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
               {t('stockQtyInPerVariant')}
             </label>
             <div className="border border-border rounded-xl overflow-hidden">
-              <div className="grid grid-cols-[1fr_120px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="grid grid-cols-[1fr_120px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                 <span>{t('menuVariant')}</span><span>{t('labelQuantity')}</span>
               </div>
               {variants.map(v => (
@@ -415,18 +414,18 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
               <button
                 key={s.product_id}
                 onClick={() => handleSelectProduct(s.product_id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${productId === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10 border-l-2 border-blue-500' : ''}`}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition ${productId === s.product_id ? 'bg-blue-50 dark:bg-blue-500/10' : ''}`}
               >
                 {s.product?.image
                   ? <img src={s.product.image} className="w-7 h-7 rounded-lg object-cover shrink-0" alt="" />
-                  : <div className="w-7 h-7 bg-muted rounded-lg flex items-center justify-center shrink-0"><IconProduct size={12} className="text-muted-foreground" /></div>
+                  : <div className="w-7 h-7 bg-muted rounded-lg flex items-center justify-center shrink-0"><Box size={12} className="text-muted-foreground" /></div>
                 }
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground capitalize truncate">{s.product?.name}</p>
-                  <p className="text-xs text-muted-foreground font-mono">{s.product?.sku ?? (s.product?.has_variant ? t('stockHasVariants') : '-')}</p>
+                  {(s.product?.sku || s.product?.has_variant) && <p className="text-xs text-muted-foreground font-mono">{s.product.sku || t('stockHasVariants')}</p>}
                 </div>
                 {s.product?.has_variant ? (
-                  <span className="text-xs text-purple-600 dark:text-purple-400 shrink-0 flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
                     <Layers size={11} />{t('variantCountLabel', { count: s.product.variants?.length ?? 0 })}
                   </span>
                 ) : (
@@ -465,7 +464,7 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
             {delta !== null && (
               <div>
                 <p className="text-muted-foreground text-xs mb-0.5">{t('labelDifference')}</p>
-                <p className={`font-semibold ${delta > 0 ? 'text-green-600 dark:text-green-400' : delta < 0 ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`}>
+                <p className={`font-semibold ${delta > 0 ? 'text-green-700 dark:text-green-400' : delta < 0 ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`}>
                   {delta > 0 ? `+${showQty(selected, delta)}` : showQty(selected, delta)}
                 </p>
               </div>
@@ -484,7 +483,7 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
               <div>
                 <p className="text-muted-foreground text-xs mb-0.5">{t('labelDifference')}</p>
                 <p className={`font-semibold ${
-                  parseInt(actualQty) - selectedVariant.stock! > 0 ? 'text-green-600 dark:text-green-400' :
+                  parseInt(actualQty) - selectedVariant.stock! > 0 ? 'text-green-700 dark:text-green-400' :
                   parseInt(actualQty) - selectedVariant.stock! < 0 ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'
                 }`}>
                   {parseInt(actualQty) - selectedVariant.stock! > 0
@@ -596,7 +595,7 @@ function VariantStockModal({ open, onClose, stock, outletId }: {
           <p className="text-sm text-muted-foreground text-center py-6">{t('stockNoVariantData')}</p>
         ) : (
           <div className="border border-border rounded-xl overflow-hidden">
-            <div className="grid grid-cols-[1fr_64px_88px] gap-2 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <div className="grid grid-cols-[1fr_64px_88px] gap-2 px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
               <span>{t('menuVariant')}</span>
               <span className="text-right">{t('labelStock')}</span>
               <span className="text-right">{t('stockMinShort')}</span>
@@ -744,12 +743,12 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
           <div className="flex items-center gap-3 px-3 py-2.5 bg-muted rounded-xl">
             {stock.product?.image
               ? <img src={stock.product.image} className="w-8 h-8 rounded-lg object-cover shrink-0" alt="" />
-              : <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center shrink-0"><IconProduct size={14} className="text-muted-foreground" /></div>
+              : <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center shrink-0"><Box size={14} className="text-muted-foreground" /></div>
             }
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground capitalize truncate">{stock.product?.name}</p>
               <p className="text-xs text-muted-foreground font-mono">
-                {stock.product?.has_variant ? t('stockVariantCountN', { n: variants.length }) : (stock.product?.sku ?? '-')}
+                {stock.product?.has_variant ? t('stockVariantCountN', { n: variants.length }) : stock.product?.sku}
               </p>
             </div>
             {!isVariant && (
@@ -763,7 +762,7 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">{t('stockQtyInPerVariant')}</label>
             <div className="border border-border rounded-xl overflow-hidden">
-              <div className="grid grid-cols-[1fr_100px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="grid grid-cols-[1fr_100px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                 <span>{t('menuVariant')}</span><span>{t('labelQuantity')}</span>
               </div>
               {variants.map(v => (
@@ -917,15 +916,15 @@ export default function StockCurrentPage() {
             <img src={row.product.image} className="w-8 h-8 rounded-lg object-cover shrink-0" alt="" />
           ) : (
             <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center shrink-0">
-              <IconProduct size={14} className="text-muted-foreground" />
+              <Box size={14} className="text-muted-foreground" />
             </div>
           )}
           <div>
             <p className="font-medium text-foreground capitalize">{row.product?.name ?? '—'}</p>
             <p className="text-xs text-muted-foreground font-mono">
               {row.product?.has_variant
-                ? <span className="text-purple-500 dark:text-purple-400 flex items-center gap-1"><Layers size={10} />{t('variantCountLabel', { count: row.product.variants?.length ?? 0 })}</span>
-                : (row.product?.sku ?? '-')}
+                ? <span className="text-muted-foreground flex items-center gap-1"><Layers size={10} />{t('variantCountLabel', { count: row.product.variants?.length ?? 0 })}</span>
+                : row.product?.sku}
             </p>
           </div>
         </div>
@@ -956,7 +955,7 @@ export default function StockCurrentPage() {
           return (
             <button
               onClick={() => setVariantStockTarget(row)}
-              className="text-xs text-purple-500 dark:text-purple-400 font-medium hover:text-purple-700 dark:hover:text-purple-400 hover:underline transition"
+              className="text-xs text-primary font-medium hover:underline transition"
             >
               {t('stockViewPerVariant')}
             </button>
@@ -1030,7 +1029,7 @@ export default function StockCurrentPage() {
 
             {activeOutlet && (
               <>
-                <div className="relative flex-1 max-w-xs ml-auto">
+                <div className="relative w-full sm:ml-auto sm:w-auto sm:max-w-xs sm:flex-1">
                   <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="text"
@@ -1075,7 +1074,7 @@ export default function StockCurrentPage() {
           {!activeOutlet ? (
             <OutletRequiredState />
           ) : (
-            <DataTable
+            <DataTable searchable={false}
               columns={columns as never[]}
               data={stocks as never[]}
               loading={isLoading} error={error} onRetry={refetch}

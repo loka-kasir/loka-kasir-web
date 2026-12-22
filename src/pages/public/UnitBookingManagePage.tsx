@@ -101,14 +101,14 @@ export default function UnitBookingManagePage() {
       <div className="relative max-w-2xl mx-auto px-4 -mt-5 space-y-3">
         <section className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200/70 p-5 text-center space-y-2">
           <div className={`w-16 h-16 mx-auto rounded-2xl ring-4 flex items-center justify-center ${tone.tile}`}>{tone.icon}</div>
-          <h2 className="text-lg font-bold text-gray-900">{t(state.title)}</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t(state.title)}</h2>
           <p className="text-sm text-gray-600">
             {t(state.body, { name: b.customer_name, amount: formatCurrency(b.paid_amount) })}
           </p>
         </section>
 
         <section className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200/70 p-4">
-          <p className="text-xl font-extrabold text-gray-900 break-words leading-tight">{b.unit_name}</p>
+          <p className="text-xl font-semibold text-gray-900 break-words leading-tight">{b.unit_name}</p>
           {b.product_name && <p className="text-sm text-gray-500 break-words">{b.product_name}</p>}
           <dl className="mt-3 pt-3 border-t border-gray-100 space-y-2 text-sm">
             <Row icon={<Loka.Calendar size={16} />} label={when} />
@@ -127,12 +127,12 @@ export default function UnitBookingManagePage() {
 
         {active && (b.pay_order_id && !b.payment_claimed ? (
           <button type="button" onClick={() => setPaying(true)}
-            className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-bold flex items-center justify-center gap-2 active:bg-blue-700">
+            className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-semibold flex items-center justify-center gap-2 active:bg-blue-700">
             <Loka.Qr size={18} /> {t('unbContinuePay')}
           </button>
         ) : b.can_pay && (
           <button type="button" onClick={() => pay.mutate()} disabled={pay.isPending}
-            className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 active:bg-blue-700">
+            className="w-full py-3.5 rounded-2xl bg-blue-600 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 active:bg-blue-700">
             <Loka.Qr size={18} /> {pay.isPending ? t('unbSubmitting') : t('unbPayButton', { amount: formatCurrency(due) })}
           </button>
         ))}
@@ -202,7 +202,7 @@ function Money({ label, value, strong, tone }: { label: string; value: string; s
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-gray-500">{label}</span>
-      <span className={`${strong ? 'font-bold text-gray-900' : 'font-semibold'} ${tone ?? 'text-gray-800'}`}>{value}</span>
+      <span className={`${strong ? 'font-semibold text-gray-900' : 'font-semibold'} ${tone ?? 'text-gray-800'}`}>{value}</span>
     </div>
   )
 }

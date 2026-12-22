@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons/loka'
 import { cn } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 
@@ -88,7 +88,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-base font-bold text-foreground leading-snug break-words', className)}
+    className={cn('text-base font-semibold text-foreground leading-snug break-words', className)}
     {...props}
   />
 ))

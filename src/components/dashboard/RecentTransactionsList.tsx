@@ -3,7 +3,7 @@ import { formatCurrency, formatDateTime } from '@/lib/utils'
 import type { Transaction } from '@/types'
 import { t } from '@/lib/i18n'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, ReceiptText } from 'lucide-react'
+import { ArrowUpRight, Receipt as ReceiptText } from '@/components/icons/loka'
 
 interface RecentTransactionsListProps {
   transactions: Transaction[]

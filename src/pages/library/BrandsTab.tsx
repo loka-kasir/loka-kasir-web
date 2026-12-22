@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Tag } from 'lucide-react'
+import { Plus, Tag } from '@/components/icons/loka'
 import EmptyState from '@/components/ui/EmptyState'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'

@@ -73,7 +73,7 @@ export function usePaymentMethodPicker() {
       <div className="space-y-4">
         {groups.map(({ group, items }) => (
           <div key={group} className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            <p className="text-xs font-semibold text-muted-foreground">
               {t(GROUP_LABEL[group])}
             </p>
             <div className="grid gap-2">

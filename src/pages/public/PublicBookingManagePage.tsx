@@ -174,7 +174,7 @@ export default function PublicBookingManagePage() {
               {t(statusLabel[booking.status] ?? 'bmStatusBooked')}
             </span>
           </div>
-          <p className="text-base font-bold text-gray-900">{booking.customer_name}</p>
+          <p className="text-base font-semibold text-gray-900">{booking.customer_name}</p>
           <p className="text-sm font-semibold text-gray-800">{t('pbSummary', { court: booking.court_name, time })}</p>
           {booking.total_price > 0 && (
             <p className="text-sm text-gray-600">
@@ -209,7 +209,7 @@ export default function PublicBookingManagePage() {
         ) : (
           <div className={`${card} space-y-3`}>
             <div>
-              <p className="text-sm font-bold text-gray-900">{t('bmReschedule')}</p>
+              <p className="text-sm font-semibold text-gray-900">{t('bmReschedule')}</p>
               <p className="text-xs text-gray-500">
                 {t('bmRescheduleRules', {
                   left: info.reschedule_left, hours: info.reschedule_min_hours, duration: durationText(duration),
@@ -267,7 +267,7 @@ export default function PublicBookingManagePage() {
                   type="button"
                   disabled={!preview.data || move.isPending}
                   onClick={() => move.mutate()}
-                  className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50"
                 >
                   {move.isPending
                     ? t('bmMoving')
@@ -290,7 +290,7 @@ export default function PublicBookingManagePage() {
                     {t('bmCancelKeep')}
                   </button>
                   <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}
-                    className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold disabled:opacity-50">
                     {cancel.isPending ? t('bmCanceling') : t('bmCancelYes')}
                   </button>
                 </div>

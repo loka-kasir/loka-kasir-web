@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { MessageCircle } from 'lucide-react'
+import { Chat as MessageCircle } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Form from '@/components/ui/Form'
 import { Badge } from '@/components/ui/Badge'
@@ -37,7 +37,7 @@ export default function SalesAccountPage() {
   return (
     <>
       <section className="rounded-2xl border border-border bg-card p-5">
-        <h1 className="text-xl font-bold tracking-tight">Akun</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Akun</h1>
         {p.status === 'pending' && <p className="mt-3 rounded-xl bg-primary/5 p-3 text-sm leading-relaxed text-muted-foreground">Sebelum kode diaktifkan, tim perlu memeriksa rekening bank atas nama yang sama dengan nama lengkap Anda. Hubungi tim melalui tautan di bawah untuk proses verifikasi. Kode tidak boleh dipakai untuk toko sendiri atau memakai rekening pinjaman.</p>}
         <dl className="mt-4 divide-y divide-border text-sm">
           {rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-2 py-2.5"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}

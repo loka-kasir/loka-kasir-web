@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Eye, Check, X, ClipboardCheck, Store, Smartphone } from 'lucide-react'
+import { Plus, Eye, Check, X, ClipboardCheck, Store, Smartphone } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
@@ -180,7 +180,7 @@ export default function StockOpnamePage() {
         return (
           <div className="min-w-[120px]">
             <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
-              <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${ratio}%` }} />
+              <div className="h-full bg-blue-500 rounded-full transition-[width] motion-reduce:transition-none" style={{ width: `${ratio}%` }} />
             </div>
             <span className="text-xs text-muted-foreground">
               {t('opnameCounted', { counted: String(counted), total: String(total) })}
@@ -199,7 +199,7 @@ export default function StockOpnamePage() {
         }
         return (
           <div>
-            <span className={`text-sm font-semibold ${value < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+            <span className={`text-sm font-semibold ${value < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>
               {value < 0 ? '−' : '+'}{formatMoney(Math.abs(value))}
             </span>
             <p className="text-xs text-muted-foreground">
@@ -271,14 +271,14 @@ export default function StockOpnamePage() {
         </div>
 
         <div className="bg-card rounded-2xl border border-border mb-4">
-          <div className="flex items-center gap-1 px-4 pt-3 pb-0 border-b border-border">
+          <div className="flex flex-wrap items-center gap-1 px-4 pt-3 pb-0 border-b border-border">
             {tabs().map(tab => (
               <button
                 key={tab.value}
                 onClick={() => { setStatusFilter(tab.value); setPage(1) }}
-                className={`px-4 py-2 text-sm font-medium rounded-t-xl transition -mb-px border-b-2 ${
+                className={`shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors -mb-px border-b-2 ${
                   statusFilter === tab.value
-                    ? 'text-blue-600 dark:text-blue-400 border-blue-600 bg-blue-50 dark:bg-blue-500/10'
+                    ? 'text-blue-600 dark:text-blue-400 border-blue-600'
                     : 'text-muted-foreground border-transparent hover:text-foreground'
                 }`}
               >
@@ -315,7 +315,7 @@ export default function StockOpnamePage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xl font-bold font-mono">{selected.opname_code}</p>
+                <p className="text-xl font-semibold font-mono">{selected.opname_code}</p>
                 <p className="text-sm text-muted-foreground">{selected.outlet?.name ?? '-'}</p>
               </div>
               {statusBadge(selected.status)}
@@ -328,7 +328,7 @@ export default function StockOpnamePage() {
               </div>
               <div className="bg-muted rounded-xl p-3">
                 <p className="text-xs text-muted-foreground mb-1">{t('opnameSurplus')}</p>
-                <p className="font-semibold text-green-600 dark:text-green-400">+{formatQuantity(selected.summary.surplus_qty)}</p>
+                <p className="font-semibold text-green-700 dark:text-green-400">+{formatQuantity(selected.summary.surplus_qty)}</p>
               </div>
               <div className="bg-muted rounded-xl p-3">
                 <p className="text-xs text-muted-foreground mb-1">{t('opnameShortage')}</p>
@@ -336,7 +336,7 @@ export default function StockOpnamePage() {
               </div>
               <div className="bg-muted rounded-xl p-3">
                 <p className="text-xs text-muted-foreground mb-1">{t('opnameVarianceValue')}</p>
-                <p className={`font-semibold ${selected.summary.variance_value < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                <p className={`font-semibold ${selected.summary.variance_value < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>
                   {selected.summary.variance_value < 0 ? '−' : '+'}{formatMoney(Math.abs(selected.summary.variance_value))}
                 </p>
               </div>
@@ -386,7 +386,7 @@ export default function StockOpnamePage() {
                               ? <span className="text-muted-foreground">{t('opnameNotCounted')}</span>
                               : qty(item.counted_quantity, item.product?.is_weight_based, item.product?.unit?.name, item.product?.weight_unit)}
                           </td>
-                          <td className={`px-3 py-2 text-right font-semibold ${item.difference < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                          <td className={`px-3 py-2 text-right font-semibold ${item.difference < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>
                             {signed(item.difference, item.product?.is_weight_based, item.product?.unit?.name, item.product?.weight_unit)}
                           </td>
                         </tr>

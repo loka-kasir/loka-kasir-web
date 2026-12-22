@@ -2,7 +2,7 @@ import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash as Trash2 } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
@@ -145,10 +145,10 @@ export default function CarUnitsPage() {
         {!outletId ? <OutletRequiredState /> : (
           <>
             <button type="button" onClick={() => setCreating(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              className="ml-auto flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
               <Plus className="size-4" />{t('crAddUnit')}
             </button>
-            <DataTable<Court>
+            <DataTable<Court> framed
               loading={isLoading}
               data={units}
               emptyMessage={t('crNoUnits')}
@@ -166,7 +166,7 @@ export default function CarUnitsPage() {
                     <button type="button"
                       onClick={e => { e.stopPropagation(); remove.mutate(r.id) }}
                       aria-label={t('actionDelete')}
-                      className="rounded p-1 text-red-600 hover:bg-red-50">
+                      className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
                       <Trash2 className="size-4" />
                     </button>
                   ),

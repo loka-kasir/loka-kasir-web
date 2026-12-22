@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useKeysetPager } from '@/lib/keyset'
-import { Package, ArrowDown, ArrowUp, RefreshCw, GitBranch, CalendarRange, X, Factory } from 'lucide-react'
+import { Box as Package, ArrowDown, ArrowUp, Refresh as RefreshCw, Store as GitBranch, CalendarRange, X, Production as Factory } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Pagination from '@/components/ui/Pagination'
@@ -127,7 +127,7 @@ export default function StockMovementPage() {
       render: (row: StockMovement) => {
         const isPositive = ['IN', 'REFUND'].includes(row.type) || (row.type.startsWith('PRODUCTION') && row.quantity > 0)
         const isNegative = ['OUT', 'SALE'].includes(row.type)
-        const color = isPositive ? 'text-green-600 dark:text-green-400' : isNegative ? 'text-red-600 dark:text-red-400' : 'text-foreground'
+        const color = isPositive ? 'text-green-700 dark:text-green-400' : isNegative ? 'text-red-600 dark:text-red-400' : 'text-foreground'
         const prefix = isPositive ? '+' : isNegative ? '-' : ''
         const body = formatStockQuantity(Math.abs(row.quantity), row.product?.is_weight_based, row.product?.unit?.name, row.product?.weight_unit)
         const sign = row.quantity < 0 ? '-' : prefix
@@ -169,20 +169,22 @@ export default function StockMovementPage() {
             />
 
             {/* Date range */}
-            <div className="flex items-center gap-1.5">
-              <CalendarRange size={14} className="text-muted-foreground shrink-0" />
+            <div className="flex w-full items-center gap-1.5 sm:w-auto">
+              <CalendarRange size={14} className="hidden sm:block text-muted-foreground shrink-0" />
               <input
                 type="date"
+                aria-label={t('cashDiscFrom')}
                 value={startDate}
                 onChange={(e) => { setStartDate(e.target.value); setPage(1) }}
-                className="py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
+                className="min-w-0 flex-1 sm:flex-none py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
               />
               <span className="text-muted-foreground text-xs">—</span>
               <input
                 type="date"
+                aria-label={t('cashDiscTo')}
                 value={endDate}
                 onChange={(e) => { setEndDate(e.target.value); setPage(1) }}
-                className="py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
+                className="min-w-0 flex-1 sm:flex-none py-2 px-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-muted-foreground"
               />
               {hasDateFilter && (
                 <button onClick={() => { setStartDate(''); setEndDate(''); setPage(1) }} className="p-1 text-muted-foreground hover:text-red-500 dark:hover:text-red-400 transition" title={t('actionReset')} aria-label={t('actionReset')}>

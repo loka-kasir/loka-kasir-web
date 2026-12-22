@@ -106,7 +106,7 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/recharts/') || id.includes('node_modules/d3') || id.includes('node_modules/victory')) {
               return 'vendor-charts'
             }
-            if (id.includes('node_modules/lucide-react/') || id.includes('node_modules/react-hot-toast/')) {
+            if (id.includes('node_modules/react-hot-toast/')) {
               return 'vendor-ui'
             }
             if (id.includes('node_modules/zustand/')) {

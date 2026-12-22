@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Search, CornerDownLeft } from 'lucide-react'
+import { Search, Enter as CornerDownLeft } from '@/components/icons/loka'
 import { NAV_ITEMS, navDescription, navGroupLabel, navLabel, roleAllowsNav, type NavItem } from './navItems'
 import { useAuthStore } from '@/store/authStore'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -134,7 +134,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             placeholder={t('searchCommandPlaceholder')}
             className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
+          <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground sm:inline">
             Esc
           </kbd>
         </div>
@@ -165,7 +165,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-medium">{navLabel(item)}</span>
-                      <span className={cn('shrink-0 text-[10px]', idx === selected ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+                      <span className={cn('shrink-0 text-[11px]', idx === selected ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
                         {navGroupLabel(item.group)}
                       </span>
                     </span>
@@ -178,7 +178,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   {plan && (
                     <span
                       className={cn(
-                        'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold',
+                        'shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold',
                         idx === selected
                           ? 'bg-primary-foreground/20 text-primary-foreground'
                           : 'bg-primary-subtle text-primary',

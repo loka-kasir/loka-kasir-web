@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2, Sheet } from 'lucide-react'
+import { ChevronDown, Download, TableChart as FileSpreadsheet, Document as FileText, Loader as Loader2, TableChart as Sheet } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { exportData, type CsvRow, type ExportFormat } from '@/lib/exportUtils'
 import { useAuthStore } from '@/store/authStore'
@@ -46,6 +46,8 @@ export default function ExportMenu({ rows, filename, title, subtitle, withTotal,
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<ExportFormat | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  // Tombol di sisi kiri layar ponsel: buka ke kanan supaya menu tidak terpotong.
+  const [alignLeft, setAlignLeft] = useState(false)
   const businessName = useAuthStore(s => s.user?.business?.business_name)
   const outletName = useOutletStore(s => s.selected?.name)
 
@@ -77,14 +79,14 @@ export default function ExportMenu({ rows, filename, title, subtitle, withTotal,
     <div ref={ref} className={cn('relative inline-flex', className)}>
       <button type="button" disabled={disabled || busy !== null} aria-haspopup="menu" aria-expanded={open}
         aria-label={t('exportChooseFormat')} data-export-menu
-        onClick={() => setOpen(o => !o)}
+        onClick={e => { setAlignLeft(e.currentTarget.getBoundingClientRect().right < 184); setOpen(o => !o) }}
         className="flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition hover:bg-muted disabled:opacity-40">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
         <span>{label ?? t('actionExport')}</span>
         <ChevronDown className="size-3.5" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+        <div role="menu" className={cn('absolute top-full z-30 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg', alignLeft ? 'left-0' : 'right-0')}>
           {FORMATS.map(({ format, label: l, icon: Icon }) => (
             <button key={format} type="button" role="menuitem" data-export-format={format} onClick={() => void run(format)}
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-foreground hover:bg-muted">

@@ -25,13 +25,13 @@ export default function PeakHoursChart({ peakHours, loading, periodLabel }: Peak
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={peakHours} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="hour"
-                tick={{ fontSize: 10 }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false}
                 tickFormatter={(v) => `${String(v).padStart(2, '0')}:00`}
               />
-              <YAxis tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false} />
               <Tooltip
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 formatter={(v: any, name: any) => [
@@ -39,14 +39,15 @@ export default function PeakHoursChart({ peakHours, loading, periodLabel }: Peak
                   name === 'revenue' ? t('labelRevenue') : t('labelTransactions'),
                 ]}
                 labelFormatter={(l) => `${String(l).padStart(2, '0')}:00`}
-                contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                contentStyle={{ background: 'var(--card)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }}
+                itemStyle={{ color: 'var(--foreground)' }}
               />
               <Bar
                 dataKey="order_count"
                 name="order_count"
-                fill="#3b82f6"
+                fill="var(--primary)"
                 radius={[4, 4, 0, 0]}
-                className="transition"
+                isAnimationActive={false}
               />
             </BarChart>
           </ResponsiveContainer>

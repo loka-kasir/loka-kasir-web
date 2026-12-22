@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { ShoppingCart } from 'lucide-react'
+import { Cart as ShoppingCart } from '@/components/icons/loka'
 import { updatePurchaseOrdersSetting } from '@/api/business'
 import { useAuthStore } from '@/store/authStore'
 import { getErrorMessage } from '@/lib/utils'

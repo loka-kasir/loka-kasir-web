@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { RefreshCw } from 'lucide-react'
+import { Refresh as RefreshCw } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import EmptyState from '@/components/ui/EmptyState'
@@ -124,7 +124,7 @@ export default function QrisMatchPage() {
                           <p className="font-mono text-sm font-semibold">{b.bill_number}</p>
                           <p className="text-xs text-muted-foreground">
                             {formatDateTime(b.created_at)}
-                            {b.expired && <span className="ml-2 text-orange-600">{t('qmExpired')}</span>}
+                            {b.expired && <span className="ml-2 text-orange-700">{t('qmExpired')}</span>}
                             {notif && !same && <span className="ml-2 text-destructive">{t('qmAmountDiffers')}</span>}
                           </p>
                           {!b.transaction_id && <p className="text-xs text-destructive">{t('qmBillNotLinked')}</p>}

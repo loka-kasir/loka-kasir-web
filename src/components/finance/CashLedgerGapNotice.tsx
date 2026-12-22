@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { TriangleAlert } from 'lucide-react'
+import { AlertTriangle as TriangleAlert } from '@/components/icons/loka'
 import type { CashLedgerGap } from '@/lib/cashLedgerGap'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'

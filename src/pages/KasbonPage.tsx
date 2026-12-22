@@ -63,7 +63,7 @@ export default function KasbonPage() {
       key: 'amount_received',
       label: t('kasbonPaid'),
       render: (row: Transaction) => (
-        <span className="text-sm text-green-600 dark:text-green-400">{formatCurrency(row.amount_received ?? 0)}</span>
+        <span className="text-sm text-green-700 dark:text-green-400">{formatCurrency(row.amount_received ?? 0)}</span>
       ),
     },
     {
@@ -72,7 +72,7 @@ export default function KasbonPage() {
       render: (row: Transaction) => {
         const remaining = row.final_price - (row.amount_received ?? 0)
         return (
-          <span className="font-semibold text-orange-600 dark:text-orange-400">{formatCurrency(remaining > 0 ? remaining : 0)}</span>
+          <span className="font-semibold text-orange-700 dark:text-orange-400">{formatCurrency(remaining > 0 ? remaining : 0)}</span>
         )
       },
     },

@@ -1,7 +1,6 @@
 import NumericInput from '@/components/ui/NumericInput'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { X, Search, Plus, CheckCircle, XCircle, RotateCcw, Info } from 'lucide-react'
-import { IconProduct } from '@/components/icons/LokaIcons'
+import { Box, X, Search, Plus, CheckCircle, XCircle, Replay as RotateCcw, Info } from '@/components/icons/loka'
 import {
   adoptFromCatalog,
   catalogCategories,
@@ -251,7 +250,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center">
-              <IconProduct size={18} className="text-blue-600 dark:text-blue-400" />
+              <Box size={18} className="text-blue-600 dark:text-blue-400" />
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">{t('catalogTitle')}</p>
@@ -272,18 +271,18 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3">
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-muted rounded-xl px-4 py-3 text-center">
-                <p className="text-xl font-bold text-foreground">{result.total}</p>
+                <p className="text-xl font-semibold text-foreground">{result.total}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t('csvTotalRows')}</p>
               </div>
               <div className="bg-green-50 dark:bg-green-500/10 rounded-xl px-4 py-3 text-center">
-                <p className="text-xl font-bold text-green-700 dark:text-green-400">{result.success}</p>
-                <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">{t('statSucceeded')}</p>
+                <p className="text-xl font-semibold text-green-700 dark:text-green-400">{result.success}</p>
+                <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">{t('statSucceeded')}</p>
               </div>
               <div
                 className={`rounded-xl px-4 py-3 text-center ${result.failed > 0 ? 'bg-red-50 dark:bg-red-500/10' : 'bg-muted'}`}
               >
                 <p
-                  className={`text-xl font-bold ${result.failed > 0 ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}
+                  className={`text-xl font-semibold ${result.failed > 0 ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}
                 >
                   {result.failed}
                 </p>
@@ -447,7 +446,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <IconProduct size={14} className="text-muted-foreground" />
+                            <Box size={14} className="text-muted-foreground" />
                           )}
                         </span>
                         <div className="flex-1 min-w-0">
@@ -473,7 +472,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
                           <p>
                             {item.drug_class && (
                               <span
-                                className={`inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[10px] font-medium ${drugClassAccent(item.drug_class)}`}
+                                className={`inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[11px] font-medium ${drugClassAccent(item.drug_class)}`}
                               >
                                 {t(`drugClass${item.drug_class}` as MessageKey)}
                               </span>
@@ -486,7 +485,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
                           className={`text-xs whitespace-nowrap shrink-0 ${
                             item.suggested_sell_price !== null
                               ? 'text-muted-foreground'
-                              : 'text-amber-600 dark:text-amber-400'
+                              : 'text-amber-700 dark:text-amber-400'
                           }`}
                         >
                           {item.suggested_sell_price !== null
@@ -504,7 +503,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
             {picked.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {t('catalogSelectedCount', { count: picked.length })}
                   </p>
                 </div>
@@ -614,7 +613,7 @@ export default function CatalogPickerModal({ onClose, onSuccess }: Props) {
               <button
                 onClick={submit}
                 disabled={picked.length === 0 || submitting}
-                className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {submitting ? (
                   <>

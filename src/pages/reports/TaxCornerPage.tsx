@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { AlertTriangle, ChevronRight, Copy, Gavel, Info, Landmark, ShieldCheck, Store, Timer } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Copy, Gavel, Info, Bank as Landmark, ShieldCheck, Store, Timer } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -22,6 +22,7 @@ import { canMarkTaxMonth, taxMonthRows } from '@/lib/ownerInsights'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
+import { activeMoney } from '@/lib/money'
 
 const TYPE_TEXT: Record<TaxpayerType, [MessageKey, MessageKey]> = {
   op: ['tcxTypeOp', 'tcxTypeOpHint'],
@@ -43,7 +44,7 @@ function statusBadge(m: TaxMonth): [BadgeVariant, string] {
 }
 
 const monthName = (year: number, month: number) =>
-  new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  new Date(year, month - 1, 1).toLocaleDateString(activeMoney().intlLocale, { month: 'long', year: 'numeric' })
 
 function ProfileModal({ data, onClose }: { data: TaxYear; onClose: () => void }) {
   const qc = useQueryClient()
@@ -127,7 +128,7 @@ function PaymentModal({ data, month, onClose }: { data: TaxYear; month: TaxMonth
     <Modal open onClose={onClose} title={t('tcxPayTitle', { period: monthName(data.year, month.month) })} size="sm">
       <div className="space-y-4">
         <div>
-          <p className="text-2xl font-bold tabular-nums text-foreground">{formatCurrency(month.pph_due)}</p>
+          <p className="text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(month.pph_due)}</p>
           <p className="text-xs text-muted-foreground">{t('tcxPayBasis', { amount: formatCurrency(month.taxable) })}</p>
           <p className="text-xs text-muted-foreground">{t('tcxPayDue', { date: formatDate(month.due_date) })}</p>
         </div>
@@ -260,11 +261,11 @@ export default function TaxCornerPage() {
             <table className="w-full">
               <thead className="bg-muted">
                 <tr>
-                  <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground uppercase">{t('tcxColPeriod')}</th>
-                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('tcxColOmzet')}</th>
-                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('tcxColTaxable')}</th>
-                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground uppercase">{t('tcxColPph')}</th>
-                  <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground uppercase">{t('tcxColStatus')}</th>
+                  <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground">{t('tcxColPeriod')}</th>
+                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('tcxColOmzet')}</th>
+                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('tcxColTaxable')}</th>
+                  <th className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">{t('tcxColPph')}</th>
+                  <th className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground">{t('tcxColStatus')}</th>
                   <th className="w-8" />
                 </tr>
               </thead>

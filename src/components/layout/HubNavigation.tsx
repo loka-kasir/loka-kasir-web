@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Crown, PanelLeftOpen } from 'lucide-react'
+import { Crown, Sidebar as PanelLeftOpen } from '@/components/icons/loka'
 import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
 import { t } from '@/lib/i18n'
@@ -26,7 +26,7 @@ function SidebarShortcut({ hub }: { hub: NavigationHub }) {
   const buttonClass = 'min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-subtle'
   return (
     <div className={cn('shrink-0 border-b border-border bg-card px-2 py-1 sm:px-4 lg:px-6', !sidebarCollapsed && 'lg:hidden')}>
-      <button type="button" className={cn(buttonClass, 'inline-flex lg:hidden')} onClick={openMobileSidebar}>
+      <button type="button" className={cn(buttonClass, 'inline-flex lg:hidden')} onClick={() => openMobileSidebar('left')}>
         <PanelLeftOpen size={16} aria-hidden="true" />{label}
       </button>
       {sidebarCollapsed && (

@@ -55,7 +55,7 @@ export default function GymVisitsPage() {
           <ReportDateRange from={range.from} to={range.to} maxDate={today} onChange={setRange} />
           {total > 0 && (
             <p className="text-sm font-semibold" data-gym-visits-summary>
-              {t(swim ? 'swimVisitsSummary' : 'gymVisitsSummary', { total, avg: (total / spanDays).toFixed(1) })}
+              {t(swim ? 'swimVisitsSummary' : 'gymVisitsSummary', { total, avg: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(total / spanDays) })}
             </p>
           )}
         </div>

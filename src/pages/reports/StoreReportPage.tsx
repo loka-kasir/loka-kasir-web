@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ChevronRight, CircleMinus, CirclePlus, Hourglass, Info, TrendingUp, Trophy, Wrench } from 'lucide-react'
+import { ChevronRight, MinusCircle as CircleMinus, AddCircle as CirclePlus, Hourglass, Info, TrendingUp, Trophy, Tools as Wrench } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Badge from '@/components/ui/Badge'
 import GradeCard from './GradeCard'
@@ -62,14 +62,14 @@ export default function StoreReportPage() {
   })
 
   const tabClass = (active: boolean) =>
-    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`
+    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       <Header title={t('rptStoreTitle')} subtitle={t('rptStoreSubtitle')} />
 
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
-        <div className="inline-flex gap-1 rounded-xl border border-border bg-card p-1">
+        <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
           <button type="button" className={tabClass(period === '7d')} onClick={() => setPeriod('7d')}>{t('rptPeriod7')}</button>
           <button type="button" className={tabClass(period === '30d')} onClick={() => setPeriod('30d')}>{t('rptPeriod30')}</button>
         </div>

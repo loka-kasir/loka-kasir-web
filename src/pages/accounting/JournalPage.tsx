@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowDownCircle, ArrowUpCircle, ChevronDown, ChevronRight, Info, NotebookPen, Plus, ScrollText } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, ChevronDown, ChevronRight, Info, NoteEdit as NotebookPen, Plus, DocumentList as ScrollText } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import Badge from '@/components/ui/Badge'
@@ -130,7 +130,7 @@ export default function JournalPage() {
                   <div className="flex flex-wrap items-start gap-3 px-5 py-3">
                     <button type="button" onClick={() => toggle(entry.key)} aria-expanded={open}
                       aria-label={open ? t('accCollapseEntry') : t('accExpandEntry')}
-                      className="flex min-w-0 flex-1 items-start gap-2 text-left">
+                      className="flex min-w-0 flex-1 basis-56 items-start gap-2 text-left">
                       {open ? <ChevronDown size={16} className="mt-0.5 shrink-0 text-muted-foreground" /> : <ChevronRight size={16} className="mt-0.5 shrink-0 text-muted-foreground" />}
                       <span className="min-w-0">
                         <span className={cn('flex flex-wrap items-center gap-1.5', struck)}>
@@ -171,7 +171,7 @@ export default function JournalPage() {
                               <tr key={index} className="border-b border-border last:border-0">
                                 {/* Baris kredit menjorok seperti jurnal di buku: mudah dibedakan sekali lihat. */}
                                 <td className={cn('px-4 py-2', line.credit > 0 && 'pl-10')}>
-                                  <span className="mr-2 font-mono text-xs text-muted-foreground">{line.account_code}</span>{line.account_name}
+                                  <span className="mr-2 whitespace-nowrap font-mono text-xs text-muted-foreground">{line.account_code}</span>{line.account_name}
                                   {line.memo && <span className="block text-xs text-muted-foreground">{line.memo}</span>}
                                 </td>
                                 <td className="px-4 py-2 text-right tabular-nums">{line.debit ? formatCurrency(line.debit) : ''}</td>

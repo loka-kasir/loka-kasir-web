@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Save, Search, Info } from 'lucide-react'
+import { Save, Search, Info } from '@/components/icons/loka'
 import { DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import { getRawMaterials } from '@/api/rawMaterials'
@@ -196,7 +196,7 @@ export default function BOMSection({ productId }: BOMSectionProps) {
       ) : (
         <div className="border border-border rounded-lg overflow-hidden">
           <table className="responsive-table w-full text-sm">
-            <thead className="bg-muted text-xs text-muted-foreground uppercase">
+            <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">{t('bomIngredient')}</th>
                 <th className="px-3 py-2 text-left">{t('labelUnit')}</th>
@@ -252,17 +252,17 @@ export default function BOMSection({ productId }: BOMSectionProps) {
       {rows.length > 0 && (
         <div className="space-y-2">
           {hasZeroCost && (
-            <div className="flex items-start gap-2 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 rounded-lg px-3 py-2.5 text-xs text-orange-700 dark:text-orange-400">
+            <div className="flex items-start gap-2 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/30 rounded-lg px-3 py-2.5 text-xs text-orange-700 dark:text-orange-400">
               <Info size={13} className="shrink-0 mt-0.5" />
               <span>{t('bomIncompleteCost')}</span>
             </div>
           )}
-          <div className="bg-blue-50 dark:bg-blue-500/10 rounded-lg p-4 border border-blue-100 flex items-center justify-between">
+          <div className="bg-blue-50 dark:bg-blue-500/10 rounded-lg p-4 border border-blue-100 dark:border-blue-500/30 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wide">{t('bomTotalCost')}</p>
+              <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{t('bomTotalCost')}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t('bomExcludesOverhead')}</p>
             </div>
-            <p className="text-xl font-bold text-blue-700 dark:text-blue-400">{formatCurrency(totalHPP)}</p>
+            <p className="text-xl font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(totalHPP)}</p>
           </div>
         </div>
       )}

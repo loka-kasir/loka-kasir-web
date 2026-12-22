@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n'
 import { SubscriptionLockedBanner, SubscriptionPaywall } from '@/components/membership/SubscriptionLock'
 
 export default function MainLayout() {
-  const { mobileSidebarOpen, closeMobileSidebar } = useUIStore()
+  const { mobileSidebarOpen, mobileSidebarSide, closeMobileSidebar } = useUIStore()
   const location = useLocation()
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function MainLayout() {
 
       {/* Mobile Sidebar — shadcn Sheet drawer */}
       <Sheet open={mobileSidebarOpen} onOpenChange={(open) => !open && closeMobileSidebar()}>
-        <SheetContent side="left" className="p-0 w-[min(20rem,calc(100vw-2rem))]" hideClose aria-describedby={undefined}>
+        <SheetContent side={mobileSidebarSide} className="p-0 w-[min(20rem,calc(100vw-2rem))]" hideClose aria-describedby={undefined}>
           <SheetTitle className="sr-only">Menu Loka Kasir</SheetTitle>
           <Sidebar onClose={closeMobileSidebar} />
         </SheetContent>

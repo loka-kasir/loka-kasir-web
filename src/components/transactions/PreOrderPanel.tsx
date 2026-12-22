@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { PackageCheck } from 'lucide-react'
+import { BoxCheck as PackageCheck } from '@/components/icons/loka'
 import Badge from '@/components/ui/Badge'
 import { updatePreOrderStatus } from '@/api/transactions'
 import type { Transaction } from '@/types'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { activeMoney } from '@/lib/money'
 
 /** Label dan warna status pre-order. */
 export function PreOrderBadge({ tx }: { tx: Pick<Transaction, 'is_pre_order' | 'pre_order_status'> }) {
@@ -37,7 +38,7 @@ export default function PreOrderPanel({ tx }: { tx: Transaction }) {
   const paid = tx.payment_status === 'paid'
   const canAct = can(PERMS.POS_DO_PAYMENT) && !closed && !done
   const readyDate = tx.pre_order_ready_date
-    ? new Date(`${tx.pre_order_ready_date}T00:00:00`).toLocaleDateString(undefined, {
+    ? new Date(`${tx.pre_order_ready_date}T00:00:00`).toLocaleDateString(activeMoney().intlLocale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',

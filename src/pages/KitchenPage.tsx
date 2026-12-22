@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { ChefHat } from '@/components/icons/loka'
+import EmptyState from '@/components/ui/EmptyState'
 import Header from '@/components/layout/Header'
 import { bulkKitchenStatus, getKitchenOrders, markServed, setKitchenItemStatus, type KitchenItem, type KitchenStatus } from '@/api/kitchen'
 import { useOutletStore } from '@/store/outletStore'
@@ -8,7 +10,7 @@ import { activeLocale, t } from '@/lib/i18n'
 
 const NEXT: Partial<Record<KitchenStatus, KitchenStatus>> = { WAITING: 'PREPARING', PREPARING: 'READY' }
 const TONE: Record<KitchenStatus, string> = {
-  WAITING: 'bg-muted text-muted-foreground', PREPARING: 'bg-amber-100 text-amber-800', READY: 'bg-green-100 text-green-800', SERVED: 'bg-blue-100 text-blue-800',
+  WAITING: 'bg-muted text-muted-foreground', PREPARING: 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300', READY: 'bg-green-100 dark:bg-green-500/15 text-green-800 dark:text-green-300', SERVED: 'bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300',
 }
 
 /** Pesanan Dapur di web — padanan layar Pesanan Dapur aplikasi. Perubahan
@@ -37,7 +39,7 @@ export default function KitchenPage() {
         {isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : error ? (
           <p role="alert" className="text-sm text-destructive">{getErrorMessage(error)}</p>
         ) : orders.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('kdsEmpty')}</p>
+          <div className="rounded-2xl border border-border bg-card"><EmptyState icon={<ChefHat size={26} />} title={t('kdsEmpty')} /></div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {orders.map(o => {
@@ -52,7 +54,7 @@ export default function KitchenPage() {
                     </div>
                     <span className="text-xs text-muted-foreground">{new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(new Date(o.created_at))}</span>
                   </div>
-                  {o.notes && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{o.notes}</p>}
+                  {o.notes && <p className="rounded bg-amber-50 dark:bg-amber-500/15 px-2 py-1 text-xs text-amber-800 dark:text-amber-300">{o.notes}</p>}
                   <ul className="space-y-2">
                     {active.map((i: KitchenItem) => (
                       <li key={i.id} className="flex items-center justify-between gap-2">

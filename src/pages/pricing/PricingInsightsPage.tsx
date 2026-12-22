@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, AlertTriangle, CheckCircle2, TrendingUp, TrendingDown, Zap, Package, ChefHat, Calculator, ChevronRight } from 'lucide-react'
+import { Sparkles, AlertTriangle, CheckCircle as CheckCircle2, TrendingUp, TrendingDown, Bolt as Zap, Box as Package, ChefHat, Calculator, ChevronRight } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import { getAllPricingSuggestions, applyPricingSuggestion } from '@/api/pricing'
@@ -41,10 +41,10 @@ function PricingSetupGuide() {
   return (
     <div className="max-w-xl mx-auto py-12 px-4">
       <div className="text-center mb-8">
-        <div className="w-14 h-14 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center border border-orange-100 mx-auto mb-4">
+        <div className="w-14 h-14 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center border border-orange-100 dark:border-orange-500/30 mx-auto mb-4">
           <Sparkles size={26} className="text-orange-500 dark:text-orange-400" />
         </div>
-        <h3 className="text-base font-bold text-foreground">{t('priceNoSuggestion')}</h3>
+        <h3 className="text-base font-semibold text-foreground">{t('priceNoSuggestion')}</h3>
         <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
           {t('priceStepsBody')}
         </p>
@@ -60,7 +60,7 @@ function PricingSetupGuide() {
               <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-500/10 group-hover:bg-orange-100 dark:group-hover:bg-orange-500/15 flex items-center justify-center transition">
                 <Icon size={18} className="text-orange-500 dark:text-orange-400" />
               </div>
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-orange-400 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{step}</span>
+              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-orange-400 text-white text-[11px] font-semibold rounded-full flex items-center justify-center">{step}</span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground">{label}</p>
@@ -78,7 +78,7 @@ function DiffBadge({ diff }: { diff: number }) {
   if (Math.abs(diff) < 1) return null
   const up = diff > 0
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${up ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400'}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${up ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-400'}`}>
       {up ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
       {up ? '+' : ''}{formatCurrency(diff)}
     </span>
@@ -210,7 +210,7 @@ export default function PricingInsightsPage() {
             <div className="flex flex-col items-center py-20 text-muted-foreground">
               <CheckCircle2 size={48} className="text-green-400 mb-4" />
               <p className="text-base font-medium text-muted-foreground">{t('priceAllUpToDate')}</p>
-              <p className="text-sm text-muted-foreground mt-1">{t('priceNoUpdateNeeded')}</p>
+              <p className="text-center text-sm text-muted-foreground mt-1">{t('priceNoUpdateNeeded')}</p>
             </div>
           ) : (
             <PricingSetupGuide />
@@ -238,7 +238,7 @@ export default function PricingInsightsPage() {
                     <div className="min-w-0">
                       <p className="font-semibold text-foreground text-sm leading-tight truncate">{s.product_name}</p>
                       {s.is_outdated && (
-                        <p className="text-xs text-orange-500 dark:text-orange-400 mt-0.5">{t('priceNeedsUpdate')}</p>
+                        <p className="text-xs text-orange-700 dark:text-orange-400 mt-0.5">{t('priceNeedsUpdate')}</p>
                       )}
                     </div>
                   </div>
@@ -255,7 +255,7 @@ export default function PricingInsightsPage() {
                     </div>
                     <div className="bg-blue-50 dark:bg-blue-500/10 rounded-lg p-3 col-span-2">
                       <p className="text-blue-500 dark:text-blue-400 mb-0.5">{t('priceTotalCost')}</p>
-                      <p className="font-bold text-blue-700 dark:text-blue-400">{formatCurrency(totalCogs)}</p>
+                      <p className="font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(totalCogs)}</p>
                     </div>
                     <div className="bg-muted rounded-lg p-3">
                       <p className="text-muted-foreground mb-0.5">{t('priceCurrent')}</p>
@@ -274,7 +274,7 @@ export default function PricingInsightsPage() {
                     <div>
                       <p className="text-xs text-muted-foreground">Saran Harga ({s.target_margin_percent}% margin)</p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <p className="text-lg font-bold text-blue-700 dark:text-blue-400">{formatCurrency(s.suggested_price)}</p>
+                        <p className="text-lg font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(s.suggested_price)}</p>
                         <DiffBadge diff={s.price_diff} />
                       </div>
                     </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, KeyRound } from 'lucide-react'
+import { Search, Plus, Key as KeyRound } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -10,6 +10,7 @@ import Pagination from '@/components/ui/Pagination'
 import Badge from '@/components/ui/Badge'
 import EmployeeFormModal from '@/components/employees/EmployeeFormModal'
 import ResetPinModal from '@/components/employees/ResetPinModal'
+import { useCanPurchase } from '@/hooks/useAccountingAddon'
 import UserQuotaSection, { UserAddonPickerModal } from '@/components/membership/UserQuotaSection'
 import PaymentOrderModal from '@/components/ui/PaymentOrderModal'
 import { getEmployees, deleteEmployee } from '@/api/employees'
@@ -37,6 +38,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
   const businessId = user?.business?.id ?? ''
 
   const [page, setPage] = useState(1)
+  const canPurchase = useCanPurchase()
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null)
@@ -126,7 +128,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
       label: t('navEmployees'),
       render: (row: Employee) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-indigo-50 dark:bg-indigo-500/10 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm shrink-0">
+          <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-primary font-semibold text-sm shrink-0">
             {row.name?.[0]?.toUpperCase() ?? 'K'}
           </div>
           <div>
@@ -139,7 +141,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
             {row.username && (
               <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">{row.username}</p>
             )}
-            <p className="text-xs text-muted-foreground">{row.phone_number || row.email || '-'}</p>
+            {(row.phone_number || row.email) && <p className="text-xs text-muted-foreground">{row.phone_number || row.email}</p>}
           </div>
         </div>
       ),
@@ -147,7 +149,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
     {
       key: 'role',
       label: t('employeeRole'),
-      render: (row: Employee) => <Badge variant="purple">{roleLabel(row.role) || '-'}</Badge>,
+      render: (row: Employee) => <Badge variant="gray">{roleLabel(row.role) || '-'}</Badge>,
     },
     ...(showOutletColumn ? [{
       key: 'outlet_ids',
@@ -206,7 +208,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
           quota={userQuota}
           compact
           busy={createAddonOrderMut.isPending}
-          onBuySlots={(qty, months, title) => {
+          onBuySlots={!canPurchase ? undefined : (qty, months, title) => {
             setPendingEmployeeName(null)
             setPaymentTitle(title)
             createAddonOrderMut.mutate({
@@ -221,7 +223,7 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
         />
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 max-w-xs">
+            <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"

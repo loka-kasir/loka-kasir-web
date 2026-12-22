@@ -42,7 +42,7 @@ export default function QuotationsPage() {
           ))}
           <input className={`${inputCls} md:ml-auto md:max-w-xs`} placeholder={t('qtSearch')} value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <DataTable<Quotation>
+        <DataTable<Quotation> framed searchable={false}
           loading={isLoading} error={isError} onRetry={() => void refetch()} data={data?.items ?? []} emptyMessage={t('qtEmpty')}
           onRowClick={q => setOpenId(q.id)}
           columns={[

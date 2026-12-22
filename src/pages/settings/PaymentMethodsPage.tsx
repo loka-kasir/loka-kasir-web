@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus } from 'lucide-react'
+import { Plus } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Switch from '@/components/ui/Switch'
@@ -61,9 +61,9 @@ export default function PaymentMethodsPage() {
         <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">{t('cpmBuiltInNote')}</p>
         {error ? <QueryErrorState error={error} onRetry={() => void refetch()} /> : (
           <div className="rounded-2xl border border-border bg-card">
-            <div className="flex items-center justify-between gap-3 border-b border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
               <p className="text-sm font-semibold">{t('cpmSubtitle', { count: custom.length })}</p>
-              {canEdit && <Button size="sm" onClick={() => setEditing('new')}><Plus size={14} /> {t('cpmAdd')}</Button>}
+              {canEdit && <Button size="sm" className="shrink-0" onClick={() => setEditing('new')}><Plus size={14} /> {t('cpmAdd')}</Button>}
             </div>
             {isLoading ? <div className="m-4 h-24 animate-pulse rounded-xl bg-muted" /> : custom.length === 0 ? (
               <EmptyState title={t('cpmEmptyTitle')} description={t('cpmEmptyBody')} />

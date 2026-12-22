@@ -30,7 +30,7 @@ export default function GymCoachesPage() {
       <Header title={t('gmCoaches')} subtitle={t('gmCoachesHint')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
         <input type="month" className={`${inputCls} max-w-xs`} value={month} onChange={e => setMonth(e.target.value)} />
-        <DataTable<CoachRecapRow>
+        <DataTable<CoachRecapRow> framed
           loading={isLoading} error={isError} onRetry={() => void refetch()}
           data={data} emptyMessage={t('gmNoCoaches')}
           columns={[
@@ -103,13 +103,13 @@ function RatesForm({ data }: { data: SessionRates }) {
         <p className="text-xs text-muted-foreground">{t('gmRatesHint')}</p>
       </div>
       {data.accesses.length > 0 && (
-        <div className="hidden gap-2 text-xs font-semibold uppercase text-muted-foreground md:grid md:grid-cols-[1fr_160px_160px_160px]">
+        <div className="hidden gap-2 text-xs font-semibold text-muted-foreground md:grid md:grid-cols-[1fr_160px_160px_160px]">
           <span>{t('gmRatesPackages')}</span><span>{t('gmRate')}</span><span>{t('gmRateBasis')}</span><span>{t('gmMeetingMinutes')}</span>
         </div>
       )}
       {data.accesses.map(o => row('ACCESS', o))}
       {data.classes.length > 0 && (
-        <div className="hidden gap-2 pt-2 text-xs font-semibold uppercase text-muted-foreground md:grid md:grid-cols-[1fr_160px_160px_160px]">
+        <div className="hidden gap-2 pt-2 text-xs font-semibold text-muted-foreground md:grid md:grid-cols-[1fr_160px_160px_160px]">
           <span>{t('gmRatesClasses')}</span><span>{t('gmRate')}</span><span>{t('gmLatePenalty')}</span><span>{t('gmLateAfter')}</span>
         </div>
       )}

@@ -78,6 +78,8 @@ export function activeMoney() {
  * ditentukan Intl sesuai locale, bukan ditulis tangan.
  */
 export function formatMoney(value: number): string {
+  // Sisa pembulatan (−0,3) dan nol negatif jangan tampil sebagai "-Rp 0".
+  if (Number(value.toFixed(decimals)) === 0) value = 0
   return new Intl.NumberFormat(intlLocale, {
     style: 'currency',
     currency,
@@ -132,6 +134,11 @@ export function formatNumber(value: number, fractionDigits = 0): string {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(value)
+}
+
+/** Persen dari angka 0–100, mis. `51,0%`; pemisah desimalnya ikut bahasa. */
+export function formatPercent(value: number, fractionDigits = 1): string {
+  return `${formatNumber(value, fractionDigits)}%`
 }
 
 /** Nama hari menurut bahasa dasbor; 0 = Minggu (1 Jan 2023 hari Minggu). */

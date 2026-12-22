@@ -120,7 +120,7 @@ export default function ReportsPage() {
         <div className="flex items-center gap-2">
           <p className="text-sm font-medium text-foreground">{row.product_name}</p>
           {row.is_slow_moving && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-red-50 dark:bg-red-500/10 text-red-500 dark:text-red-400 rounded-full">
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 bg-red-50 dark:bg-red-500/10 text-red-500 dark:text-red-400 rounded-full">
               {t('badgeSlowMoving')}
             </span>
           )}

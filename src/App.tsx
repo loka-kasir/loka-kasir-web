@@ -1,3 +1,4 @@
+import { Smartphone } from '@/components/icons/loka'
 import { Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -225,7 +226,7 @@ function Page({
 function PosRemovedRedirect() {
   useEffect(() => {
     toast(t('posMovedToApp'), {
-      icon: '📱',
+      icon: <Smartphone size={18} aria-hidden="true" />,
       duration: 6000,
     })
   }, [])

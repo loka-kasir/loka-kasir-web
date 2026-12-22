@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { Plus, X } from '@/components/icons/loka'
 import NumericInput from '@/components/ui/NumericInput'
 import { t } from '@/lib/i18n'
 import { MAX_PRICE_OPTIONS, MAX_PRICE_OPTION_LABEL, type PriceOptionRow } from '@/lib/priceOptions'

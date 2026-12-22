@@ -3,7 +3,7 @@ import NumericInput from '@/components/ui/NumericInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Award, Gift, Stamp, Sparkles, Ticket, Plus, Trash2 } from 'lucide-react'
+import { Medal as Award, Gift, Stamp, Sparkles, Ticket, Plus, Trash as Trash2 } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import {
   getTiers, saveTier, deleteTier,

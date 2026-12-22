@@ -45,7 +45,7 @@ export default function ProductAttributesPage() {
               aria-pressed={tab === t.key}
               onClick={() => setTab(t.key)}
               className={cn(
-                'px-4 py-2 rounded-lg text-sm font-medium transition-all',
+                'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
                 tab === t.key
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'

@@ -7,9 +7,9 @@ import { hhmm, type DayGrid, type SlotOption } from './publicBookingTime'
 export function StepCard({ n, title, done, children }: { n: number; title: string; done?: boolean; children: ReactNode }) {
   return (
     <section className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200/70 p-4 space-y-3">
-      <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900">
-        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
-          done ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white'}`}>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-semibold ${
+          done ? 'bg-emerald-700 text-white' : 'bg-blue-600 text-white'}`}>
           {n}
         </span>
         {title}
@@ -70,7 +70,7 @@ export function SlotPicker({ options, selected, onSelect }: {
               <div key={o.minute} aria-disabled
                 className="px-2 py-1.5 rounded-xl bg-gray-100 text-center">
                 <span className="block text-sm font-semibold text-gray-400 line-through">{hhmm(o.minute)}</span>
-                <span className="block text-[10px] font-medium text-gray-400 leading-tight">{t('pbLegendTaken')}</span>
+                <span className="block text-[11px] font-medium text-gray-400 leading-tight">{t('pbLegendTaken')}</span>
               </div>
             )
           }
@@ -138,7 +138,7 @@ export function DayScheduleGrid({ courts, grid, isStart, selected, onPick }: {
                 )
               } else if (state === 'taken') {
                 body = (
-                  <div className={`${cell} bg-gray-200 flex items-center justify-center text-[10px] font-medium text-gray-500`}>
+                  <div className={`${cell} bg-gray-200 flex items-center justify-center text-[11px] font-medium text-gray-500`}>
                     {t('pbLegendTaken')}
                   </div>
                 )

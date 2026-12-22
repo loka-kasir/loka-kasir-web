@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { PackageCheck } from 'lucide-react'
+import { BoxCheck as PackageCheck } from '@/components/icons/loka'
 import { updatePreOrderSetting } from '@/api/business'
 import { useAuthStore } from '@/store/authStore'
 import { getErrorMessage } from '@/lib/utils'

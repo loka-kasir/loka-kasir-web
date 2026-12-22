@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScanLine, X, Plus, CameraOff, Loader2, AlertTriangle, Info } from 'lucide-react'
+import { QrScan as ScanLine, X, Plus, CameraOff, Loader as Loader2, AlertTriangle, Info } from '@/components/icons/loka'
 import { lookupBarcode } from '@/api/products'
 import { t } from '@/lib/i18n'
 
@@ -212,7 +212,7 @@ export default function BarcodeField({
             notice.kind === 'error'
               ? 'text-red-600 dark:text-red-400'
               : notice.kind === 'warning'
-                ? 'text-amber-600 dark:text-amber-400'
+                ? 'text-amber-700 dark:text-amber-400'
                 : 'text-muted-foreground'
           }`}
         >

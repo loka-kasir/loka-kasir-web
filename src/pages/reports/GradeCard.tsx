@@ -15,8 +15,8 @@ export default function GradeCard({ score, grade, title, lines }: { score: numbe
   return (
     <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-4">
       <div className={`size-16 shrink-0 rounded-full flex flex-col items-center justify-center leading-none ${ringTone[gradeTone(grade)]}`}>
-        <span className="text-2xl font-extrabold">{grade || '–'}</span>
-        {score != null && <span className="text-xs font-bold tabular-nums">{score}</span>}
+        <span className="text-2xl font-semibold">{grade || '–'}</span>
+        {score != null && <span className="text-xs font-semibold tabular-nums">{score}</span>}
       </div>
       <div className="min-w-0">
         <p className="text-base font-semibold text-foreground">{title ?? gradeMeaning(grade)}</p>

@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, useState } from 'react'
-import { GripHorizontal, GripVertical, MessageCircle, RotateCcw, X } from 'lucide-react'
+import { DragHandle as GripHorizontal, Chat as MessageCircle, Replay as RotateCcw, X } from '@/components/icons/loka'
 
 import { Button } from '@/components/ui/button'
 import { t } from '@/lib/i18n'
@@ -35,7 +35,7 @@ export default function TanyaLoka({ audience = 'owner' }: { audience?: TanyaLoka
 
   return (
     <div
-      className="relative h-11 w-[var(--chat-launcher-width)] shrink-0 [--chat-launcher-width:3.5rem] xl:[--chat-launcher-width:8.25rem]"
+      className="relative h-11 w-[var(--chat-launcher-width)] shrink-0 [--chat-launcher-width:2.75rem] sm:[--chat-launcher-width:3.5rem] xl:[--chat-launcher-width:8.25rem]"
       onKeyDown={(event) => {
         if (open && event.key === 'Escape') {
           event.stopPropagation()
@@ -68,7 +68,6 @@ export default function TanyaLoka({ audience = 'owner' }: { audience?: TanyaLoka
           }
         }}
       >
-        <GripVertical aria-hidden="true" className="opacity-75" />
         <MessageCircle aria-hidden="true" />
         <span className="hidden xl:inline">Tanya Loka</span>
       </Button>

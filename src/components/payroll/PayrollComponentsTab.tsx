@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { AlarmClockOff, Plus, Wallet } from 'lucide-react'
+import { AlarmOff as AlarmClockOff, Plus, Wallet } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
@@ -188,7 +188,7 @@ export default function PayrollComponentsTab() {
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('payCompPresetsTitle')}</p>
+        <p className="mb-2 text-[11px] font-semibold text-muted-foreground">{t('payCompPresetsTitle')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <PresetCard icon={<Wallet size={18} />} title={t('payCompPresetStandardTitle')} description={t('payCompPresetStandardDesc')}
             disabled={busy || isLoading} onClick={() => applyPreset(presetStandard())} />

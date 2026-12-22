@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Factory, Package, Plus, Wallet, XCircle } from 'lucide-react'
+import { Block as Ban, Production as Factory, Box as Package, Plus, Wallet, XCircle } from '@/components/icons/loka'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'

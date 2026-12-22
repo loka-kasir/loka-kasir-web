@@ -1,7 +1,8 @@
 import Form from '@/components/ui/Form'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Store, CheckCircle2, Send } from 'lucide-react'
+import { Eye, EyeOff, Store, CheckCircle as CheckCircle2, Send } from '@/components/icons/loka'
+import AuthShowcase from '@/components/auth/AuthShowcase'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
@@ -302,64 +303,12 @@ export default function RegisterPage() {
       {loading && <LoadingOverlay message={loadingMsg} />}
 
       <div className="flex h-dvh overflow-hidden bg-background">
-        {/* ── Left: Hero Panel ─────────────────────────────────────────────── */}
-        <div className="relative hidden h-full shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1B5AE8] via-[#1448C5] to-[#0d2d8a] p-12 lg:flex lg:w-1/2">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/5 rounded-full" />
-          <div className="absolute top-1/3 -right-16 w-64 h-64 bg-blue-500/20 rounded-full" />
-          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-indigo-500/20 rounded-full" />
-
-          <div className="relative z-10">
-            <img src="/logo.svg" alt="Loka Kasir" className="h-10 w-auto brightness-0 invert" />
-          </div>
-
-          <div className="relative z-10 space-y-6">
-            <div>
-              <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-blue-200">
-                {t('regFreeTrialTitle')}
-              </span>
-              <h1 className="mt-4 text-4xl font-extrabold text-white leading-tight">
-                {t('regHeroLead')}<br />{t('regYourBusiness')}<br />{t('regHeroWithUs')}
-              </h1>
-              <p className="mt-3 text-blue-100 text-base leading-relaxed">
-                {t('regHeroBody')}
-              </p>
-            </div>
-
-            {/* Daftar keunggulan — teks & urutannya sama dengan aplikasi */}
-            <ul className="space-y-2.5">
-              {[
-                t('regPerkNoVerification'),
-                t('regPerkMultiCashier'),
-                t('regPerkReports'),
-                t('regPerkStock'),
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-3 text-blue-100 text-sm">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                    <CheckCircle2 size={16} className="text-white" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex gap-2.5">
-              {[
-                [t('regStatTrialLength'), t('regStatFreeAtStart')],
-                [t('regStatOneMinute'), t('regStatFiveFields')],
-                ['Multi', t('regStatCashierRole')],
-              ].map(([value, label]) => (
-                <div key={label} className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-center">
-                  <p className="text-sm font-extrabold text-white">{value}</p>
-                  <p className="text-[11px] text-blue-200">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <p className="relative z-10 text-blue-300 text-xs">
-            {t('registerRights', { year: new Date().getFullYear() })}
-          </p>
-        </div>
+        <AuthShowcase
+          title={t('authShowcaseRegisterTitle')}
+          body={t('authShowcaseRegisterBody')}
+          note={t('authShowcaseTrialNote')}
+          footer={t('registerRights', { year: new Date().getFullYear() })}
+        />
 
         {/* ── Right: Form Panel ────────────────────────────────────────────── */}
         <div className="relative min-w-0 flex-1 overflow-y-auto">
@@ -372,13 +321,13 @@ export default function RegisterPage() {
             {/* Mobile logo */}
             <div className="lg:hidden text-center mb-6">
               <img src="/logo.svg" alt="Loka Kasir" className="h-9 w-auto mx-auto mb-2" />
-              <h1 className="text-xl font-bold text-foreground">{t('regCreateAccount')}</h1>
+              <h1 className="text-xl font-semibold text-foreground">{t('regCreateAccount')}</h1>
               <p className="text-muted-foreground text-sm mt-1">{t('regFreeTrial')}</p>
             </div>
 
             {/* Desktop heading */}
             <div className="hidden lg:block mb-6">
-              <h2 className="text-2xl font-bold text-foreground">{t('regCreateAccount')}</h2>
+              <h2 className="text-2xl font-semibold text-foreground">{t('regCreateAccount')}</h2>
               <p className="text-muted-foreground text-sm mt-1">{subtitle}</p>
             </div>
 
@@ -398,10 +347,10 @@ export default function RegisterPage() {
                       onChange={handleEmailChange}
                       placeholder={t('profileBusinessEmailPlaceholder')}
                       hint={emailVerified || codeSentTo ? undefined : t('regEmailHint')}
-                      suffix={emailVerified ? <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" aria-label={t('regEmailVerified')} /> : undefined}
+                      suffix={emailVerified ? <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400" aria-label={t('regEmailVerified')} /> : undefined}
                     />
                     {emailVerified ? (
-                      <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">{t('regEmailVerified')}</p>
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1">{t('regEmailVerified')}</p>
                     ) : codeSentTo ? (
                       <div className="mt-2 space-y-2">
                         <p className="text-xs text-muted-foreground">{t('regEmailCodeSent', { email: codeSentTo })}</p>
@@ -464,7 +413,7 @@ export default function RegisterPage() {
                       tanpa "Konfirmasi Password", sama seperti aplikasi. */}
                   <div>
                     <InputField
-                      label={t('accountCurrentPassword')}
+                      label={t('labelPassword')}
                       type={showPass ? 'text' : 'password'}
                       value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })}

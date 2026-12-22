@@ -84,7 +84,7 @@ export default function TeamPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActive(i)}
-                  className={`px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition ${
+                  className={`shrink-0 px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition ${
                     current?.key === tab.key
                       ? 'border-primary text-primary'
                       : 'border-transparent text-muted-foreground hover:text-foreground'

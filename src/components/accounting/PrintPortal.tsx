@@ -38,8 +38,8 @@ export default function PrintPortal({ title, period, children, onDone }: {
       `}</style>
       <div className="bg-white text-black text-[11px] leading-snug">
         <div className="mb-3 text-center">
-          {storeName && <p className="text-sm font-bold">{storeName}</p>}
-          <p className="text-base font-bold">{title}</p>
+          {storeName && <p className="text-sm font-semibold">{storeName}</p>}
+          <p className="text-base font-semibold">{title}</p>
           <p>{period}</p>
         </div>
         {children}

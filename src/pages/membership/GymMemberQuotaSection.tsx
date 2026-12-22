@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Users } from 'lucide-react'
+import { Users } from '@/components/icons/loka'
 import { getMemberQuota, type MemberQuotaOffer } from '@/api/gymQuota'
 import { t } from '@/lib/i18n'
 import { cn, formatCurrency, formatDate } from '@/lib/utils'
@@ -16,7 +16,8 @@ import Badge from '@/components/ui/Badge'
  * atau sedang melewati kuota) — toko lain tidak perlu melihatnya.
  */
 export default function GymMemberQuotaSection({ onBuy, busy }: {
-  onBuy: (plan: string, title: string) => void
+  /** Kosong = pemakaian saja, tanpa tawaran beli (akun demo). */
+  onBuy?: (plan: string, title: string) => void
   busy: boolean
 }) {
   const [yearly, setYearly] = useState(false)
@@ -72,6 +73,7 @@ export default function GymMemberQuotaSection({ onBuy, busy }: {
       )}
       <p className="text-xs text-muted-foreground">{t('gqRule', { days: data.grace_days })}</p>
 
+      {onBuy && <>
       <div className="inline-flex gap-1 rounded-xl border border-border p-1" role="group">
         {[false, true].map((y) => (
           <Button key={String(y)} type="button" size="sm" aria-pressed={yearly === y}
@@ -105,6 +107,7 @@ export default function GymMemberQuotaSection({ onBuy, busy }: {
           )
         })}
       </div>
+      </>}
     </div>
   )
 }

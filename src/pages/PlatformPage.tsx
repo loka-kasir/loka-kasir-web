@@ -1,11 +1,4 @@
-import {
-  Smartphone, Monitor, BarChart2, Settings, Users,
-  ShoppingBag, Printer, Clock, Package, Zap,
-  Sparkles, Building2, Tag, CreditCard, Layers,
-  ArrowRight, ChevronDown, ChevronUp, ShieldCheck,
-  GitBranch, Terminal, Fingerprint, Store,
-  UserCheck, Wifi, ChefHat,
-} from 'lucide-react'
+import { Smartphone, Monitor, BarChart as BarChart2, Settings, Users, Bag as ShoppingBag, Printer, Clock, Box as Package, Bolt as Zap, Sparkles, Store as Building2, Tag, CreditCard, Layers, ArrowRight, ChevronDown, ChevronUp, ShieldCheck, Store as GitBranch, Tablet as Terminal, Fingerprint, Store, UserCheck, Wifi, ChefHat } from '@/components/icons/loka'
 import { useState } from 'react'
 import Header from '@/components/layout/Header'
 import { cn } from '@/lib/utils'
@@ -237,7 +230,7 @@ function FeatureCard({ feature, iconClass }: { feature: Feature; iconClass: stri
         <div className="flex items-center gap-2 flex-wrap">
           <p className="text-sm font-semibold text-foreground">{feature.title}</p>
           {feature.comingSoon && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-full">
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded-full">
               {t('statusComingSoon')}
             </span>
           )}
@@ -250,18 +243,17 @@ function FeatureCard({ feature, iconClass }: { feature: Feature; iconClass: stri
 
 function ScreenshotCard({ screenshot }: { screenshot: ReturnType<typeof appScreenshots>[0] }) {
   return (
-    <div className="bg-card rounded-2xl border border-border overflow-hidden group">
+    <div className="bg-card rounded-2xl border border-border overflow-hidden">
       <div className="aspect-[16/10] bg-muted overflow-hidden relative">
         <img
           src={screenshot.img}
           alt={screenshot.title}
-          className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       <div className="p-4">
         <p className="font-semibold text-foreground text-xs mb-1">{screenshot.title}</p>
-        <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{screenshot.desc}</p>
+        <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2">{screenshot.desc}</p>
       </div>
     </div>
   )
@@ -273,7 +265,7 @@ function FlowCard({ step }: { step: FlowStep }) {
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
         <div className={cn(
-          'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0',
+          'w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0',
           isWeb ? 'bg-blue-600 text-white' : 'bg-gray-900 text-white',
         )}>
           {step.step}
@@ -283,13 +275,13 @@ function FlowCard({ step }: { step: FlowStep }) {
       <div className="pb-5 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
           <span className={cn(
-            'text-[10px] font-semibold px-2 py-0.5 rounded-full',
+            'text-[11px] font-semibold px-2 py-0.5 rounded-full',
             isWeb ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400' : 'bg-muted text-muted-foreground',
           )}>
             {isWeb ? <span className="flex items-center gap-1"><Monitor size={10} /> {t('pfWebAdmin')}</span>
                    : <span className="flex items-center gap-1"><Smartphone size={10} /> {t('pfRegisterApp')}</span>}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {step.actor === 'owner' ? t('pfOwnerManager') : t('labelCashier')}
           </span>
         </div>
@@ -329,13 +321,10 @@ export default function PlatformPage() {
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-8">
 
         {/* Hero */}
-        <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-6 text-white">
+        <div className="bg-blue-600 rounded-2xl p-6 text-white">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider mb-2">
-              {t('pfEcosystemLabel')}
-            </p>
-            <h1 className="text-2xl font-bold mb-3">{t('pfWebNotOptional')}</h1>
-            <p className="text-blue-100 text-sm leading-relaxed">
+            <h2 className="mb-3 text-2xl font-semibold text-balance">{t('pfWebNotOptional')}</h2>
+            <p className="text-sm leading-relaxed text-white/90">
               {t('pfHandsBrainBody')}
             </p>
           </div>
@@ -367,8 +356,8 @@ export default function PlatformPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="bg-card rounded-2xl border border-border">
             <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-              <div className="w-8 h-8 bg-gray-900 rounded-xl flex items-center justify-center">
-                <Smartphone size={16} className="text-white" />
+              <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Smartphone size={16} className="text-primary" />
               </div>
               <div>
                 <p className="font-semibold text-foreground text-sm">{t('pfRegisterApp')}</p>
@@ -384,8 +373,8 @@ export default function PlatformPage() {
 
           <div className="bg-card rounded-2xl border border-border">
             <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-              <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center">
-                <Monitor size={16} className="text-white" />
+              <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Monitor size={16} className="text-primary" />
               </div>
               <div>
                 <p className="font-semibold text-foreground text-sm">{t('pfWebAdmin')}</p>
@@ -404,8 +393,8 @@ export default function PlatformPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="bg-card rounded-2xl border border-border">
             <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-              <div className="w-8 h-8 bg-green-500 rounded-xl flex items-center justify-center">
-                <ArrowRight size={16} className="text-white" />
+              <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+                <ArrowRight size={16} className="text-primary" />
               </div>
               <div>
                 <p className="font-semibold text-foreground text-sm">{t('pfSetupFlow')}</p>
@@ -422,8 +411,8 @@ export default function PlatformPage() {
           {/* App Flow: Operasi Harian */}
           <div className="bg-card rounded-2xl border border-border">
             <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-              <div className="w-8 h-8 bg-purple-500 rounded-xl flex items-center justify-center">
-                <Clock size={16} className="text-white" />
+              <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Clock size={16} className="text-primary" />
               </div>
               <div>
                 <p className="font-semibold text-foreground text-sm">{t('pfDailyFlow')}</p>
@@ -441,8 +430,8 @@ export default function PlatformPage() {
         {/* App Screenshots */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center">
-              <Smartphone size={16} className="text-white" />
+            <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+              <Smartphone size={16} className="text-primary" />
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">{t('pfAppPreview')}</p>
@@ -459,8 +448,8 @@ export default function PlatformPage() {
         {/* Level Up */}
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-            <div className="w-8 h-8 bg-amber-500 rounded-xl flex items-center justify-center">
-              <Layers size={16} className="text-white" />
+            <div className="w-8 h-8 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center">
+              <Layers size={16} className="text-primary" />
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">{t('pfLevelUp')}</p>
@@ -469,7 +458,7 @@ export default function PlatformPage() {
           </div>
           <div className="p-4 grid grid-cols-1 xl:grid-cols-3 gap-3">
             {levelUpFeatures().map((f) => (
-              <FeatureCard key={f.title} feature={f} iconClass="text-amber-500 dark:text-amber-400" />
+              <FeatureCard key={f.title} feature={f} iconClass="text-blue-600 dark:text-blue-400" />
             ))}
           </div>
         </div>
@@ -478,7 +467,7 @@ export default function PlatformPage() {
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex items-center gap-3">
             <div className="w-8 h-8 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center">
-              <span className="text-blue-600 dark:text-blue-400 text-sm font-bold">?</span>
+              <span className="text-blue-600 dark:text-blue-400 text-sm font-semibold">?</span>
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">{t('pfFaqTitle')}</p>

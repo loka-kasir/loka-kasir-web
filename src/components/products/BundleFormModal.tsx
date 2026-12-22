@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ImagePlus, Minus, Plus, PlusCircle, Search, X } from 'lucide-react'
+import { AddPhoto as ImagePlus, Minus, Plus, AddCircle as PlusCircle, Search, X } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'
@@ -222,7 +222,7 @@ export default function BundleFormModal({ bundle, initialProductIds = [], onClos
                         className="w-8 h-8 rounded-full border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground transition">
                         <Minus size={14} />
                       </button>
-                      <span className="w-8 text-center text-sm font-bold text-foreground tabular-nums">{i.qty}</span>
+                      <span className="w-8 text-center text-sm font-semibold text-foreground tabular-nums">{i.qty}</span>
                       <button type="button" onClick={() => setQty(i.key, i.qty + 1)} aria-label={t('bdlQtyMore', { name: label })}
                         className="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center text-white transition">
                         <Plus size={14} />

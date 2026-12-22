@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, TrendingDown, TrendingUp, Layers, Info } from 'lucide-react'
+import { AlertTriangle, TrendingDown, TrendingUp, Layers, Info } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -9,7 +9,7 @@ import { useTableView } from '@/lib/tableView'
 import { getCashDiscrepancyReport, type CashierDiscrepancyRow } from '@/api/shifts'
 import { formatCurrency, formatDate, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
-import { formatQuantity } from '@/lib/money'
+import { formatQuantity, formatPercent } from '@/lib/money'
 
 // ── Rentang tanggal ─────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ function RateBadge({ rate, average }: { rate: number; average: number }) {
         : 'bg-success-subtle text-success'
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${cls}`}>
-      {rate.toFixed(0)}%
+      {formatPercent(rate, 0)}
     </span>
   )
 }
@@ -171,7 +171,7 @@ export default function CashDiscrepancyPage() {
           />
           <StatCard
             title={t('cashDiscAvgRate')}
-            value={`${average.toFixed(0)}%`}
+            value={formatPercent(average, 0)}
             subtitle={formatCurrency(summary?.total_over ?? 0) + ' ' + t('cashDiscTotalOver').toLowerCase()}
             icon={<TrendingUp size={18} />}
             color="orange"
@@ -190,16 +190,16 @@ export default function CashDiscrepancyPage() {
             <table className="w-full">
               <thead className="bg-muted">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColCashier')}</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColOutlet')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColShifts')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColShort')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColOver')}</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColTotalShort')}</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColRate')}</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColWorst')}</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColSales')}</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">{t('cashDiscColLast')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('cashDiscColCashier')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('cashDiscColOutlet')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('cashDiscColShifts')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('cashDiscColShort')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('cashDiscColOver')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('cashDiscColTotalShort')}</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">{t('cashDiscColRate')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('cashDiscColWorst')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">{t('cashDiscColSales')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">{t('cashDiscColLast')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

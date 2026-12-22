@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, Crown } from 'lucide-react'
+import { ChevronDown, Crown } from '@/components/icons/loka'
 
 import { t } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/messages'
@@ -46,7 +46,7 @@ export default function SidebarHubNavigation({ hub, accessible, pathname, isPro,
         className={cn(
           'flex min-h-9 items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] leading-snug transition-colors',
           groupLabel && 'font-semibold',
-          active ? 'bg-primary/10 font-bold text-primary dark:bg-primary-subtle' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+          active ? 'bg-primary/10 font-semibold text-primary dark:bg-primary-subtle' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
         )}
       >
         <span className="min-w-0 flex-1">{navLabel(item)}</span>

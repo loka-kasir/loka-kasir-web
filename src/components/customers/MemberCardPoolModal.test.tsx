@@ -123,7 +123,7 @@ describe('MemberCardPoolModal 1000-card batch', () => {
     })
 
     const submitBtn = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Buat 1000 Kartu'),
+      b.textContent?.includes('Buat 1000 kartu'),
     )!
     expect(submitBtn.disabled).toBe(false)
     await act(async () => {
@@ -140,7 +140,7 @@ describe('MemberCardPoolModal 1000-card batch', () => {
       await new Promise((r) => setTimeout(r, 20))
     })
     const invalidBtn = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.trim() === 'Buat Kartu',
+      b.textContent?.trim() === 'Buat kartu',
     )!
     expect(invalidBtn.disabled).toBe(true)
   })

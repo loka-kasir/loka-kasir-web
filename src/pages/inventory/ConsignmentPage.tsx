@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { HandCoins, Users, Wallet } from 'lucide-react'
+import { HandCoins, Users, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import SearchableSelect from '@/components/ui/SearchableSelect'

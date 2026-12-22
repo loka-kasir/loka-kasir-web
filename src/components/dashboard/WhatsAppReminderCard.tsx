@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MessageCircle, X } from 'lucide-react'
+import { Chat as MessageCircle, X } from '@/components/icons/loka'
 import { useQuery } from '@tanstack/react-query'
 import { getUserProfile } from '@/api/business'
 import { useAuthStore } from '@/store/authStore'

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/components/icons/loka'
 import { cn } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 

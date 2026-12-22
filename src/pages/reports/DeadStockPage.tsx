@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { PackageMinus, PiggyBank, Ghost } from 'lucide-react'
+import { BoxMinus as PackageMinus, Piggy as PiggyBank, Ghost } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import { DataTable } from '@/components/ui/Table'
@@ -52,7 +52,7 @@ export default function DeadStockPage() {
             <StatCard title={t('dsNeverSold')} value={String(data.summary.never_sold_count)} icon={<Ghost className="size-4" />} />
           </div>
         )}
-        <DataTable<DeadStockItem>
+        <DataTable<DeadStockItem> framed
           loading={isLoading} error={error} onRetry={() => void refetch()}
           data={items} emptyMessage={t('dsEmpty')}
           columns={[

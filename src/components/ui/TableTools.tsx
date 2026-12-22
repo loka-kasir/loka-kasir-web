@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react'
+import { Search, X } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 import { PAGE_SIZES, type TableView } from '@/lib/tableView'
 import Pagination from './Pagination'

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileUp, Link2 } from 'lucide-react'
+import { DocumentUpload as FileUp, Link as Link2, Bank } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
@@ -341,13 +341,17 @@ export default function ReconciliationPage() {
         />
         {accountsQuery.isPending && <p role="status">Memuat rekening…</p>}
         {!accountsQuery.isPending && !accountsQuery.isError && !accounts.length && (
-          <p>
-            Tambahkan rekening bank di{' '}
-            <Link className="text-primary underline" to="/finance/accounts">
-              Kas & Rekening
-            </Link>{' '}
-            untuk mulai.
-          </p>
+          <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-12 text-center">
+            <Bank size={26} className="text-muted-foreground" aria-hidden />
+            <p className="mt-3 font-semibold text-foreground">Belum ada rekening bank</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tambahkan rekening bank di{' '}
+              <Link className="font-medium text-primary hover:underline" to="/finance/accounts">
+                Kas & Rekening
+              </Link>{' '}
+              untuk mulai.
+            </p>
+          </div>
         )}
         {account && (
           <>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Globe } from 'lucide-react'
+import { Check, Globe } from '@/components/icons/loka'
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n'
 import { useLocaleStore } from '@/store/localeStore'
 import { useTranslation } from '@/hooks/useTranslation'

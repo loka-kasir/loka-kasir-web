@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NAV_ITEMS, roleAllowsNav } from './navItems'
-import { findNavigationHub, groupSidebarItems, hubPaths, sectionItems } from './navigationHubs'
+import { findNavigationHub, activeSidebarItem, groupSidebarItems, hubPaths, sectionItems } from './navigationHubs'
 import { PERMS } from '@/hooks/usePermissions'
 
 describe('combined navigation', () => {
@@ -47,5 +47,20 @@ describe('combined navigation', () => {
     expect(items.some(item => item.labelKey === 'navCustomerHub')).toBe(true)
     const products = items.find(item => item.labelKey === 'navProductHub')!
     expect(products.activePaths).toContain('/inventory/transfers')
+  })
+})
+
+describe('activeSidebarItem', () => {
+  const items = groupSidebarItems(NAV_ITEMS, true, false)
+  it('halaman punya satu menu aktif, yang paling spesifik', () => {
+    expect(activeSidebarItem(items, '/products/sale-units')?.path).toBe('/products/sale-units')
+    expect(activeSidebarItem(items, '/reports/dead-stock')?.path).toBe('/reports/dead-stock')
+    expect(activeSidebarItem(items, '/products')?.activePaths).toContain('/products')
+    expect(activeSidebarItem(items, '/')?.path).toBe('/')
+  })
+  it('halaman anak tanpa menu sendiri menyalakan menu induknya', () => {
+    const simple = items.filter(item => item.path !== '/products/sale-units')
+    expect(activeSidebarItem(simple, '/products/sale-units')?.activePaths).toContain('/products')
+    expect(activeSidebarItem(items, '/tidak-ada')).toBeUndefined()
   })
 })

@@ -92,14 +92,14 @@ export default function SalesProspectsPage() {
   }
   return (
     <section className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Prospek & tindak lanjut</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 sm:flex-1">
+          <h1 className="text-xl font-semibold">Prospek & tindak lanjut</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Catat calon toko, jadwalkan demo, dan pantau hasilnya. Kontak ini hanya tersedia di akun mitra Anda.
           </p>
         </div>
-        <Button onClick={() => open('new')}>Tambah prospek</Button>
+        <Button className="shrink-0" onClick={() => open('new')}>Tambah prospek</Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <input
@@ -183,7 +183,7 @@ export default function SalesProspectsPage() {
           </article>
         ))}
       </div>
-      <div className="flex items-center justify-between text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span>
           {list.data?.total ?? 0} prospek · halaman {filters.page}
         </span>

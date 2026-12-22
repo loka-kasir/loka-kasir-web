@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/Table'
 import { getKasbonLedger, type KasbonLedgerEntry } from '@/api/moneyReports'
 import { cn, formatCurrency, formatDate, formatDateTime, todayISODate } from '@/lib/utils'
 import { t } from '@/lib/i18n'
-import { ArrowDownCircle, ArrowUpCircle, Wallet } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Wallet } from '@/components/icons/loka'
 
 interface Props {
   customerId: string
@@ -62,13 +62,13 @@ export default function KasbonLedgerModal({ customerId, name, oldestAt, outletId
     {
       key: 'bon', label: t('ragLedgerBon'), className: 'text-right',
       render: (row: KasbonLedgerEntry) => row.type === 'bon'
-        ? <span className="tabular-nums font-medium text-orange-600 dark:text-orange-400">{formatCurrency(row.amount)}</span>
+        ? <span className="tabular-nums font-medium text-orange-700 dark:text-orange-400">{formatCurrency(row.amount)}</span>
         : <span className="text-muted-foreground">—</span>,
     },
     {
       key: 'paid', label: t('ragLedgerPaid'), className: 'text-right',
       render: (row: KasbonLedgerEntry) => row.type === 'payment'
-        ? <span className="tabular-nums font-medium text-green-600 dark:text-green-400">{formatCurrency(row.amount)}</span>
+        ? <span className="tabular-nums font-medium text-green-700 dark:text-green-400">{formatCurrency(row.amount)}</span>
         : <span className="text-muted-foreground">—</span>,
     },
     {

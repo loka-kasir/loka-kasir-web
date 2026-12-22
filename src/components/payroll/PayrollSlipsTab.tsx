@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { FileCheck2, FileClock, Plus, Users, Wallet } from 'lucide-react'
+import { ClipboardCheck as FileCheck2, DocumentClock as FileClock, Plus, Users, Wallet } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import Badge from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'

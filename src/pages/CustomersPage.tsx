@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, Phone, Mail, MapPin, StickyNote, Gift, CreditCard, CalendarClock, Hourglass } from 'lucide-react'
+import { Search, Plus, Phone, Mail, Pin as MapPin, Note as StickyNote, Gift, CreditCard, CalendarClock, Hourglass } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -176,13 +176,13 @@ export default function CustomersPage() {
                 className="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            <p className="text-sm text-muted-foreground md:ml-auto shrink-0">
+            <p className="self-center text-sm text-muted-foreground md:ml-auto shrink-0">
               {t('totalColon')} <span className="font-semibold text-foreground">{pagination?.total ?? 0}</span>
             </p>
             <button onClick={() => setShowCardPool(true)} className="flex items-center justify-center gap-2 px-3.5 py-2 border border-border bg-card text-foreground text-sm font-semibold rounded-xl hover:bg-muted transition shrink-0">
               <CreditCard size={14} /> {t('mcpButton')}
             </button>
-            <button onClick={openCreate} className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition shrink-0">
+            <button onClick={openCreate} className="col-span-2 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition shrink-0">
               <Plus size={14} /> {t('customerAdd')}
             </button>
           </div>
@@ -236,9 +236,9 @@ export default function CustomersPage() {
                         </div>
                       )}
 
-                      <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                      <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-x-2">
                         <RegisteredAt customer={customer} editable={isOwner} onEdit={setRegisteredCustomer} small />
-                        <div className="flex items-center gap-1">
+                        <div className="ml-auto flex items-center gap-1">
                           {can(PERMS.CUSTOMER_LOYALTY) && (
                             <button
                               onClick={() => setLoyaltyCustomer(customer)}
@@ -305,7 +305,7 @@ function CustomerAvatar({ name, url, className = '' }: { name: string; url?: str
     return <img src={url} alt="" loading="lazy" className={`${className} rounded-full object-cover bg-teal-50`} />
   }
   return (
-    <div className={`${className} bg-teal-50 rounded-full flex items-center justify-center text-teal-600 font-bold`}>
+    <div className={`${className} bg-teal-50 rounded-full flex items-center justify-center text-teal-600 font-semibold`}>
       {name[0]?.toUpperCase()}
     </div>
   )
@@ -319,14 +319,14 @@ function RegisteredAt({ customer, editable, onEdit, small = false }: {
   small?: boolean
 }) {
   return (
-    <span className={`inline-flex items-center gap-1 ${small ? 'text-[11px]' : 'text-xs'} text-muted-foreground`}>
+    <span className={`inline-flex items-center gap-1 ${small ? 'text-[11px]' : 'text-xs'} whitespace-nowrap text-muted-foreground`}>
       {formatDateTime(customer.created_at)}
       {editable && (
         <button
           onClick={(e) => { e.stopPropagation(); onEdit(customer) }}
           title={t('customerEditRegistered')}
           aria-label={t('customerEditRegistered')}
-          className="p-1 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+          className="p-1 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition"
         >
           <CalendarClock size={13} />
         </button>

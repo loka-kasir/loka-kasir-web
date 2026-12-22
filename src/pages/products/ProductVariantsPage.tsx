@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Archive, Save } from 'lucide-react'
+import { ArrowLeft, Archive, Save } from '@/components/icons/loka'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Header from '@/components/layout/Header'
@@ -170,7 +170,7 @@ export default function ProductVariantsPage() {
               <ArrowLeft size={16} />{t('navProducts')}
             </Button>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-lg font-bold text-foreground capitalize">{productName ?? t('variantManageTitle')}</h2>
+              <h2 className="truncate text-lg font-semibold text-foreground capitalize">{productName ?? t('variantManageTitle')}</h2>
               <p className="text-sm text-muted-foreground">{t('variantManageSubtitle')}</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate('/inventory/current-stock')}>

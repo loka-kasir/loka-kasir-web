@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Plus, Monitor, GitBranch } from 'lucide-react'
+import { Search, Plus, Monitor, Store as GitBranch } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import EmptyState from '@/components/ui/EmptyState'
 import toast from 'react-hot-toast'
@@ -122,8 +122,8 @@ export default function TerminalsPage() {
       label: t('navTerminals'),
       render: (row: Terminal) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-violet-50 rounded-lg flex items-center justify-center">
-            <Monitor size={14} className="text-violet-600" />
+          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+            <Monitor size={14} className="text-primary" />
           </div>
           <div>
             <p className="font-medium text-foreground">{row.name}</p>
@@ -171,7 +171,7 @@ export default function TerminalsPage() {
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6">
         <div className="bg-card rounded-2xl border border-border">
           <div className="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 max-w-xs">
+            <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"

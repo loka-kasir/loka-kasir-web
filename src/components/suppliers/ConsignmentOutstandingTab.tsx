@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { HandCoins, ClipboardList } from 'lucide-react'
+import { HandCoins, Clipboard as ClipboardList } from '@/components/icons/loka'
 import { DataTable } from '@/components/ui/Table'
 import { ActionButton } from '@/components/ui/RowActions'
 import { getConsignorOutstanding, type ConsignorBalance } from '@/api/consignment'
@@ -40,7 +40,7 @@ export default function ConsignmentOutstandingTab({ consignorId, canWrite, onOpe
   return (
     <div className="bg-card rounded-xl border border-border">
       <div className="px-4 py-3 border-b border-border flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 max-sm:basis-full">
           <p className="text-sm font-semibold text-foreground">{t('csOutstandingTitle')}</p>
           <p className="text-xs text-muted-foreground mt-0.5">{t('csOutstandingDesc')}</p>
         </div>

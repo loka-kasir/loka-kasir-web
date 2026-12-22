@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Clock, HandHeart, Info, MessageCircle, PhoneOff, PiggyBank, QrCode, Star, UserPlus, UserSearch, UserX, Wallet } from 'lucide-react'
+import { Clock, HandHeart, Info, Chat as MessageCircle, PhoneOff, Piggy as PiggyBank, Qr as QrCode, Star, UserAdd as UserPlus, UserSearch, UserOff as UserX, Wallet } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import StatCard from '@/components/ui/StatCard'
 import ExportMenu from '@/components/ui/ExportMenu'
@@ -190,7 +190,7 @@ export default function WinbackPage() {
     [t('wbkColLastContacted')]: c.last_contacted_at ? formatDate(c.last_contacted_at) : '',
   }))
   const tabClass = (active: boolean) =>
-    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`
+    `px-3 py-1.5 text-sm rounded-lg font-medium ${active ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`
   const maxDist = Math.max(1, ...(ratings.data?.distribution ?? [0]))
   // Kosong karena pelanggan jarang dicatat — jangan dibaca "semua setia".
   const emptyFewTracked = segment === 'all' && fewTracked(s)
@@ -206,7 +206,7 @@ export default function WinbackPage() {
       <Header title={t('wbkTitle')} subtitle={t('wbkSubtitle')} />
 
       <div ref={scrollRef} className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
-        <div className="inline-flex gap-1 rounded-xl border border-border bg-card p-1">
+        <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
           <button type="button" className={tabClass(tab === 'customers')} onClick={() => showTab('customers')}>{t('wbkTabCustomers')}</button>
           <button type="button" className={tabClass(tab === 'ratings')} onClick={() => showTab('ratings')}>{t('wbkTabRatings')}</button>
         </div>

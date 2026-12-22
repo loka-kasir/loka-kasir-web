@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import Badge from '@/components/ui/Badge'
 import ShiftCashFlows from './ShiftCashFlows'
@@ -34,7 +34,7 @@ export default function ShiftDetailModal({ shift, onClose, onCorrectCash, notice
   const amount = (value: number | null | undefined) => value == null ? '—' : formatCurrency(value)
 
   const discrepancyDisplay = uncounted ? t('shiftCashNotCounted') : discrepancy == null ? '—' : (
-    <span className={`flex items-center gap-1 ${discrepancy >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'} font-semibold`}>
+    <span className={`flex items-center gap-1 ${discrepancy >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'} font-semibold`}>
       {hasDiscrepancy && <AlertTriangle size={14} />}
       {discrepancy >= 0 ? '+' : ''}
       {formatCurrency(discrepancy)}
@@ -46,7 +46,7 @@ export default function ShiftDetailModal({ shift, onClose, onCorrectCash, notice
       {notice && <p role="status" className="text-sm text-muted-foreground mb-3">{notice}</p>}
       {/* Section A — Ringkasan Shift */}
       <div className="mb-5">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shiftSummary')}</p>
+        <p className="text-xs font-semibold text-muted-foreground mb-2">{t('shiftSummary')}</p>
         <div className="bg-muted rounded-xl px-4 py-1">
           <InfoRow label={t('labelCashier')} value={shift.cashier?.name ?? '-'} />
           <InfoRow label={t('labelDevice')} value={shift.terminal?.name ?? '-'} />
@@ -70,7 +70,7 @@ export default function ShiftDetailModal({ shift, onClose, onCorrectCash, notice
       {/* Section B — Rekap Kas (only when closed) */}
       {isClosed && (
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shiftCashRecap')}</p>
+          <p className="text-xs font-semibold text-muted-foreground mb-2">{t('shiftCashRecap')}</p>
           <div className="bg-muted rounded-xl px-4 py-1">
             <InfoRow label={t('shiftOpeningCash')} value={amount(shift.opening_cash)} />
             {!revenueHidden && <InfoRow label={t('shiftTotalSales')} value={amount(shift.total_sales)} />}

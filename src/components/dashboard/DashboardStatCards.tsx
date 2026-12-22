@@ -1,4 +1,4 @@
-import { ShoppingCart, TrendingUp, Package, PiggyBank } from 'lucide-react'
+import { Cart as ShoppingCart, TrendingUp, Box as Package, Piggy as PiggyBank } from '@/components/icons/loka'
 import StatCard from '@/components/ui/StatCard'
 import { formatCurrency } from '@/lib/utils'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'

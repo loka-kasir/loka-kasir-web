@@ -33,7 +33,7 @@ export default function KasbonRecapPanel({ outletId }: { outletId?: string }) {
         {data && (
           <div className="text-right">
             <p className="text-xs text-muted-foreground">{t('kasbonRecapTotal')}</p>
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400" data-kasbon-recap-total>{formatCurrency(data.outstanding_total)}</p>
+            <p className="text-lg font-semibold text-orange-700 dark:text-orange-400" data-kasbon-recap-total>{formatCurrency(data.outstanding_total)}</p>
             <p className="text-xs text-muted-foreground">{t('kasbonRecapCustomers', { count: rows.length })} · {t('kasbonRecapBills', { count: data.outstanding_count })}</p>
           </div>
         )}
@@ -64,10 +64,10 @@ export default function KasbonRecapPanel({ outletId }: { outletId?: string }) {
             ) },
             { key: 'count', label: t('kasbonBillNumber'), render: r => t('kasbonRecapBills', { count: r.count }) },
             { key: 'bill_total', label: t('kasbonRecapBillTotal'), render: r => formatCurrency(r.bill_total) },
-            { key: 'paid_total', label: t('kasbonRecapPaid'), render: r => <span className="text-green-600 dark:text-green-400">{formatCurrency(r.paid_total)}</span> },
+            { key: 'paid_total', label: t('kasbonRecapPaid'), render: r => <span className="text-green-700 dark:text-green-400">{formatCurrency(r.paid_total)}</span> },
             { key: 'outstanding', label: t('kasbonRecapRemaining'), render: r => (
               <div>
-                <p className="font-semibold text-orange-600 dark:text-orange-400">{formatCurrency(r.outstanding)}</p>
+                <p className="font-semibold text-orange-700 dark:text-orange-400">{formatCurrency(r.outstanding)}</p>
                 {r.due_amount > 0 && <p className="text-xs text-destructive">{t('kasbonRecapDue')}: {formatCurrency(r.due_amount)}</p>}
               </div>
             ) },

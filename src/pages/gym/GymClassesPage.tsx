@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ExternalLink, Plus, Trash2 } from 'lucide-react'
+import { External as ExternalLink, Plus, Trash as Trash2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -51,7 +51,7 @@ export default function GymClassesPage() {
             <p className="font-semibold">{t('gcTemplates')}</p>
             {canManage && <button type="button" className={primaryBtn} onClick={() => setEditing('new')}><Plus className="size-4" />{t('gcAdd')}</button>}
           </div>
-          <DataTable<GymClassTemplate>
+          <DataTable<GymClassTemplate> framed
             loading={templates.isLoading} error={templates.isError} onRetry={() => void templates.refetch()}
             data={templates.data ?? []} emptyMessage={t('gcNoTemplates')}
             onRowClick={canManage ? row => setEditing(row) : undefined}
@@ -65,7 +65,7 @@ export default function GymClassesPage() {
               { key: 'actions', label: '', render: r => canManage ? (
                 <div className="flex gap-1">
                   <button type="button" className={outlineBtn} onClick={e => { e.stopPropagation(); run.mutate(() => generateClassSessions(r.id, range.from, 4)) }}>{t('gcGenerate')}</button>
-                  <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50"
+                  <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                     onClick={e => { e.stopPropagation(); if (window.confirm(t('gcDeleteConfirm'))) run.mutate(() => deleteClassTemplate(r.id)) }}><Trash2 className="size-4" /></button>
                 </div>
               ) : null },
@@ -74,7 +74,7 @@ export default function GymClassesPage() {
         </section>
         <section className="space-y-3">
           <p className="font-semibold">{t('gcSessions')}</p>
-          <DataTable<GymClassSession>
+          <DataTable<GymClassSession> framed
             loading={sessions.isLoading} error={sessions.isError} onRetry={() => void sessions.refetch()}
             data={sessions.data ?? []} emptyMessage={t('gcNoSessions')}
             columns={[
@@ -158,7 +158,7 @@ function TemplateDialog({ template, onClose, onSave, busy }: {
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className="block text-xs font-semibold text-muted-foreground">{t('gmPrivateStart')}
             <input type="time" className={`${inputCls} mt-1`} value={minuteLabel(form.start_minute).replace('.', ':')}
               onChange={e => { const [h, m] = e.target.value.split(':').map(Number); if (Number.isFinite(h)) set('start_minute', h * 60 + (m || 0)) }} />

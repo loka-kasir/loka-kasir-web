@@ -1,4 +1,4 @@
-import { Store } from 'lucide-react'
+import { Store } from '@/components/icons/loka'
 import OutletSelector from './OutletSelector'
 import { t } from '@/lib/i18n'
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Printer, Trash2 } from 'lucide-react'
+import { AlertTriangle, Printer, Trash as Trash2 } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import { Button } from '@/components/ui/button'
 import Badge from '@/components/ui/Badge'
@@ -105,7 +105,7 @@ export function SlipBody({ slip }: { slip: PayrollSlip }) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-lg font-bold text-foreground">{slip.employee.name}</p>
+          <p className="text-lg font-semibold text-foreground">{slip.employee.name}</p>
           <p className="text-xs text-muted-foreground">{slip.slip_number} · {periodText(slip.period_start, slip.period_end)}</p>
           <p className="text-xs text-muted-foreground">{t('payrollIssuedOn', { when: formatDateTime(slip.issued_at) })}</p>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Coins } from 'lucide-react'
+import { Check, ChevronDown, Coins } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import { updateBusinessCurrency } from '@/api/business'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -135,7 +135,7 @@ export default function CurrencyMenu({ className, variant = 'compact' }: { class
             role="listbox"
             className={cn('absolute top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-xl border border-border bg-card shadow-lg', variant === 'setting' ? 'left-0 w-full max-w-xs' : 'right-0 min-w-52')}
           >
-            <p className="px-3 pt-3 pb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <p className="px-3 pt-3 pb-2 text-[11px] font-semibold text-muted-foreground">
               {t('currencyBusiness')}
             </p>
             {SUPPORTED_CURRENCIES.map((code) => (

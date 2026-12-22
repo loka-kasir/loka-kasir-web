@@ -1,7 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { KeyRound } from 'lucide-react'
+import { Key as KeyRound } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
 import { updateEmployee } from '@/api/employees'
@@ -37,7 +37,7 @@ export default function ResetPinModal({ employee, onClose }: Props) {
   return (
     <Modal open onClose={onClose} title={t('pinResetTitle')} size="sm">
       <Form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 rounded-xl">
+        <div className="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/30 rounded-xl">
           <KeyRound size={16} className="text-amber-500 dark:text-amber-400 shrink-0" />
           <p className="text-xs text-amber-700 dark:text-amber-400">
             {t('pinResetWarning', { name: employee.name })}

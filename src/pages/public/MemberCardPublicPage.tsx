@@ -63,7 +63,7 @@ export default function MemberCardPublicPage() {
               <p className="text-xs text-gray-500">
                 {data.serial_label ? `${t('kpCard')} ${data.serial_label}` : t('kpCard')}
               </p>
-              <p className="text-base font-bold text-gray-900 tracking-wider">
+              <p className="text-base font-semibold text-gray-900 tracking-wider">
                 {formatMemberCardCode(data.card_code)}
               </p>
             </div>
@@ -88,11 +88,11 @@ export default function MemberCardPublicPage() {
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-emerald-50 p-3">
                   <p className="text-[11px] text-emerald-700">{t('kpDeposit')}</p>
-                  <p className="text-lg font-bold text-emerald-800">{formatMoney(data.deposit_balance ?? 0)}</p>
+                  <p className="text-lg font-semibold text-emerald-800">{formatMoney(data.deposit_balance ?? 0)}</p>
                 </div>
                 <div className="rounded-xl bg-blue-50 p-3">
                   <p className="text-[11px] text-blue-700">{t('kpPoints')}</p>
-                  <p className="text-lg font-bold text-blue-800">
+                  <p className="text-lg font-semibold text-blue-800">
                     {(data.points_balance ?? 0).toLocaleString('id-ID')}
                   </p>
                 </div>

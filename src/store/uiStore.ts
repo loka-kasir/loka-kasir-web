@@ -3,7 +3,9 @@ import { persist } from 'zustand/middleware'
 
 interface UIState {
   mobileSidebarOpen: boolean
-  openMobileSidebar: () => void
+  /** Laci menu keluar dari sisi tombol yang membukanya. */
+  mobileSidebarSide: 'left' | 'right'
+  openMobileSidebar: (side: 'left' | 'right') => void
   closeMobileSidebar: () => void
 
   /** Mode Sederhana: sembunyikan menu lanjutan dari Sidebar. */
@@ -36,7 +38,8 @@ export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
       mobileSidebarOpen: false,
-      openMobileSidebar: () => set({ mobileSidebarOpen: true }),
+      mobileSidebarSide: 'left',
+      openMobileSidebar: (side) => set({ mobileSidebarOpen: true, mobileSidebarSide: side }),
       closeMobileSidebar: () => set({ mobileSidebarOpen: false }),
 
       simpleMode: defaultSimpleMode(),

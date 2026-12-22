@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Form from '@/components/ui/Form'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Plus, RotateCcw, Truck, PackageCheck } from 'lucide-react'
+import { Plus, Replay as RotateCcw, Truck, BoxCheck as PackageCheck } from '@/components/icons/loka'
 import ConsignmentSalesPanel, { ConsignmentSalesModal } from '@/components/suppliers/ConsignmentSalesPanel'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
 import toast from 'react-hot-toast'
@@ -172,13 +172,13 @@ export default function SuppliersPage() {
           />
           <div className="flex flex-wrap gap-2">
             {/* Back-office penitip: tagihan, pelunasan, retur, produk titipan. */}
-            <Link to="/inventory/consignment" className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 border border-border px-4 py-2 rounded-lg text-sm font-semibold hover:bg-muted">
+            <Link to="/inventory/consignment" className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap border border-border px-4 py-2 rounded-lg text-sm font-semibold hover:bg-muted">
               <PackageCheck size={16} /> {t('csPageTitle')}
             </Link>
-            <button onClick={() => setReturnOpen(true)} className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 border border-border px-4 py-2 rounded-lg text-sm font-semibold hover:bg-muted">
+            <button onClick={() => setReturnOpen(true)} className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap border border-border px-4 py-2 rounded-lg text-sm font-semibold hover:bg-muted">
               <RotateCcw size={16} /> Retur ke Penitip
             </button>
-            <button onClick={openCreate} className="flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700">
+            <button onClick={openCreate} className="flex min-h-11 flex-auto sm:flex-none items-center justify-center gap-2 whitespace-nowrap bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700">
               <Plus size={16} /> Tambah Supplier / Penitip
             </button>
           </div>
@@ -204,7 +204,7 @@ export default function SuppliersPage() {
         ) : (
           <div className="bg-card rounded-xl border border-border overflow-x-auto">
             <table className="responsive-table w-full min-w-[640px] text-sm">
-              <thead className="bg-muted text-muted-foreground text-xs uppercase">
+              <thead className="bg-muted text-muted-foreground text-xs">
                 <tr>
                   <th className="px-4 py-3 text-left">{t('labelName')}</th>
                   <th className="px-4 py-3 text-left">{t('labelCode')}</th>
@@ -240,8 +240,8 @@ export default function SuppliersPage() {
                     <td data-label={t('labelContact')} className="px-4 py-3 text-muted-foreground">{item.contact_name ?? '—'}</td>
                     <td data-label={t('labelPhone')} className="px-4 py-3 text-muted-foreground">{item.phone ?? '—'}</td>
                     <td data-label={t('labelEmail')} className="px-4 py-3 text-muted-foreground">{item.email ?? '—'}</td>
-                    <td data-label={t('labelActions')} className="px-4 py-3 text-muted-foreground">
-                      <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${item.is_consignor ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-muted text-muted-foreground'}`}>
+                    <td data-label="Jenis & Catatan" className="px-4 py-3 text-muted-foreground">
+                      <span className={`inline-flex w-fit justify-self-end rounded-full px-2 py-0.5 text-xs font-medium ${item.is_consignor ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-muted text-muted-foreground'}`}>
                         {item.is_consignor ? 'Penitip' : 'Supplier'}
                       </span>
                       {item.notes && <p className="mt-1 max-w-56 truncate text-xs" title={item.notes}>{item.notes}</p>}
@@ -389,7 +389,7 @@ export default function SuppliersPage() {
 
       <Modal open={returnOpen} onClose={() => setReturnOpen(false)} title="Retur Barang ke Penitip">
         <div className="space-y-4">
-          {!activeOutlet && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Pilih outlet terlebih dahulu dari pemilih outlet.</p>}
+          {!activeOutlet && <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 p-3 text-sm text-amber-800 dark:text-amber-300">Pilih outlet terlebih dahulu dari pemilih outlet.</p>}
           <div><label className="block text-sm font-medium mb-1">Penitip</label><SearchableSelect value={returnForm.consignor_id} onChange={v => setReturnForm({ consignor_id: v, product_id: '', quantity: '1', notes: '' })} options={consignors.map(s => ({ value: s.id, label: s.name }))} placeholder="Pilih penitip" label="Penitip" className="w-full" /></div>
           <div><label className="block text-sm font-medium mb-1">Barang titipan</label><SearchableSelect value={returnForm.product_id} onChange={v => setReturnForm(p => ({ ...p, product_id: v }))} options={consignmentStocks.map(s => ({ value: s.product_id, label: `${s.product?.name} — stok ${formatStockQuantity(s.quantity, s.product?.is_weight_based, s.product?.unit?.name, s.product?.weight_unit)}` }))} placeholder="Pilih barang" label="Barang titipan" className="w-full" /></div>
           <div><label className="block text-sm font-medium mb-1">Jumlah retur {returnMeasured ? `(${measuredUnitLabel(returnStock?.product?.unit?.name, returnStock?.product?.weight_unit)})` : ''}</label><NumericInput type="number" min={0} step={returnMeasured ? 'any' : 1} value={returnForm.quantity} onChange={e => setReturnForm(p => ({ ...p, quantity: e.target.value }))} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>

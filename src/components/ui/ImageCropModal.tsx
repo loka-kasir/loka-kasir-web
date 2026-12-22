@@ -6,7 +6,7 @@ import { useState, useCallback } from 'react'
 import toast from 'react-hot-toast'
 import Cropper from 'react-easy-crop'
 import type { Area } from 'react-easy-crop'
-import { X, ZoomIn, ZoomOut } from 'lucide-react'
+import { X, ZoomIn, ZoomOut } from '@/components/icons/loka'
 import { t } from '@/lib/i18n'
 
 interface Props {
@@ -92,7 +92,7 @@ export default function ImageCropModal({ src, onSave, onClose }: Props) {
       <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h3 className="text-base font-bold text-foreground">{t('cropTitle')}</h3>
+          <h3 className="text-base font-semibold text-foreground">{t('cropTitle')}</h3>
           <button type="button" onClick={onClose} aria-label={t('actionClose')} className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition">
             <X size={18} />
           </button>

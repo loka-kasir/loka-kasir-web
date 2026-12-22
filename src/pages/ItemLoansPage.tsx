@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Minus, Package, Plus, Trash2, Undo2 } from 'lucide-react'
+import { Minus, Box as Package, Plus, Trash as Trash2, Undo as Undo2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import { DataTable } from '@/components/ui/Table'
 import Pagination from '@/components/ui/Pagination'

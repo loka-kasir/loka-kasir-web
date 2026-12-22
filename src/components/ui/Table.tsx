@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, SwapV as ChevronsUpDown } from '@/components/icons/loka'
 import { cn } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import type { CsvRow } from '@/lib/exportUtils'
@@ -52,6 +52,8 @@ interface TableProps<T> {
   pageSize?: number
   /** Saringan milik halaman (pilihan status, tanggal, dsb.) — tampil di kiri kolom cari. */
   toolbar?: ReactNode
+  /** Bungkus dengan kartu — untuk tabel yang berdiri sendiri, tidak di dalam kartu halaman. */
+  framed?: boolean
   /** Tombol ekspor Excel/PDF/CSV atas baris yang tampil. */
   exportOptions?: TableExportOptions<T>
 }
@@ -66,7 +68,7 @@ function sortGetter<T>(col: Column<T>, sample: T[]): ((row: T) => SortValue) | n
 
 export function DataTable<T extends object>({
   columns, data, loading, emptyMessage = t('emptyNoData'), emptySlot, onRowClick, mobileLayout = 'cards', error, onRetry,
-  serverPaginated = false, searchable, searchText, pageSize = 25, toolbar, exportOptions,
+  serverPaginated = false, searchable, searchText, pageSize = 25, toolbar, exportOptions, framed = false,
 }: TableProps<T>) {
   const cards = mobileLayout === 'cards'
   const clientTools = !serverPaginated
@@ -94,9 +96,9 @@ export function DataTable<T extends object>({
   const showToolbar = showSearch || toolbar || exportOptions
 
   return (
-    <div className="min-w-0 max-w-full" aria-busy={loading}>
+    <div className={cn('min-w-0 max-w-full', framed && 'rounded-2xl border border-border bg-card')} aria-busy={loading}>
       {showToolbar && (
-        <div className="flex flex-wrap items-center gap-2 pb-3" data-table-toolbar>
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3" data-table-toolbar>
           {toolbar}
           {showSearch && <TableSearchInput value={query} onChange={tv.setQuery} />}
           {exportOptions && (
@@ -106,7 +108,7 @@ export function DataTable<T extends object>({
           )}
         </div>
       )}
-      <div className="min-w-0 max-w-full overflow-x-auto">
+      <div className={cn('min-w-0 max-w-full overflow-x-auto', framed && !showToolbar && 'rounded-2xl')}>
         <QueryErrorState error={error} onRetry={onRetry} />
         <table className={cn('w-full text-sm', cards && 'data-table-cards')}>
           <thead>
@@ -115,7 +117,7 @@ export function DataTable<T extends object>({
                 const sortable = getters.has(col.key)
                 const active = sort?.key === col.key ? sort.dir : null
                 return (
-                  <th key={col.key} scope="col" data-selection={col.key === 'select' ? 'true' : undefined}
+                  <th key={col.key} scope="col" data-selection={col.key === 'select' ? 'true' : undefined} data-actions={col.key === 'actions' ? 'true' : undefined}
                     aria-sort={active === 'asc' ? 'ascending' : active === 'desc' ? 'descending' : undefined}
                     className={cn('px-4 py-3 text-left text-xs font-semibold text-muted-foreground', col.className)}>
                     {sortable ? (
@@ -126,7 +128,7 @@ export function DataTable<T extends object>({
                         {active === 'asc' ? <ArrowUp className="size-3" /> : active === 'desc' ? <ArrowDown className="size-3" /> : <ChevronsUpDown className="size-3 opacity-40" />}
                       </button>
                     ) : col.label}
-                    {cards && col.key === 'select' && <span className="ml-2 md:hidden">{t('tableSelectAll')}</span>}
+                    {cards && col.key === 'select' && <span className="ml-2 whitespace-nowrap md:hidden">{t('tableSelectAll')}</span>}
                   </th>
                 )
               })}
