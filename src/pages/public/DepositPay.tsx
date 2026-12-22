@@ -53,8 +53,8 @@ export default function DepositPayForm({ info, amount, phone, onPhoneChange, pen
         <p role="alert" className="text-xs font-medium text-amber-700">{t('depositPayOverLimit', { max: formatCurrency(info.max_per_tx) })}</p>
       ) : (
         <>
-          {info.max_per_tx > 0 && <p className="text-[11px] text-gray-500">{t('depositPayMaxHint', { max: formatCurrency(info.max_per_tx) })}</p>}
-          {info.min_remaining > 0 && <p className="text-[11px] text-gray-500">{t('depositPayMinHint', { min: formatCurrency(info.min_remaining) })}</p>}
+          {info.max_per_tx > 0 && <p className="text-xs text-gray-500">{t('depositPayMaxHint', { max: formatCurrency(info.max_per_tx) })}</p>}
+          {info.min_remaining > 0 && <p className="text-xs text-gray-500">{t('depositPayMinHint', { min: formatCurrency(info.min_remaining) })}</p>}
         </>
       )}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -70,7 +70,7 @@ export default function DepositPayForm({ info, amount, phone, onPhoneChange, pen
           {pending ? t('depositPayPaying') : t('depositPaySubmit')}
         </button>
       </div>
-      <p className="text-[11px] text-gray-500 text-center">{t('bqForgot')}</p>
+      <p className="text-xs text-gray-500 text-center">{t('bqForgot')}</p>
     </form>
   )
 }

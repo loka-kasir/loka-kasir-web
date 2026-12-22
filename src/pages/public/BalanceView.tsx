@@ -39,7 +39,7 @@ export default function BalanceView({ data, footnote }: { data: PublicBalance; f
         <div className="flex items-center gap-2">
           <h2 className="truncate text-base font-semibold text-gray-900">{titleCase(data.customer_name)}</h2>
           {data.is_member && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
               <Loka.MemberCard size={12} accentOpacity={0} /> {t('balMember')}
             </span>
           )}
@@ -141,7 +141,7 @@ export default function BalanceView({ data, footnote }: { data: PublicBalance; f
               const incoming = m.type === 'topup'
               return (
                 <li key={i} className="flex items-center gap-3 px-4 py-3">
-                  <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${incoming ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-600'}`}>
+                  <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${incoming ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                     {incoming ? <Loka.ArrowDownLeft size={16} /> : <Loka.ArrowUpRight size={16} />}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ export default function BalanceView({ data, footnote }: { data: PublicBalance; f
                     <p className="text-xs text-gray-500 truncate">{dateOf(m.created_at)}{m.notes ? ` · ${m.notes}` : ''}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className={`text-sm font-semibold tabular-nums ${incoming ? 'text-green-600' : 'text-gray-900'}`}>
+                    <p className={`text-sm font-semibold tabular-nums ${incoming ? 'text-green-700' : 'text-gray-900'}`}>
                       {incoming ? '+' : '−'}{formatCurrency(m.amount)}
                     </p>
                     <p className="text-xs text-gray-500 tabular-nums">{t('balAfter')} {formatCurrency(m.balance_after)}</p>

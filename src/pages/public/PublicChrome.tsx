@@ -53,12 +53,9 @@ export function PublicHeader({ logo, name, subtitle, motif: Motif = Loka.Store, 
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="text-[17px] font-semibold leading-tight truncate">{name}</h1>
+            <h1 className="text-base sm:text-lg font-semibold leading-tight text-balance line-clamp-2">{name}</h1>
             {subtitle && (
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-white/90 truncate">
-                <Loka.Store size={12} accentOpacity={0} className="shrink-0" />
-                <span className="truncate">{subtitle}</span>
-              </p>
+              <p className="mt-0.5 text-xs leading-snug text-white/90 line-clamp-2">{subtitle}</p>
             )}
           </div>
           {actions}
@@ -79,7 +76,7 @@ function LanguageToggle() {
   const locale = useLocaleStore((s) => s.locale)
   const setLocale = useLocaleStore((s) => s.setLocale)
   return (
-    <HeaderChip icon={Loka.Globe} label={t('language')} onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}>
+    <HeaderChip label={t('language')} className="min-w-8 min-h-8 justify-center" onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}>
       <span data-public-locale={locale}>{locale.toUpperCase()}</span>
     </HeaderChip>
   )
@@ -122,13 +119,49 @@ export function IconTile({ icon: Icon, tone = 'blue', size = 'md' }: {
   )
 }
 
+/** Putaran tunggu halaman publik; `amber` untuk menunggu kasir. */
+export function Spinner({ size = 'md', tone = 'blue' }: { size?: 'sm' | 'md'; tone?: 'blue' | 'amber' }) {
+  return (
+    <span role="status" aria-label={t('loading')}
+      className={cn('block shrink-0 rounded-full border-2 animate-spin', size === 'sm' ? 'w-6 h-6' : 'w-8 h-8',
+        tone === 'amber' ? 'border-amber-200 border-t-amber-600' : 'border-blue-200 border-t-blue-600')} />
+  )
+}
+
+/** Layar penuh selagi data pertama dimuat. */
+export function PublicLoading() {
+  return <div className="min-h-screen bg-gray-50 flex items-center justify-center"><Spinner /></div>
+}
+
+/**
+ * Layar penuh saat tautan atau QR tidak bisa dibuka — satu bentuk untuk semua
+ * halaman publik. `children` untuk jalan keluarnya, bila ada.
+ */
+export function PublicNotice({ icon, title, body, children, role }: {
+  icon: ComponentType<LokaIconProps>
+  title: ReactNode
+  body?: ReactNode
+  children?: ReactNode
+  role?: 'alert'
+}) {
+  return (
+    <div role={role} className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 py-10 text-center">
+      <IconTile icon={icon} size="lg" />
+      <h1 className="mt-4 max-w-xs text-lg font-semibold leading-snug text-balance text-gray-900">{title}</h1>
+      {body && <p className="mt-2 max-w-sm text-sm text-gray-600">{body}</p>}
+      {children && <div className="mt-5">{children}</div>}
+      <PoweredByLoka />
+    </div>
+  )
+}
+
 /** Jejak brand di kaki halaman pembeli. */
 export function PoweredByLoka() {
   return (
     <a href="https://www.lokakasir.id" target="_blank" rel="noreferrer"
-      className="mx-auto mt-8 flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] text-gray-500 active:bg-gray-100">
+      className="mx-auto mt-8 flex w-fit items-center gap-1.5 rounded-full px-3 py-2 text-xs text-gray-500 active:bg-gray-100">
       {t('publicPoweredBy')}
-      <img src="/icon-current.svg" alt="" className="w-4 h-4 rounded-[5px]" />
+      <img src="/icon-current.svg" alt="" className="w-4 h-4 rounded" />
       <span className="font-semibold text-gray-600">Loka Kasir</span>
     </a>
   )

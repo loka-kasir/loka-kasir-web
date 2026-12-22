@@ -1,6 +1,7 @@
 import Form from '@/components/ui/Form'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
 import { Eye, EyeOff, Store, CheckCircle as CheckCircle2, Send } from '@/components/icons/loka'
 import AuthShowcase from '@/components/auth/AuthShowcase'
 import { useQuery } from '@tanstack/react-query'
@@ -47,25 +48,25 @@ const emptyForm: FormData = {
 // ─── Reusable field components ────────────────────────────────────────────────
 
 function InputField({
-  label, type = 'text', value, onChange, placeholder, required = true, suffix, hint, onEnter,
+  label, type = 'text', value, onChange, placeholder, required = true, suffix, hint, onEnter, autoComplete,
 }: {
   label: string; type?: string; value: string; onChange: (v: string) => void
   placeholder?: string; required?: boolean; suffix?: React.ReactNode; hint?: string
-  onEnter?: () => void
+  onEnter?: () => void; autoComplete?: string
 }) {
   return (
     <div>
       <label className="block text-sm font-medium text-foreground mb-1.5">
-        {label} {required && <span className="text-red-500 dark:text-red-400">*</span>}
+        {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
       </label>
       <div className="relative">
         <input
           type={type} value={value} onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder} required={required}
+          placeholder={placeholder} required={required} autoComplete={autoComplete}
           onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter() } } : undefined}
-          className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm pr-10"
+          className={`w-full py-2.5 pl-4 ${suffix ? 'pr-12' : 'pr-4'} border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm`}
         />
-        {suffix && <div className="absolute right-3 top-1/2 -translate-y-1/2">{suffix}</div>}
+        {suffix && <div className="absolute inset-y-0 right-0 flex w-11 items-center justify-center">{suffix}</div>}
       </div>
       {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
     </div>
@@ -82,7 +83,7 @@ function SelectField({
   return (
     <div>
       <label className="block text-sm font-medium text-foreground mb-1.5">
-        {label} {required && <span className="text-red-500 dark:text-red-400">*</span>}
+        {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
       </label>
       <SearchableSelect
         value={value} onChange={onChange} options={options}
@@ -275,8 +276,8 @@ export default function RegisterPage() {
         // sampai aplikasi kasirnya terpasang — /mulai yang mengatakan itu.
         setAuth(hydrateUserFromToken(user), user.token)
         if (referralCode) {
-          try { await applyPendingReferral(referralCode); toast.success('Diskon referral siap dipakai pada pembayaran pertama') }
-          catch { toast.error('Kode belum diterapkan. Coba gunakan kode di halaman Langganan sebelum membayar.') }
+          try { await applyPendingReferral(referralCode); toast.success(t('regReferralReady')) }
+          catch { toast.error(t('regReferralFailed')) }
         }
         toast.success(t('regWelcome'))
         navigate('/mulai', { replace: true })
@@ -317,10 +318,10 @@ export default function RegisterPage() {
               jadi pemilih bahasanya harus ikut ada di sini. */}
           <LanguageMenu className="absolute right-4 top-4" />
 
-          <div className="w-full max-w-md pt-8 lg:pt-0">
+          <div className="w-full max-w-md pt-12 lg:pt-0">
             {/* Mobile logo */}
             <div className="lg:hidden text-center mb-6">
-              <img src="/logo.svg" alt="Loka Kasir" className="h-9 w-auto mx-auto mb-2" />
+              <img src="/logo.svg" alt="Loka Kasir" className="h-9 w-auto mx-auto mb-4" />
               <h1 className="text-xl font-semibold text-foreground">{t('regCreateAccount')}</h1>
               <p className="text-muted-foreground text-sm mt-1">{t('regFreeTrial')}</p>
             </div>
@@ -331,13 +332,14 @@ export default function RegisterPage() {
               <p className="text-muted-foreground text-sm mt-1">{subtitle}</p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-7">
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
               <Form onSubmit={handleSubmit} className="space-y-4">
                   <InputField
                     label={t('regFullName')}
                     value={form.full_name}
                     onChange={(v) => setForm({ ...form, full_name: v })}
                     placeholder={t('regOwnerNamePlaceholder')}
+                    autoComplete="name"
                   />
                   <div>
                     <InputField
@@ -346,6 +348,7 @@ export default function RegisterPage() {
                       value={form.email}
                       onChange={handleEmailChange}
                       placeholder={t('profileBusinessEmailPlaceholder')}
+                      autoComplete="email"
                       hint={emailVerified || codeSentTo ? undefined : t('regEmailHint')}
                       suffix={emailVerified ? <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400" aria-label={t('regEmailVerified')} /> : undefined}
                     />
@@ -370,14 +373,9 @@ export default function RegisterPage() {
                             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleVerifyCode() } }}
                             className="min-w-0 flex-1 px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm tracking-[0.3em]"
                           />
-                          <button
-                            type="button"
-                            onClick={() => void handleVerifyCode()}
-                            disabled={verifyingCode}
-                            className="shrink-0 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                          >
+                          <Button type="button" onClick={() => void handleVerifyCode()} disabled={verifyingCode} className="shrink-0 rounded-xl">
                             {t('regEmailVerifyCode')}
-                          </button>
+                          </Button>
                         </div>
                         <button
                           type="button"
@@ -389,14 +387,10 @@ export default function RegisterPage() {
                         </button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => void handleSendCode()}
-                        disabled={sendingCode}
-                        className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl border border-blue-600/40 bg-blue-600/10 py-2.5 text-sm font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-600/15 disabled:opacity-60"
-                      >
-                        <Send size={14} /> {sendingCode ? t('regEmailSendingCode') : t('regEmailSendCode')}
-                      </button>
+                      <Button type="button" variant="outline" onClick={() => void handleSendCode()} disabled={sendingCode}
+                        className="mt-2 w-full rounded-xl text-blue-700 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-300">
+                        <Send /> {sendingCode ? t('regEmailSendingCode') : t('regEmailSendCode')}
+                      </Button>
                     )}
                   </div>
 
@@ -406,6 +400,7 @@ export default function RegisterPage() {
                     value={form.phone_number}
                     onChange={(v) => setForm({ ...form, phone_number: v.replace(/[^0-9+\-\s]/g, '') })}
                     placeholder={t('regWhatsappPlaceholder')}
+                    autoComplete="tel"
                     hint={t('regWhatsappHint')}
                   />
 
@@ -418,8 +413,9 @@ export default function RegisterPage() {
                       value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })}
                       placeholder={t('pwMinHint')}
+                      autoComplete="new-password"
                       suffix={
-                        <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? t('loginHidePassword') : t('loginShowPassword')} className="text-muted-foreground">
+                        <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? t('loginHidePassword') : t('loginShowPassword')} className="flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                           {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
                       }
@@ -432,6 +428,7 @@ export default function RegisterPage() {
                     value={form.business_name}
                     onChange={(v) => setForm({ ...form, business_name: v })}
                     placeholder={t('regBusinessNamePlaceholder')}
+                    autoComplete="organization"
                     hint={t('regBusinessNameHint')}
                     onEnter={() => { if (!loading) void handleSubmit() }}
                   />
@@ -508,13 +505,9 @@ export default function RegisterPage() {
                     </p>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={loading || !captchaToken}
-                    className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition"
-                  >
-                  <Store size={15} /> {t('regRegisterBusiness')}
-                </button>
+                  <Button type="submit" size="lg" disabled={loading || !captchaToken} className="w-full text-base">
+                    <Store /> {t('regRegisterBusiness')}
+                  </Button>
               </Form>
 
               <p className="text-center text-sm text-muted-foreground mt-6 pt-5 border-t border-border">

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice, Spinner } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import { createUnitBooking, getUnitBookingInfo, type PublicUnitBookingUnit } from '@/api/public'
 import { formatCurrency } from '@/lib/utils'
@@ -90,23 +90,15 @@ export default function PublicUnitBookingPage() {
   })
 
   if (query.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (!info) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center">
-          <Loka.CalendarCheck size={30} />
-        </div>
-        <p className="text-sm text-gray-600 max-w-xs">{query.isError ? publicErrorText(query.error, 'unbInvalid') : t('unbInvalid')}</p>
+      <PublicNotice icon={Loka.CalendarCheck} title={query.isError ? publicErrorText(query.error, 'unbInvalid') : t('unbInvalid')}>
         <Link to={`/unit/${token}`} className="px-4 py-2 rounded-xl bg-blue-50 text-blue-700 text-sm font-semibold">
           {t('unbBoard')}
         </Link>
-      </div>
+      </PublicNotice>
     )
   }
 
@@ -163,7 +155,7 @@ export default function PublicUnitBookingPage() {
                         <span className="block text-xs text-gray-500">{t('unbNotBookable')}</span>
                       )}
                       {u.product && (
-                        <span className={`block text-[11px] mt-1 ${inUse || booked ? 'text-amber-700' : 'text-emerald-700'}`}>
+                        <span className={`block text-xs mt-1 ${inUse || booked ? 'text-amber-700' : 'text-emerald-700'}`}>
                           {inUse ? t('unbBusyNow') : booked ? t('unbBookedCount', { n: booked }) : t('unbFreeAllDay')}
                         </span>
                       )}
@@ -186,7 +178,7 @@ export default function PublicUnitBookingPage() {
                     className={`shrink-0 w-[68px] py-2 rounded-xl ring-1 text-center transition ${
                       active ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-gray-800 ring-gray-200'}`}>
                     <span className="block text-xs font-semibold">{d.top}</span>
-                    <span className={`block text-[11px] ${active ? 'text-white/80' : 'text-gray-500'}`}>{d.bottom}</span>
+                    <span className={`block text-[11px] ${active ? 'text-white/90' : 'text-gray-500'}`}>{d.bottom}</span>
                   </button>
                 )
               })}
@@ -202,7 +194,7 @@ export default function PublicUnitBookingPage() {
                   <button key={d} type="button" className={chip(d === dur)} aria-pressed={d === dur}
                     onClick={() => { setDuration(d); setStart(null) }}>
                     <span className="block">{durationText(d)}</span>
-                    <span className={`block text-[11px] font-normal ${d === dur ? 'text-white/80' : 'text-gray-500'}`}>
+                    <span className={`block text-[11px] font-normal ${d === dur ? 'text-white/90' : 'text-gray-500'}`}>
                       {formatCurrency(estimate(product, d))}
                     </span>
                   </button>
@@ -215,7 +207,7 @@ export default function PublicUnitBookingPage() {
             {!unit || !dur ? (
               <p className="text-sm text-gray-500">{t('unbPickUnitFirst')}</p>
             ) : query.isFetching && !query.isPlaceholderData ? (
-              <div className="w-6 h-6 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+              <Spinner size="sm" />
             ) : options.some((o) => o.state === 'free') ? (
               <>
                 <SlotPicker options={options} selected={picked} onSelect={setStart} />
@@ -238,7 +230,7 @@ export default function PublicUnitBookingPage() {
                   <Row label={t('unbSummaryWhen')} value={when} />
                   <Row label={t('unbSummaryDuration')} value={durationText(dur)} />
                   <Row label={t('unbSummaryEstimate')} value={formatCurrency(price)} strong />
-                  {product.mode === 'METER' && <p className="text-[11px] text-gray-500 pt-0.5">{t('unbEstimateMeterHint')}</p>}
+                  {product.mode === 'METER' && <p className="text-xs text-gray-500 pt-0.5">{t('unbEstimateMeterHint')}</p>}
                 </dl>
                 <label className="block space-y-1">
                   <span className="text-xs font-semibold text-gray-600">{t('unbName')}</span>
@@ -249,7 +241,7 @@ export default function PublicUnitBookingPage() {
                   <span className="text-xs font-semibold text-gray-600">{t('unbPhone')}</span>
                   <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} inputMode="tel"
                     autoComplete="tel" placeholder="08…" required className={input} />
-                  <span className="block text-[11px] text-gray-500">{t('unbPhoneHint')}</span>
+                  <span className="block text-xs text-gray-500">{t('unbPhoneHint')}</span>
                 </label>
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('unbNote')}
                   maxLength={300} rows={2} className={input} />
@@ -304,7 +296,7 @@ function PayOption({ checked, onSelect, icon, title, hint }: {
     <button type="button" role="radio" aria-checked={checked} onClick={onSelect}
       className={`w-full text-left flex items-start gap-3 rounded-xl px-3 py-2.5 ring-1 transition ${
         checked ? 'bg-blue-50 ring-2 ring-blue-600' : 'bg-white ring-gray-200'}`}>
-      <span className={`mt-0.5 ${checked ? 'text-blue-700' : 'text-gray-400'}`}>{icon}</span>
+      <span className={`mt-0.5 ${checked ? 'text-blue-700' : 'text-gray-500'}`}>{icon}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-gray-900">{title}</span>
         <span className="block text-xs text-gray-500">{hint}</span>

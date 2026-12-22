@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import * as Loka from '@/components/icons/loka'
+import { PublicNotice } from './PublicChrome'
 import { publicApi } from '@/lib/axios'
 import { t } from '@/lib/i18n'
 
@@ -27,11 +28,7 @@ function QRScreen() {
   if (!ready) return null
   if (!unavailable) return <Outlet />
   return (
-    <div role="alert" className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center gap-4">
-      <Loka.Qr size={40} className="text-gray-400" />
-      <h1 className="text-lg font-semibold text-gray-900">{t('qrUnavailableTitle')}</h1>
-      <p className="text-sm text-gray-600 max-w-sm">{t('errQrProRequired')}</p>
-    </div>
+    <PublicNotice role="alert" icon={Loka.Qr} title={t('qrUnavailableTitle')} body={t('errQrProRequired')} />
   )
 }
 

@@ -49,7 +49,7 @@ export default function AddonPicker({
         <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-1 pb-3 bg-white">
           {showSearch && (
             <div className="relative">
-              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -58,7 +58,7 @@ export default function AddonPicker({
               />
               {query && (
                 <button type="button" aria-label={t('actionClose')} onClick={() => setQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-400">
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-500">
                   <Loka.X size={14} />
                 </button>
               )}
@@ -80,7 +80,7 @@ export default function AddonPicker({
                   >
                     {missing && <span className="w-1.5 h-1.5 rounded-full bg-red-500" />}
                     {s.group?.name ?? t('menuAddons')}
-                    {n > 0 && <span className="min-w-[18px] rounded-full bg-blue-600 px-1.5 text-[11px] font-semibold text-white">{n}</span>}
+                    {n > 0 && <span className="min-w-[18px] rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white">{n}</span>}
                   </button>
                 )
               })}
@@ -114,14 +114,14 @@ export default function AddonPicker({
               {/* Satu pilihan saja: aturan pilih tidak berarti apa-apa. */}
               {s.group && original.addons.length > 1 && <span className="text-xs text-gray-500">{ruleHint(s)}</span>}
               {required ? (
-                <span className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                <span className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
                   missing ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'
                 }`}>
-                  {!missing && <Loka.Check size={11} strokeWidth={3} />}
+                  {!missing && <Loka.Check size={12} strokeWidth={3} />}
                   {t('menuRequired')}
                 </span>
               ) : n > 0 && (
-                <span className="min-w-[20px] rounded-full bg-blue-600 px-1.5 text-center text-[11px] font-semibold text-white">{n}</span>
+                <span className="min-w-[20px] rounded-full bg-blue-600 px-1.5 text-center text-xs font-semibold text-white">{n}</span>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -141,7 +141,7 @@ export default function AddonPicker({
                     <span>
                       <span className={`block text-sm ${on ? 'font-semibold' : 'font-medium'}`}>{a.name}</span>
                       {a.price > 0 && (
-                        <span className={`block text-[11px] ${on ? 'text-blue-600' : 'text-gray-500'}`}>+{formatCurrency(a.price)}</span>
+                        <span className={`block text-xs ${on ? 'text-blue-600' : 'text-gray-500'}`}>+{formatCurrency(a.price)}</span>
                       )}
                     </span>
                   </button>

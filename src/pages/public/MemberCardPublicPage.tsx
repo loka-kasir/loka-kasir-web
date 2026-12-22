@@ -1,13 +1,21 @@
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import { getPublicMemberCard } from '@/api/public'
 import { formatMemberCardCode } from '@/api/memberCards'
 import { formatMoney } from '@/lib/money'
+import { activeMoney } from '@/lib/money'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
+
+/** "2027-01-01" → "1 Jan 2027"; tanggal saja, jadi tidak digeser zona waktu. */
+const dayText = (date: string) => {
+  const day = new Date(`${date.slice(0, 10)}T00:00:00`)
+  return Number.isNaN(day.getTime()) ? date
+    : day.toLocaleDateString(activeMoney().intlLocale, { day: 'numeric', month: 'short', year: 'numeric' })
+}
 
 /**
  * Halaman kartu member cetak — dibuka kamera HP pelanggan dari QR kartunya
@@ -29,20 +37,11 @@ export default function MemberCardPublicPage() {
   })
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (isError || !data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.CreditCard size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{t('kpInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.CreditCard} title={t('kpInvalid')} />
     )
   }
 
@@ -87,11 +86,11 @@ export default function MemberCardPublicPage() {
               </p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-emerald-50 p-3">
-                  <p className="text-[11px] text-emerald-700">{t('kpDeposit')}</p>
+                  <p className="text-xs text-emerald-700">{t('kpDeposit')}</p>
                   <p className="text-lg font-semibold text-emerald-800">{formatMoney(data.deposit_balance ?? 0)}</p>
                 </div>
                 <div className="rounded-xl bg-blue-50 p-3">
-                  <p className="text-[11px] text-blue-700">{t('kpPoints')}</p>
+                  <p className="text-xs text-blue-700">{t('kpPoints')}</p>
                   <p className="text-lg font-semibold text-blue-800">
                     {(data.points_balance ?? 0).toLocaleString('id-ID')}
                   </p>
@@ -99,17 +98,17 @@ export default function MemberCardPublicPage() {
               </div>
               {data.tier_name && (
                 <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">
-                  <Loka.Star size={13} /> {data.tier_name}
+                  <Loka.Star size={14} /> {data.tier_name}
                 </p>
               )}
               {data.gym_status && (
                 <div className={`mt-3 rounded-xl p-3 ${gymActive ? 'bg-teal-50' : 'bg-rose-50'}`}>
-                  <p className={`text-[11px] ${gymActive ? 'text-teal-700' : 'text-rose-700'}`}>
+                  <p className={`text-xs ${gymActive ? 'text-teal-700' : 'text-rose-700'}`}>
                     {data.gym_plan_name || t('kpGymMembership')}
                   </p>
                   <p className={`text-sm font-semibold ${gymActive ? 'text-teal-800' : 'text-rose-800'}`}>
                     {gymActive ? t('kpGymActive') : t('kpGymExpired')}
-                    {data.gym_end_date ? ` · ${t('kpGymUntil', { date: data.gym_end_date })}` : ''}
+                    {data.gym_end_date ? ` · ${t('kpGymUntil', { date: dayText(data.gym_end_date) })}` : ''}
                   </p>
                 </div>
               )}

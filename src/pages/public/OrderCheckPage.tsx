@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import {
   getOrderCheck,
@@ -57,20 +57,11 @@ export default function OrderCheckPage() {
   })
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (isError || !data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.Qr size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{t('ocInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.Qr} title={t('ocInvalid')} />
     )
   }
 
@@ -101,11 +92,12 @@ export default function OrderCheckPage() {
           <p className="text-xs text-gray-600">{t('ocHint')}</p>
           <form onSubmit={submit} className="flex gap-2">
             <div className="relative flex-1">
-              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('ocSearch')}
+                aria-label={t('ocSearch')}
                 type="search"
                 enterKeyHint="search"
                 maxLength={100}
@@ -113,7 +105,7 @@ export default function OrderCheckPage() {
               />
               {search && (
                 <button type="button" onClick={clear} aria-label={t('actionClose')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400">
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500">
                   <Loka.X size={14} />
                 </button>
               )}
@@ -123,7 +115,7 @@ export default function OrderCheckPage() {
               {t('ocLookup')}
             </button>
           </form>
-          <div className="flex justify-between text-[11px] text-gray-500">
+          <div className="flex justify-between text-xs text-gray-500">
             <span>{t('ocCount', { n: data.orders.length })}</span>
             <span>{t('ocUpdated', { time: new Date(dataUpdatedAt).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) })}</span>
           </div>
@@ -132,7 +124,7 @@ export default function OrderCheckPage() {
         {data.new_order_url && (
           <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200/70 p-3">
             <a href={data.new_order_url} className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">
-              <Loka.Bag size={17} /> {t('ocNewOrder')} <Loka.ArrowRight size={16} />
+              <Loka.Bag size={18} /> {t('ocNewOrder')} <Loka.ArrowRight size={16} />
             </a>
             <p className="mt-2 text-center text-xs text-gray-500">{t('ocNewOrderHint')}</p>
           </div>
@@ -231,7 +223,7 @@ function OrderCard({ order, token }: {
       )}
       {order.can_add && <div className="mt-3 border-t border-gray-100 pt-3">
         <Link to={`/cek/${encodeURIComponent(token)}/tambah/${encodeURIComponent(order.bill_number)}`} className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">
-          <Loka.Bag size={17} /> {t('ocAddAction')} <Loka.ArrowRight size={16} />
+          <Loka.Bag size={18} /> {t('ocAddAction')} <Loka.ArrowRight size={16} />
         </Link>
         <p className="mt-2 text-center text-xs text-gray-500">{t('ocAddHint')}</p>
       </div>}

@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import { cancelUnitBooking, getUnitBooking, payUnitBooking, type PublicUnitBooking } from '@/api/public'
 import { formatCurrency } from '@/lib/utils'
@@ -14,10 +14,10 @@ import { PickupPay } from './PublicMenuPage'
 import { bookingState, type BookingTone as Tone } from './unitBooking'
 
 const toneStyle: Record<Tone, { tile: string; icon: ReactNode }> = {
-  success: { tile: 'bg-emerald-50 text-emerald-600 ring-emerald-100', icon: <Loka.CheckCircle size={30} /> },
-  warning: { tile: 'bg-amber-50 text-amber-600 ring-amber-100', icon: <Loka.Hourglass size={30} /> },
-  info: { tile: 'bg-blue-50 text-blue-600 ring-blue-100', icon: <Loka.CalendarCheck size={30} /> },
-  neutral: { tile: 'bg-gray-100 text-gray-500 ring-gray-200', icon: <Loka.XCircle size={30} /> },
+  success: { tile: 'bg-emerald-50 text-emerald-600 ring-emerald-100', icon: <Loka.CheckCircle size={32} /> },
+  warning: { tile: 'bg-amber-50 text-amber-600 ring-amber-100', icon: <Loka.Hourglass size={32} /> },
+  info: { tile: 'bg-blue-50 text-blue-600 ring-blue-100', icon: <Loka.CalendarCheck size={32} /> },
+  neutral: { tile: 'bg-gray-100 text-gray-500 ring-gray-200', icon: <Loka.XCircle size={32} /> },
 }
 
 /**
@@ -60,20 +60,11 @@ export default function UnitBookingManagePage() {
   })
 
   if (query.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (!b) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.CalendarCheck size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{publicErrorText(query.error, 'errUnitBookingNotFound')}</p>
-      </div>
+      <PublicNotice icon={Loka.CalendarCheck} title={publicErrorText(query.error, 'errUnitBookingNotFound')} />
     )
   }
 
@@ -120,7 +111,7 @@ export default function UnitBookingManagePage() {
               <Money label={t('unbSummaryEstimate')} value={formatCurrency(b.estimate)} />
               {b.paid_amount > 0 && <Money label={t('unbPaid')} value={`−${formatCurrency(b.paid_amount)}`} tone="text-emerald-700" />}
               {active && <Money label={t('unbToPayAtCashier')} value={formatCurrency(due)} strong />}
-              {b.mode === 'METER' && <p className="text-[11px] text-gray-500">{t('unbEstimateMeterHint')}</p>}
+              {b.mode === 'METER' && <p className="text-xs text-gray-500">{t('unbEstimateMeterHint')}</p>}
             </div>
           )}
         </section>
@@ -146,7 +137,7 @@ export default function UnitBookingManagePage() {
         )}
 
         <div className="bg-white rounded-2xl ring-1 ring-gray-200/70 px-4 py-3 flex items-center gap-3">
-          <Loka.Link size={18} className="text-gray-400 shrink-0" />
+          <Loka.Link size={18} className="text-gray-500 shrink-0" />
           <p className="flex-1 text-xs text-gray-600">{t('unbSaveLink')}</p>
           <button type="button" className="shrink-0 text-xs font-semibold text-blue-700"
             onClick={() => {
@@ -192,7 +183,7 @@ export default function UnitBookingManagePage() {
 function Row({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <div className="flex items-start gap-2.5 text-gray-800">
-      <span className="text-gray-400 mt-0.5 shrink-0">{icon}</span>
+      <span className="text-gray-500 mt-0.5 shrink-0">{icon}</span>
       <span className="font-semibold break-words">{label}</span>
     </div>
   )

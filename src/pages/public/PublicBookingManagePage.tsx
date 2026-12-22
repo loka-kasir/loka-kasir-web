@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice, Spinner } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import {
   cancelPublicBooking,
@@ -121,20 +121,11 @@ export default function PublicBookingManagePage() {
   })
 
   if (query.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (!info || !booking) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.Calendar size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{t('bmInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.Calendar} title={t('bmInvalid')} />
     )
   }
 
@@ -156,13 +147,13 @@ export default function PublicBookingManagePage() {
       <div className="relative max-w-2xl mx-auto px-4 -mt-5 space-y-3">
         {canceled && (
           <div className="bg-gray-100 ring-1 ring-gray-200 rounded-2xl p-4 flex gap-3">
-            <Loka.CheckCircle size={22} className="shrink-0 text-gray-600" />
+            <Loka.CheckCircle size={20} className="shrink-0 text-gray-600" />
             <p className="text-sm text-gray-800 font-semibold">{t('bmCanceled')}</p>
           </div>
         )}
         {moved && !canceled && (
           <div className="bg-emerald-50 ring-1 ring-emerald-200 rounded-2xl p-4 flex gap-3">
-            <Loka.CheckCircle size={22} className="shrink-0 text-emerald-600" />
+            <Loka.CheckCircle size={20} className="shrink-0 text-emerald-600" />
             <p className="text-sm text-emerald-800 font-semibold">{t('bmMoved')}</p>
           </div>
         )}
@@ -170,7 +161,7 @@ export default function PublicBookingManagePage() {
         <div className={`${card} space-y-1`}>
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-gray-500">{t('bmNumber', { number: booking.booking_number })}</p>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
               {t(statusLabel[booking.status] ?? 'bmStatusBooked')}
             </span>
           </div>
@@ -244,7 +235,7 @@ export default function PublicBookingManagePage() {
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gray-500">{t('pbPickTime')}</p>
               {query.isFetching ? (
-                <div className="w-6 h-6 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+                <Spinner size="sm" />
               ) : (
                 <SlotPicker options={options} selected={start} onSelect={setStart} />
               )}

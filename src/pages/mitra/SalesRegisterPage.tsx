@@ -64,13 +64,13 @@ export default function SalesRegisterPage() {
     <div className="min-h-dvh bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
         <a href="https://lokakasir.id" aria-label="Beranda Loka Kasir"><img src="/logo.svg" alt="Loka Kasir" className="h-8 w-auto max-w-none" /></a>
-        <Button variant="outline" size="sm" asChild><Link to="/mitra/login"><span className="max-[359px]:hidden">Sudah jadi mitra?</span> Masuk<ChevronRight size={15} /></Link></Button>
+        <Button variant="outline" size="sm" asChild><Link to="/mitra/login"><span className="max-[359px]:hidden">Sudah jadi mitra?</span> Masuk<ChevronRight size={16} /></Link></Button>
       </header>
       <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-12 pt-4 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-7">
         <section>
           <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-balance sm:text-5xl">Bantu usaha lebih tertata.<br /><span className="text-primary">Jualan Loka Kasir.</span></h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">Kenalkan aplikasi kasir ke pemilik usaha di sekitar Anda. Materi promosi, tautan pribadi, dan pantauan komisi tersedia dalam satu portal. Program ini dibatasi 100 mitra.</p>
-          <div className="relative mt-6 overflow-hidden rounded-[24px] bg-[#145cff]">
+          <div className="relative mt-6 overflow-hidden rounded-2xl bg-[#145cff]">
             <img src="/sales/recruitment-hero.jpg" alt="Mitra mendampingi pemilik kedai mencoba Loka Kasir" className="h-72 w-full object-cover object-[50%_73%] sm:h-80" fetchPriority="high" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081d3b] to-transparent p-5 pt-12 text-white">
               <p className="text-lg font-semibold">Anda fokus bantu pelanggan.</p><p className="mt-1 text-sm text-white/85">Bahan untuk mulai menawarkan sudah disiapkan.</p>
@@ -79,12 +79,12 @@ export default function SalesRegisterPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {[[FileImage, 'Konten resmi', 'Gambar, caption, dan video tutorial.'], [Link2, 'Link pribadi', 'Pelanggan terhubung ke kode Anda.'], [TrendingUp, 'Komisi tercatat', 'Pantau hasil lewat portal mitra.']].map(([Icon, heading, body]) => {
               const FeatureIcon = Icon as typeof FileImage
-              return <div key={String(heading)} className="rounded-2xl border border-border bg-card p-4"><FeatureIcon className="mb-2 text-primary" size={21} /><h2 className="text-sm font-semibold">{String(heading)}</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{String(body)}</p></div>
+              return <div key={String(heading)} className="rounded-2xl border border-border bg-card p-4"><FeatureIcon className="mb-2 text-primary" size={20} /><h2 className="text-sm font-semibold">{String(heading)}</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{String(body)}</p></div>
             })}
           </div>
         </section>
 
-        <section className="self-start rounded-[24px] border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="sales-register-title">
+        <section className="self-start rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="sales-register-title">
           {registered ? <div className="space-y-4 py-8"><Check className="size-12 rounded-full bg-success/10 p-2 text-success" /><h2 id="sales-register-title" className="text-2xl font-semibold">Pendaftaran diterima.</h2><p className="text-sm leading-relaxed text-muted-foreground">Akun dan kode referral Anda sudah aktif. Masuk dengan email dan kata sandi yang baru Anda buat untuk mengambil materi jualan dan mulai membagikan kode.</p><Button asChild className="w-full"><Link to="/mitra/login">Masuk ke portal mitra<ArrowRight /></Link></Button></div> : <>
             <h2 id="sales-register-title" className="text-2xl font-semibold tracking-tight">Daftar jadi mitra sales</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Buat akun, pelajari bahan jualan, lalu tunggu aktivasi dari tim Loka Kasir.</p>
@@ -103,15 +103,15 @@ export default function SalesRegisterPage() {
                 <div className="space-y-1.5"><Label htmlFor="sales-signup-email">Email</Label><Input id="sales-signup-email" type="email" autoComplete="email" maxLength={200} value={form.email} onChange={(e) => change('email', e.target.value)} required className="h-11 rounded-xl" /></div>
                 <div className="space-y-1.5"><Label htmlFor="sales-phone">Nomor WhatsApp</Label><Input id="sales-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={32} placeholder="0812… atau +62…" value={form.phone} onChange={(e) => change('phone', e.target.value)} required className="h-11 rounded-xl" /></div>
               </div>
-              <div className="space-y-1.5"><Label htmlFor="sales-signup-password">Kata sandi</Label><div className="relative"><Input id="sales-signup-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={form.password} onChange={(e) => change('password', e.target.value)} required className="h-11 rounded-xl pr-11" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</Button></div><p className="text-xs text-muted-foreground">Minimal 8 karakter.</p></div>
+              <div className="space-y-1.5"><Label htmlFor="sales-signup-password">Kata sandi</Label><div className="relative"><Input id="sales-signup-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={form.password} onChange={(e) => change('password', e.target.value)} required className="h-11 rounded-xl pr-11" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</Button></div><p className="text-xs text-muted-foreground">Minimal 8 karakter.</p></div>
               <div className="space-y-1.5"><Label htmlFor="sales-signup-confirmation">Ulangi kata sandi</Label><Input id="sales-signup-confirmation" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={form.confirmation} onChange={(e) => change('confirmation', e.target.value)} required className="h-11 rounded-xl" /></div>
               <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden"><label htmlFor="sales-website">Website</label><input id="sales-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => change('website', e.target.value)} /></div>
               <div className="flex items-start gap-2.5"><input id="sales-accept-terms" type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-1 size-4 shrink-0 accent-primary" required /><label htmlFor="sales-accept-terms" className="text-sm leading-relaxed text-muted-foreground">Saya telah membaca dan menyetujui <button type="button" onClick={(e) => { e.preventDefault(); setTermsOpen(true) }} className="font-semibold text-primary underline underline-offset-2">syarat & ketentuan program mitra sales</button>.</label></div>
               {CAPTCHA_ENABLED && <Turnstile ref={captchaRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken('')} onError={() => setCaptchaToken('')} options={{ size: 'flexible' }} />}
               <Button type="submit" disabled={loading || !canRegister || !accepted || !captchaToken} className="h-12 w-full rounded-xl text-base font-semibold">{loading ? 'Mendaftarkan akun…' : capacity && !capacity.registration_open ? 'Kuota sudah penuh' : 'Daftar & buka materi jualan'}<ArrowRight size={18} /></Button>
             </Form>
-            <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0" /><p>Kode referral langsung aktif setelah mendaftar. Untuk pencairan komisi, lengkapi rekening bank atas nama Anda bersama tim. Kode dilarang dipakai untuk toko sendiri atau rekening pinjaman.</p></div>
-            <div className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">Perlu tanya sebelum daftar? <a href={whatsappContactUrlWith('Halo Loka Kasir, saya ingin bertanya tentang pendaftaran mitra sales.')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><MessageCircle size={14} />Hubungi tim Loka Kasir</a></div>
+            <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck size={16} className="mt-0.5 shrink-0" /><p>Kode referral langsung aktif setelah mendaftar. Untuk pencairan komisi, lengkapi rekening bank atas nama Anda bersama tim. Kode dilarang dipakai untuk toko sendiri atau rekening pinjaman.</p></div>
+            <div className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">Perlu tanya sebelum daftar? <a href={whatsappContactUrlWith('Halo Loka Kasir, saya ingin bertanya tentang pendaftaran mitra sales.')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><MessageCircle size={16} />Hubungi tim Loka Kasir</a></div>
           </>}
         </section>
       </main>

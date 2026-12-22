@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, Spinner, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import { productGlyph } from './publicGlyph'
 import QRCode from 'qrcode'
@@ -492,7 +492,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
   }
 
   if (additionSent) {
-    return <div className="min-h-screen bg-gray-50 flex items-center justify-center px-5"><div className="max-w-md w-full rounded-3xl bg-white p-6 text-center shadow-sm"><Loka.CheckCircle className="mx-auto text-green-600 mb-4" size={48}/><h1 className="text-lg font-semibold">{t('ocAddSent')}</h1><p className="mt-3 text-sm text-gray-600">{t('ocAddPending', { bill })}</p><a className="mt-6 block rounded-xl bg-blue-600 p-3 text-white font-semibold" href={`/cek/${encodeURIComponent(token)}?bill=${encodeURIComponent(bill)}`}>{t('ocAddBack')}</a></div></div>
+    return <div className="min-h-screen bg-gray-50 flex items-center justify-center px-5"><div className="max-w-md w-full rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-gray-200/70"><Loka.CheckCircle className="mx-auto text-green-700 mb-4" size={48}/><h1 className="text-lg font-semibold">{t('ocAddSent')}</h1><p className="mt-3 text-sm text-gray-600">{t('ocAddPending', { bill })}</p><a className="mt-6 block rounded-xl bg-blue-600 p-3 text-white font-semibold" href={`/cek/${encodeURIComponent(token)}?bill=${encodeURIComponent(bill)}`}>{t('ocAddBack')}</a></div></div>
   }
   if (placedOrderId && !addition) {
     return (
@@ -510,10 +510,12 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
 
   if (isLoading) return <MenuSkeleton />
   if (isError || !menu) {
+    // "Terjadi kesalahan" tidak menambah apa pun pada judulnya; hanya alasan
+    // khusus dari server yang ditampilkan.
+    const reason = getErrorMessage(error)
+    const errorBody = reason === t('errorGeneric') ? undefined : reason
     return (
-      <StatusShell tone="neutral" icon={<Loka.Qr size={38} />} title={t('menuUnavailable')}>
-        <p className="text-center text-sm text-gray-500">{getErrorMessage(error)}</p>
-      </StatusShell>
+      <PublicNotice icon={Loka.Qr} title={t('menuUnavailable')} body={errorBody} />
     )
   }
 
@@ -569,17 +571,18 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
         <div className="max-w-2xl mx-auto px-4">
           <div className="bg-white rounded-2xl shadow-lg shadow-black/5 ring-1 ring-gray-200/70 p-1.5">
             <div className="relative">
-              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Loka.Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('menuSearchPlaceholder')}
+                aria-label={t('menuSearchPlaceholder')}
                 type="search"
                 className="w-full pl-9 pr-9 py-2 text-sm bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
               />
               {search && (
                 <button onClick={() => setSearch('')} aria-label={t('actionClose')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400">
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500">
                   <Loka.X size={14} />
                 </button>
               )}
@@ -642,7 +645,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
         {perks && perks.count > 0 && !q && <MemberPerksCard perks={perks} />}
         {categories.length > 0 && sections.length === 0 && (
           <div className="text-center py-16">
-            <Loka.Search size={28} className="mx-auto text-gray-300 mb-2" />
+            <Loka.Search size={32} className="mx-auto text-gray-300 mb-2" />
             <p className="text-sm text-gray-500">{t('menuNoMatch')}</p>
           </div>
         )}
@@ -671,7 +674,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                         <img data-thumb src={p.image} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover bg-gray-100" />
                       ) : (
                         <div data-thumb className="w-16 h-16 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                          <Glyph size={30} />
+                          <Glyph size={32} />
                         </div>
                       )}
                     </m.button>
@@ -680,20 +683,20 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                         <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{p.name}</p>
                         {p.description && <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{p.description}</p>}
                         {!p.sold_out && left != null && left <= 10 && (
-                          <p className="text-[11px] font-medium text-amber-600 mt-0.5">{t('menuStockLeft', { n: left })}</p>
+                          <p className="text-xs font-medium text-amber-700 mt-0.5">{t('menuStockLeft', { n: left })}</p>
                         )}
                       </button>
                       <div className="mt-auto pt-1 flex items-center justify-between gap-2">
                         <p className={`text-sm font-semibold text-gray-900 ${p.sold_out ? 'opacity-50' : ''}`}>
                           {p.price_from_extras ? t('menuPriceFromExtras') : formatCurrency(productPrice(p))}
-                          {p.has_variant && <span className="text-[11px] text-gray-500 font-normal"> {t('menuPickVariant')}</span>}
+                          {p.has_variant && <span className="text-xs text-gray-500 font-normal"> {t('menuPickVariant')}</span>}
                           {!p.has_variant && !p.price_from_extras && memberPriceBelow(p.member_price, productPrice(p)) != null && (
-                            <span className="block text-[11px] font-medium text-blue-600">
+                            <span className="block text-xs font-medium text-blue-600">
                               {t('menuMemberPrice', { price: formatCurrency(p.member_price!) })}
                             </span>
                           )}
                           {!p.has_variant && p.price_tiers && p.price_tiers.length > 0 && (
-                            <span className="block text-[11px] font-medium text-emerald-600">
+                            <span className="block text-xs font-medium text-emerald-700">
                               {t('menuWholesaleFrom', { qty: p.price_tiers[0].min_qty, price: formatCurrency(p.price_tiers[0].price) })}
                             </span>
                           )}
@@ -765,7 +768,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
             >
               <span ref={cartIconRef} className="relative w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
                 <m.span ref={bumpScope} className="flex"><Loka.Cart size={20} accent="#fff" accentOpacity={0.3} /></m.span>
-                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-white text-blue-700 text-[11px] font-semibold flex items-center justify-center shadow">
+                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-white text-blue-700 text-xs font-semibold flex items-center justify-center shadow">
                   <PopNumber value={totalQty + (rentalInCart ? 1 : 0)} />
                 </span>
               </span>
@@ -899,14 +902,14 @@ function MyOrdersSheet({ orders, onOpen, onClose }: {
                     {new Date(o.createdAt).toLocaleString(activeMoney().intlLocale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
-                <span className={`shrink-0 text-[11px] font-semibold rounded-full px-2.5 py-1 ${badgeClasses[badge.tone]}`}>
+                <span className={`shrink-0 text-xs font-semibold rounded-full px-2.5 py-1 ${badgeClasses[badge.tone]}`}>
                   {badge.label}
                 </span>
               </div>
               {items.length > 0 && (
                 <p className="text-sm text-gray-700 mt-2 line-clamp-2">
                   {items.slice(0, 3).map((it) => titleCase(it)).join(', ')}
-                  {items.length > 3 && <span className="text-gray-400"> {t('menuHistoryMore', { n: items.length - 3 })}</span>}
+                  {items.length > 3 && <span className="text-gray-500"> {t('menuHistoryMore', { n: items.length - 3 })}</span>}
                 </p>
               )}
               <div className="flex items-center justify-between mt-2 pt-2 border-t border-dashed border-gray-200">
@@ -917,7 +920,7 @@ function MyOrdersSheet({ orders, onOpen, onClose }: {
           )
         })}
       </div>
-      <p className="text-[11px] text-gray-500 text-center mt-4">{t('menuMyOrdersHint')}</p>
+      <p className="text-xs text-gray-500 text-center mt-4">{t('menuMyOrdersHint')}</p>
     </Sheet>
   )
 }
@@ -1115,7 +1118,7 @@ function OptionRow({ selected, label, price, hint, onClick, round = false, disab
       <span className="flex-1 text-sm font-medium text-gray-900">{label}</span>
       <span className="text-right">
         <span className="block text-sm font-semibold text-gray-700">{price}</span>
-        {hint && <span className="block text-[11px] font-medium text-blue-600">{hint}</span>}
+        {hint && <span className="block text-xs font-medium text-blue-600">{hint}</span>}
       </span>
     </m.button>
   )
@@ -1226,8 +1229,8 @@ function CartSheet({
             <AnimatedCurrency value={totalPrice + (rental?.estimate ?? 0)} className="text-lg font-semibold text-gray-900 tabular-nums" />
           </div>
           {chargesNote && (
-            <p className="-mt-2 mb-3 flex items-start gap-1.5 text-[11px] leading-snug text-gray-500">
-              <Loka.Info size={13} accentOpacity={0} className="shrink-0 mt-px text-gray-400" />
+            <p className="-mt-2 mb-3 flex items-start gap-1.5 text-xs leading-snug text-gray-500">
+              <Loka.Info size={14} accentOpacity={0} className="shrink-0 mt-px text-gray-500" />
               {chargesNote}
             </p>
           )}
@@ -1242,7 +1245,7 @@ function CartSheet({
             whileTap={{ scale: 0.97 }}
             className="w-full bg-blue-600 text-white font-semibold rounded-2xl py-3.5 disabled:opacity-60 active:bg-blue-700"
           >
-            {submitting ? 'Mengirim...' : t(additionBill ? 'ocAddSend' : 'menuSendOrder')}
+            {submitting ? t('menuSendingOrder') : t(additionBill ? 'ocAddSend' : 'menuSendOrder')}
           </m.button>
           <p className="text-xs text-gray-500 text-center mt-2">{payNote}</p>
         </>
@@ -1258,7 +1261,7 @@ function CartSheet({
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-900 truncate">{rental.title}</p>
             <p className="text-xs text-gray-600 truncate">{rental.rate}</p>
-            <p className="text-[11px] font-medium text-blue-700">{t(rentalPay === 'now' || rentalPay === 'deposit' ? 'rentalCartPaidStartHint' : 'rentalInCartHint')}</p>
+            <p className="text-xs font-medium text-blue-700">{t(rentalPay === 'now' || rentalPay === 'deposit' ? 'rentalCartPaidStartHint' : 'rentalInCartHint')}</p>
           </div>
           {rental.estimate != null && (
             <span className="text-sm font-semibold text-gray-900 tabular-nums">{formatCurrency(rental.estimate)}</span>
@@ -1343,18 +1346,18 @@ function CartSheet({
                 <p className="text-sm font-medium text-gray-900 line-clamp-2">{l.name}</p>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {lineUsesMemberPrice(l, isMember) && (
-                    <span className="mr-1 text-gray-400 line-through tabular-nums">{formatCurrency(lineTotal(l))}</span>
+                    <span className="mr-1 text-gray-500 line-through tabular-nums">{formatCurrency(lineTotal(l))}</span>
                   )}
                   <AnimatedCurrency value={lineTotal(l, isMember)} className="tabular-nums" />
                   {lineUsesMemberPrice(l, isMember)
                     ? <span className="ml-1 text-blue-600 font-medium">· {t('menuMemberApplied')}</span>
-                    : lineUnitPrice(l) < l.unitPrice && <span className="ml-1 text-emerald-600 font-medium">· {t('menuWholesaleApplied')}</span>}
+                    : lineUnitPrice(l) < l.unitPrice && <span className="ml-1 text-emerald-700 font-medium">· {t('menuWholesaleApplied')}</span>}
                 </p>
               </div>
               <div className="flex items-center gap-1 bg-gray-100 rounded-full p-0.5">
-                <m.button onClick={() => onChangeQty(l.key, -1)} whileTap={{ scale: 0.85 }} aria-label="-" className="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center"><Loka.Minus size={13} /></m.button>
+                <m.button onClick={() => onChangeQty(l.key, -1)} whileTap={{ scale: 0.85 }} aria-label="-" className="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center"><Loka.Minus size={14} /></m.button>
                 <PopNumber value={l.qty} className="min-w-6 text-center text-sm font-semibold" />
-                <m.button onClick={() => onChangeQty(l.key, 1)} whileTap={{ scale: 0.85 }} aria-label="+" className="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center"><Loka.Plus size={13} /></m.button>
+                <m.button onClick={() => onChangeQty(l.key, 1)} whileTap={{ scale: 0.85 }} aria-label="+" className="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center"><Loka.Plus size={14} /></m.button>
               </div>
             </m.div>
           ))}
@@ -1445,6 +1448,7 @@ function CartSheet({
             value={customerName}
             onChange={(e) => onName(e.target.value)}
             placeholder={t('menuCustomerName')}
+            aria-label={t('menuCustomerName')}
             maxLength={60}
             autoComplete="name"
             className={inputCls}
@@ -1453,6 +1457,7 @@ function CartSheet({
             value={customerPhone}
             onChange={(e) => onPhone(e.target.value)}
             placeholder={t('menuCustomerPhone')}
+            aria-label={t('menuCustomerPhone')}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -1487,6 +1492,7 @@ function CartSheet({
       <div className="mb-1">
         <p className="text-xs font-semibold text-gray-500 mb-2">{t('menuSectionNote')}</p>
         <textarea
+          aria-label={t('menuSectionNote')}
           value={notes}
           onChange={(e) => onNotes(e.target.value)}
           placeholder={t('menuNoteExample')}
@@ -1575,14 +1581,14 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
 
   if (noShow) {
     return (
-      <StatusShell tone="danger" icon={<Loka.XCircle size={38} />} title={t('menuOrderNoShow')} subtitle={where}>
+      <StatusShell tone="danger" icon={<Loka.XCircle size={40} />} title={t('menuOrderNoShow')} subtitle={where}>
         {again}
       </StatusShell>
     )
   }
   if (unconfirmed) {
     return (
-      <StatusShell tone="warning" icon={<Loka.Clock size={38} />} title={t('menuOrderUnconfirmed')} subtitle={where}>
+      <StatusShell tone="warning" icon={<Loka.Clock size={40} />} title={t('menuOrderUnconfirmed')} subtitle={where}>
         {again}
       </StatusShell>
     )
@@ -1590,14 +1596,14 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
 
   if (merged) {
     return (
-      <StatusShell tone="success" icon={<Loka.CheckCircle size={38} />} title={t('menuOrderMerged')} subtitle={where}>
+      <StatusShell tone="success" icon={<Loka.CheckCircle size={40} />} title={t('menuOrderMerged')} subtitle={where}>
         {again}
       </StatusShell>
     )
   }
   if (expired) {
     return (
-      <StatusShell tone="warning" icon={<Loka.Clock size={38} />} title={t('menuPickupExpired')} subtitle={where}>
+      <StatusShell tone="warning" icon={<Loka.Clock size={40} />} title={t('menuPickupExpired')} subtitle={where}>
         {again}
       </StatusShell>
     )
@@ -1608,7 +1614,7 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
   if (mustPayFirst && !paid && !claimed && !closed) {
     if (depositMode && menu?.deposit_pay) {
       return (
-        <StatusShell tone="neutral" icon={<Loka.Wallet size={38} />} title={t('depositPayButton')} subtitle={where}>
+        <StatusShell tone="neutral" icon={<Loka.Wallet size={40} />} title={t('depositPayButton')} subtitle={where}>
           {/* final_price di sini masih memuat selisih nominal unik QRIS yang
               baru dibuka; server mengembalikannya sebelum memotong saldo.
               Jangan tampilkan/cek batas dengan angka itu — Rp8.000 tampil
@@ -1625,7 +1631,7 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
 
   if (rejected) {
     return (
-      <StatusShell tone="danger" icon={<Loka.XCircle size={38} />} title={t('menuOrderRejected')} subtitle={where}>
+      <StatusShell tone="danger" icon={<Loka.XCircle size={40} />} title={t('menuOrderRejected')} subtitle={where}>
         {again}
       </StatusShell>
     )
@@ -1658,13 +1664,13 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
   return (
     <StatusShell
       tone={status.tone}
-      icon={status.tone === 'warning' ? <Loka.Clock size={38} /> : <Loka.CheckCircle size={38} />}
+      icon={status.tone === 'warning' ? <Loka.Clock size={40} /> : <Loka.CheckCircle size={40} />}
       title={paid ? t('menuThanksPaid') : t('menuOrderSent')}
       subtitle={where}
     >
       {orderCode && (
         <div className="bg-white rounded-2xl ring-1 ring-gray-200/70 py-3 px-4 text-center">
-          <p className="text-[11px] text-gray-500">{isPickupOrder ? t('menuPickupShowCode') : t('menuOrderNumber')}</p>
+          <p className="text-xs text-gray-500">{isPickupOrder ? t('menuPickupShowCode') : t('menuOrderNumber')}</p>
           <p className="text-2xl font-semibold text-gray-900 tracking-wide mt-0.5">{orderCode}</p>
           {order?.final_price ? <p className="text-xs text-gray-500 mt-0.5">{formatCurrency(order.final_price)}{paid ? ` · ${t('menuPaidShort')}` : ''}</p> : null}
         </div>
@@ -1789,7 +1795,7 @@ export function PickupPay({ orderId, orderCode, onBack, onUseDeposit }: {
 
   if (!bill) {
     return billQuery.isError ? (
-      <StatusShell tone="warning" icon={<Loka.Clock size={38} />} title={getErrorMessage(billQuery.error)}>
+      <StatusShell tone="warning" icon={<Loka.Clock size={40} />} title={getErrorMessage(billQuery.error)}>
         {onUseDeposit && (
           <button onClick={onUseDeposit} className="w-full rounded-2xl py-3 text-sm font-semibold bg-emerald-600 text-white flex items-center justify-center gap-2">
             <Loka.Wallet size={16} /> {t('depositPayButton')}
@@ -1801,11 +1807,7 @@ export function PickupPay({ orderId, orderCode, onBack, onUseDeposit }: {
           </button>
         )}
       </StatusShell>
-    ) : (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    ) : <PublicLoading />
   }
 
   const left = Math.max(0, Math.floor((new Date(bill.expires_at).getTime() - now) / 1000))
@@ -1832,7 +1834,7 @@ export function PickupPay({ orderId, orderCode, onBack, onUseDeposit }: {
               <img src={bill.qris_image_url} alt="QRIS" className="w-full max-w-[250px] mx-auto rounded-xl" />
             ) : (
               <div className="w-full max-w-[250px] mx-auto aspect-square rounded-xl bg-gray-50 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+                <Spinner />
               </div>
             )}
           </div>
@@ -1889,10 +1891,10 @@ const toneClasses: Record<Tone, string> = {
 
 // Tile ikon status: bidang lembut + cincin halo, ikon Loka beraksen di dalamnya.
 const toneIcon: Record<Tone, string> = {
-  success: 'bg-emerald-50 text-emerald-600 ring-emerald-100/70',
-  warning: 'bg-amber-50 text-amber-600 ring-amber-100/70',
-  danger: 'bg-red-50 text-red-600 ring-red-100/70',
-  neutral: 'bg-blue-50 text-blue-600 ring-blue-100/70',
+  success: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
+  warning: 'bg-amber-50 text-amber-600 ring-amber-100',
+  danger: 'bg-red-50 text-red-600 ring-red-100',
+  neutral: 'bg-blue-50 text-blue-600 ring-blue-100',
 }
 
 /** Kerangka layar status: ikon berwarna, judul, keterangan, lalu isi. */
@@ -1911,7 +1913,7 @@ function StatusShell({ tone, icon, title, subtitle, children }: {
       <m.div className="w-full max-w-sm" initial={ready ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} transition={springSheet}>
         <div className="text-center mb-5">
           {/* Ikon status mengembang masuk; warnanya berganti halus saat status berubah. */}
-          <PopIn className={`w-20 h-20 rounded-[28px] ring-8 mx-auto flex items-center justify-center transition-colors duration-300 ${toneIcon[tone]}`}>
+          <PopIn className={`w-20 h-20 rounded-3xl ring-1 mx-auto flex items-center justify-center transition-colors duration-300 ${toneIcon[tone]}`}>
             <AnimatePresence mode="wait" initial={false}>
               <m.span key={tone} className="flex" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={springSnappy}>
                 {icon}
@@ -1955,9 +1957,9 @@ function Stepper({ steps }: { steps: { label: string; done: boolean }[] }) {
                 initial={false}
                 animate={s.done ? { scale: [1, 1.25, 1] } : { scale: 1 }}
                 transition={{ duration: 0.35 }}
-                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold transition-colors duration-300 ${s.done ? 'bg-blue-600 text-white' : active ? 'bg-white text-blue-600 ring-2 ring-blue-600' : 'bg-gray-100 text-gray-400'}`}
+                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold transition-colors duration-300 ${s.done ? 'bg-blue-600 text-white' : active ? 'bg-white text-blue-600 ring-2 ring-blue-600' : 'bg-gray-100 text-gray-500'}`}
               >
-                {s.done ? <Loka.Check size={13} strokeWidth={3} /> : i + 1}
+                {s.done ? <Loka.Check size={14} strokeWidth={3} /> : i + 1}
                 {active && (
                   // Langkah yang sedang berjalan berdenyut pelan.
                   <m.span
@@ -1968,7 +1970,7 @@ function Stepper({ steps }: { steps: { label: string; done: boolean }[] }) {
                   />
                 )}
               </m.span>
-              <span className={`text-[11px] mt-1.5 text-center leading-tight ${s.done || active ? 'text-gray-900 font-semibold' : 'text-gray-400'}`}>{s.label}</span>
+              <span className={`text-[11px] mt-1.5 text-center leading-tight ${s.done || active ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>{s.label}</span>
             </div>
           )
         })}
@@ -2047,10 +2049,10 @@ function Sheet({ title, onClose, children, footer }: {
           <div className="pt-2.5 pb-1 flex justify-center"><span className="w-10 h-1 rounded-full bg-gray-200" /></div>
           <div className="flex items-center justify-between px-5 pb-3">
             <h3 className="text-base font-semibold text-gray-900 line-clamp-1">{title}</h3>
-            <m.button onClick={onClose} whileTap={{ scale: 0.9 }} aria-label="Tutup" className="w-11 h-11 shrink-0 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center"><Loka.X size={16} /></m.button>
+            <m.button onClick={onClose} whileTap={{ scale: 0.9 }} aria-label={t('actionClose')} className="w-11 h-11 shrink-0 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center"><Loka.X size={16} /></m.button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 pb-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">{children}</div>
         {footer && (
           <div className="border-t border-gray-100 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
         )}

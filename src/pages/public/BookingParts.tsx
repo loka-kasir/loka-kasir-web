@@ -69,8 +69,8 @@ export function SlotPicker({ options, selected, onSelect }: {
             return (
               <div key={o.minute} aria-disabled
                 className="px-2 py-1.5 rounded-xl bg-gray-100 text-center">
-                <span className="block text-sm font-semibold text-gray-400 line-through">{hhmm(o.minute)}</span>
-                <span className="block text-[11px] font-medium text-gray-400 leading-tight">{t('pbLegendTaken')}</span>
+                <span className="block text-sm font-semibold text-gray-600 line-through">{hhmm(o.minute)}</span>
+                <span className="block text-xs font-medium text-gray-600 leading-tight">{t('pbLegendTaken')}</span>
               </div>
             )
           }
@@ -138,7 +138,7 @@ export function DayScheduleGrid({ courts, grid, isStart, selected, onPick }: {
                 )
               } else if (state === 'taken') {
                 body = (
-                  <div className={`${cell} bg-gray-200 flex items-center justify-center text-[11px] font-medium text-gray-500`}>
+                  <div className={`${cell} bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-700`}>
                     {t('pbLegendTaken')}
                   </div>
                 )

@@ -45,16 +45,19 @@ export default function AuthShowcase({ title, body, note, footer }: AuthShowcase
     <div className="relative hidden h-full shrink-0 flex-col overflow-hidden bg-blue-600 p-12 lg:flex lg:w-1/2">
       <img src="/logo.svg" alt="Loka Kasir" className="h-9 w-auto self-start brightness-0 invert" />
 
-      <div className="mt-[12vh] max-w-md">
+      <div className="mt-[min(12vh,7rem)] max-w-md shrink-0">
         <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-balance text-white xl:text-[2.75rem]">{title}</h1>
         <p className="mt-4 text-base leading-relaxed text-pretty text-white/85">{body}</p>
         {note && <p className="mt-6 text-sm font-medium text-white">{note}</p>}
       </div>
 
-      <p className="mt-auto max-w-[15rem] text-xs text-pretty text-white/85">{footer}</p>
+      <p className="absolute bottom-12 left-12 max-w-[7.5rem] text-xs text-pretty text-white/85 xl:max-w-[15rem]">{footer}</p>
 
-      {/* Struk: hanya hiasan, isinya contoh — disembunyikan dari pembaca layar. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 right-10 w-[284px] rotate-[-2deg] drop-shadow-[0_18px_28px_rgba(7,20,64,0.35)] xl:right-14 xl:w-[300px]">
+      {/* Struk: hanya hiasan, isinya contoh — disembunyikan dari pembaca layar.
+          Menempati sisa tinggi di bawah teks: di layar pendek ia terpotong tepi
+          bawah panel, tidak pernah naik menimpa kalimat di atasnya. */}
+      <div aria-hidden="true" className="pointer-events-none -mb-12 mt-10 flex min-h-0 flex-1 flex-col items-end xl:-mr-2">
+      <div className="-mb-10 mt-auto w-[284px] shrink-0 rotate-[-2deg] drop-shadow-[0_18px_28px_rgba(7,20,64,0.35)] xl:w-[300px]">
         <div style={tornEdge} />
         <div className="px-6 pb-16 pt-4 receipt-mono text-[13px] leading-5 text-[#1F2430]" style={{ background: PAPER }}>
           <p className="text-center text-sm font-semibold">Warung Kopi Senja</p>
@@ -78,6 +81,7 @@ export default function AuthShowcase({ title, body, note, footer }: AuthShowcase
           <div className="my-3 border-t border-dashed border-[#1F2430]/25" />
           <p className="text-center text-[11px] text-[#1F2430]/60">{t('authReceiptThanks')}</p>
         </div>
+      </div>
       </div>
     </div>
   )

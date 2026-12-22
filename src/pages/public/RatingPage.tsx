@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, IconTile, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, IconTile, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import type { PublicRatingInfo } from '@/api/public'
 import { getPublicRating, submitPublicRating } from '@/api/public'
@@ -53,14 +53,10 @@ export default function RatingPage() {
   const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/70'
 
   if (info.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (info.isError || !info.data) {
-    return shell(<p className="pt-24 text-center text-sm text-gray-600">{t('rtgInvalid')}</p>)
+    return <PublicNotice icon={Loka.ChatStar} title={t('rtgInvalid')} />
   }
   const d = info.data
 
@@ -88,8 +84,8 @@ export default function RatingPage() {
             <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n}`}
               onClick={() => setRating(n)} className="p-1">
               {n <= rating
-                ? <Loka.StarFilled size={38} className="text-amber-400" />
-                : <Loka.Star size={38} className="text-gray-300" />}
+                ? <Loka.StarFilled size={40} className="text-amber-400" />
+                : <Loka.Star size={40} className="text-gray-300" />}
             </button>
           ))}
         </div>
@@ -106,9 +102,9 @@ export default function RatingPage() {
               <p className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
                 <Loka.ChatHeart size={16} className="text-blue-600" /> {t('rtgContactTitle')}
               </p>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('rtgName')} maxLength={120}
+              <input value={name} onChange={(e) => setName(e.target.value)} aria-label={t('rtgName')} autoComplete="name" placeholder={t('rtgName')} maxLength={120}
                 className="w-full rounded-xl bg-white border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('rtgPhone')} inputMode="tel" maxLength={20}
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} aria-label={t('rtgPhone')} autoComplete="tel" placeholder={t('rtgPhone')} inputMode="tel" maxLength={20}
                 className="w-full rounded-xl bg-white border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <label className="flex items-start gap-2 text-xs text-gray-600">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />

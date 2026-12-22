@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice, Spinner } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import {
   createPublicBooking,
@@ -92,20 +92,11 @@ export default function PublicBookingPage() {
   })
 
   if (query.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (!info) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.Calendar size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{t('pbInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.Calendar} title={t('pbInvalid')} />
     )
   }
 
@@ -178,7 +169,7 @@ export default function PublicBookingPage() {
     `px-3 py-2 rounded-xl text-sm font-semibold ring-1 transition ${
       active ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-gray-800 ring-gray-200 hover:ring-blue-300'}`
   const tab = (active: boolean) =>
-    `flex-1 py-2 rounded-lg text-xs font-semibold transition ${active ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}`
+    `flex-1 py-2 rounded-lg text-xs font-semibold transition ${active ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'}`
 
   return (
     <div className="min-h-screen bg-gray-50 pb-10">
@@ -206,7 +197,7 @@ export default function PublicBookingPage() {
                 onClick={() => { setCourtId(c.id); setStart(null) }}>
                 <span className="block">{c.name}</span>
                 {c.hourly_rate > 0 && (
-                  <span className="block text-[11px] font-normal opacity-80">
+                  <span className="block text-[11px] font-normal opacity-90">
                     {t('pbRate', { price: formatCurrency(c.hourly_rate) })}
                   </span>
                 )}
@@ -239,7 +230,7 @@ export default function PublicBookingPage() {
               </div>
             )}
             {query.isFetching ? (
-              <div className="w-6 h-6 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+              <Spinner size="sm" />
             ) : view === 'grid' && grid && info.courts.length > 1 ? (
               <DayScheduleGrid
                 courts={info.courts}

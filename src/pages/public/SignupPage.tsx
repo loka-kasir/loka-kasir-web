@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, IconTile, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, IconTile, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import {
   claimSignupRenewal, claimSignupTransfer, getSignupInfo, getSignupRenewal, submitSignup,
@@ -40,20 +40,11 @@ export default function SignupPage() {
   })
 
   if (info.isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (info.isError || !info.data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.MemberCard size={30} accentOpacity={0} />
-        </div>
-        <p className="text-sm text-gray-600">{t('signupInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.MemberCard} title={t('signupInvalid')} />
     )
   }
   return <SignupContent token={token} info={info.data} />
@@ -74,7 +65,6 @@ function waNumber(raw: string | null | undefined): string | null {
   return n.length >= 11 && n.length <= 15 ? n : null
 }
 
-/** Foto paket, atau ikon kartu member di atas gradasi bila tanpa foto. */
 /** Foto coach (persegi) agar orang tua mengenali coach-nya; inisial nama bila
  * pemilik belum memasang foto. */
 function CoachPhoto({ coach }: { coach: { name: string; photo_url?: string | null } }) {
@@ -91,6 +81,7 @@ function CoachPhoto({ coach }: { coach: { name: string; photo_url?: string | nul
   )
 }
 
+/** Foto paket, atau ikon kartu member di bidang biru muda bila tanpa foto. */
 function PlanImage({ plan, className, icon }: { plan: { image_url?: string | null }; className: string; icon: number }) {
   return plan.image_url
     ? <img src={plan.image_url} alt="" loading="lazy" className={`${className} object-cover bg-gray-100`} />
@@ -158,7 +149,7 @@ function SignupSteps({ at }: { at: 1 | 2 | 3 | 4 | 5 }) {
           <li key={label} data-step-state={done ? 'done' : active ? 'active' : 'todo'}
             className="flex-1 min-w-0 flex flex-col items-center gap-1 text-center">
             <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
-              done ? 'bg-green-600 text-white' : active ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-gray-100 text-gray-400'}`}>
+              done ? 'bg-green-700 text-white' : active ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-gray-100 text-gray-600'}`}>
               {done ? <Loka.Check size={14} /> : n === 4 ? <Loka.Whatsapp size={14} /> : n}
             </span>
             <span className={`text-[11px] leading-tight ${active ? 'font-semibold text-gray-900' : done ? 'text-green-700' : 'text-gray-500'}`}>
@@ -175,7 +166,7 @@ function WaButton({ href, label, primary }: { href: string; label: string; prima
   return (
     <a href={href} target="_blank" rel="noopener noreferrer"
       className={primary
-        ? 'w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-600 text-white text-sm font-semibold'
+        ? 'w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-700 text-white text-sm font-semibold text-balance active:bg-green-800'
         : 'w-full flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-green-700'}>
       <Loka.Whatsapp size={primary ? 18 : 14} />
       {label}
@@ -254,9 +245,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
         {header}
         <div className="relative max-w-md mx-auto px-4 -mt-5 space-y-4">
           <div className={`${card} space-y-3 text-center`}>
-            <div className="mx-auto w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
-              <Loka.CheckCircle size={26} />
-            </div>
+            <div className="flex justify-center"><IconTile icon={Loka.CheckCircle} tone="emerald" /></div>
             <h1 className="text-base font-semibold text-gray-900">{t('signupDone')}</h1>
             {res.renewal ? (
               <SignupPayment memberToken={res.member_token} initial={res.renewal} wa={waCtx} />
@@ -385,10 +374,10 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
             <h2 className="text-sm font-semibold text-gray-900 mb-3">{t('signupPlanChosen')}</h2>
             <div className="flex items-start gap-3">
               <button type="button" onClick={() => setDetailId(chosen.id)} className="flex-1 min-w-0 flex gap-3 text-left">
-                <PlanImage plan={chosen} className="shrink-0 w-16 h-16 rounded-xl" icon={30} />
+                <PlanImage plan={chosen} className="shrink-0 w-16 h-16 rounded-xl" icon={32} />
                 <span className="min-w-0 flex flex-col">
                   <span className="text-sm font-semibold text-gray-900 leading-snug">{titleCase(chosen.name)}</span>
-                  <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(chosen)}</span>
+                  <span className="text-xs text-gray-500 mt-0.5">{planMeta(chosen)}</span>
                   <span className="mt-1 text-sm font-semibold text-blue-700 tabular-nums">{formatMoney(chosen.price)}</span>
                 </span>
               </button>
@@ -403,17 +392,17 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
             <h2 className="text-sm font-semibold text-gray-900">{t('signupPlans')}</h2>
             <p className="text-xs text-gray-500 mt-0.5 mb-3">{t('signupPlansHint')}</p>
             {/* Katalog petak dua kolom seperti etalase produk; ketuk untuk
-                membuka detailnya. Paket tanpa foto memakai ikon di atas
-                gradasi, bukan kotak kosong. */}
+                membuka detailnya. Paket tanpa foto memakai ikon di
+                bidang biru muda, bukan kotak kosong. */}
             <ul className="grid grid-cols-2 gap-3">
               {info.plans.map((p) => (
                 <li key={p.id}>
                   <button type="button" data-plan-card={p.id} onClick={() => setDetailId(p.id)}
                     className="w-full h-full flex flex-col text-left rounded-2xl bg-white ring-1 ring-gray-200/70 hover:ring-gray-300 overflow-hidden transition">
-                    <PlanImage plan={p} className="w-full aspect-square" icon={36} />
+                    <PlanImage plan={p} className="w-full aspect-square" icon={40} />
                     <span className="flex-1 flex flex-col p-2.5">
                       <span className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{titleCase(p.name)}</span>
-                      <span className="text-[11px] text-gray-500 mt-0.5">{planMeta(p)}</span>
+                      <span className="text-xs text-gray-500 mt-0.5">{planMeta(p)}</span>
                       <span className="mt-auto pt-1.5 text-sm font-semibold text-blue-700 tabular-nums">{formatMoney(p.price)}</span>
                     </span>
                   </button>
@@ -437,7 +426,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
                         picked ? 'ring-2 ring-blue-600 bg-blue-50 font-semibold text-blue-800' : 'ring-gray-200 text-gray-800'}`}>
                       <CoachPhoto coach={c} />
                       <span className="flex items-center gap-1.5 min-w-0 px-1">
-                        {picked ? <Loka.UserCheck size={16} className="shrink-0" /> : <Loka.User size={16} className="shrink-0 text-gray-400" />}
+                        {picked ? <Loka.UserCheck size={16} className="shrink-0" /> : <Loka.User size={16} className="shrink-0 text-gray-500" />}
                         <span className="min-w-0 truncate">{titleCase(c.name)}</span>
                       </span>
                     </button>
@@ -474,7 +463,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
           {error}
           <button type="button" disabled={signup.isPending}
             onClick={() => { setForm((f) => ({ ...f, product_id: '', coach_id: '' })); signup.mutate(false) }}
-            className="w-full py-1 text-xs font-semibold text-gray-500 underline">
+            className="w-full py-2 text-xs font-semibold text-gray-600 underline">
             {t('signupSkipPlan')}
           </button>
         </div>
@@ -518,13 +507,13 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
                   <IconTile icon={m === 'qris' ? Loka.Qr : Loka.Bank} size="sm" tone={picked ? 'blue' : 'gray'} />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-gray-900">{m === 'qris' ? t('signupPayQris') : t('signupPayTransfer')}</span>
-                    <span className="block text-xs text-gray-500">{m === 'qris' ? t('signupPayQrisHint') : t('signupPayTransferHint')}</span>
+                    <span className="block text-xs text-gray-600">{m === 'qris' ? t('signupPayQrisHint') : t('signupPayTransferHint')}</span>
                   </span>
                 </button>
               )
             })}
           </div>
-          {wa && <p className="text-[11px] text-gray-500 mt-3">{t('signupStepsHint')}</p>}
+          {wa && <p className="text-xs text-gray-500 mt-3">{t('signupStepsHint')}</p>}
         </section>
 
         {error}
@@ -552,7 +541,7 @@ function SignupContent({ token, info }: { token: string; info: SignupInfo }) {
         {body}
         {wa && (
           <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 text-xs text-green-700 font-semibold">
+            className="mx-auto flex w-fit items-center gap-1.5 rounded-full px-3 py-2 text-sm text-green-700 font-semibold active:bg-green-50">
             <Loka.Whatsapp size={14} />{info.phone || `+${wa}`}
           </a>
         )}
@@ -587,7 +576,7 @@ function SignupQrPair({ name, business, cardQr, memberUrl }: {
     <div data-signup-qr={key} className="flex-1 min-w-0 rounded-xl ring-1 ring-gray-200 p-3 text-center bg-white">
       <p className="text-xs font-semibold text-gray-900">{title}</p>
       {src && <img src={src} alt={title} className="mx-auto mt-2 w-full max-w-[9rem] aspect-square" />}
-      <p className="mt-2 text-[11px] leading-snug text-gray-500">{hint}</p>
+      <p className="mt-2 text-xs leading-snug text-gray-500">{hint}</p>
     </div>
   )
   return (
@@ -675,7 +664,7 @@ function SignupPayment({ memberToken, initial, wa }: { memberToken: string; init
             // Dibuka di dalam ketukan supaya tidak dicegat pemblokir pop-up.
             if (paidWa) window.open(paidWa, '_blank', 'noopener,noreferrer')
           }}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold active:bg-blue-700 disabled:opacity-50">
           {paidWa && <Loka.Whatsapp size={18} />}
           {paidWa ? t('signupClaimWa') : t('signupClaim')}
         </button>
@@ -771,7 +760,7 @@ function TransferPayment({ memberToken, transfer, account, wa }: {
           // Dibuka di dalam ketukan supaya tidak dicegat pemblokir pop-up.
           if (paidWa) window.open(paidWa, '_blank', 'noopener,noreferrer')
         }}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-600 text-white text-sm font-semibold disabled:opacity-50">
+        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-700 text-white text-sm font-semibold text-balance active:bg-green-800 disabled:opacity-50">
         {paidWa && <Loka.Whatsapp size={18} />}
         {paidWa ? t('signupTransferClaimWa') : t('signupTransferClaim')}
       </button>

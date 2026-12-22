@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
+import { Spinner } from './PublicChrome'
 import toast from 'react-hot-toast'
 import {
   checkTableMember,
@@ -93,7 +94,7 @@ function RateLine({ product, isMember }: { product: PublicRentalProduct; isMembe
     return (
       <span className="block text-xs">
         <span className="font-semibold text-emerald-700">{member}</span>{' '}
-        <span className="text-gray-400 line-through">{rateLabel(product)}</span>
+        <span className="text-gray-500 line-through">{rateLabel(product)}</span>
       </span>
     )
   }
@@ -528,8 +529,8 @@ function StartForm({ token, rental, tableNumber, rejected, onChanged, onDraft }:
           >
             {canPrepay ? t('rentalAskCashier') : rejected ? t('rentalTryAgain') : t('rentalStart')}
           </button>
-          <p className="text-[11px] text-gray-500 text-center">{canPrepay ? t('rentalPrepayHint') : t('rentalStartHint')}</p>
-          {canDeposit && <p className="text-[11px] text-gray-500 text-center">{t('depositPayRentalHint')}</p>}
+          <p className="text-xs text-gray-500 text-center">{canPrepay ? t('rentalPrepayHint') : t('rentalStartHint')}</p>
+          {canDeposit && <p className="text-xs text-gray-500 text-center">{t('depositPayRentalHint')}</p>}
         </>
       )}
     </div>
@@ -588,7 +589,7 @@ function PendingPayment({ payment, onPay }: { payment: PublicRentalPayment; onPa
           <button onClick={onPay} className="w-full rounded-xl py-2.5 text-sm font-semibold bg-blue-600 text-white active:bg-blue-700">
             {t('rentalPayNow')}
           </button>
-          <p className="text-[11px] text-amber-700/80 text-center">{t('rentalPayUntil', { time: until })}</p>
+          <p className="text-xs text-amber-700/80 text-center">{t('rentalPayUntil', { time: until })}</p>
         </>
       )}
     </div>
@@ -633,7 +634,7 @@ function ExtendForm({ token, rental, onChanged }: {
     return (
       <button onClick={() => setOpen(true)}
         className="w-full rounded-xl py-2.5 text-sm font-semibold bg-white text-blue-700 ring-1 ring-gray-200 active:bg-gray-50 flex items-center justify-center gap-1.5">
-        <Loka.Plus size={15} /> {t('rentalExtend')}
+        <Loka.Plus size={16} /> {t('rentalExtend')}
       </button>
     )
   }
@@ -675,7 +676,7 @@ function ExtendForm({ token, rental, onChanged }: {
       ) : (
         <button onClick={() => setDepositOpen(true)} disabled={extend.isPending}
           className="w-full rounded-xl py-2.5 text-sm font-semibold bg-emerald-600 text-white disabled:opacity-60 flex items-center justify-center gap-1.5">
-          <Loka.Wallet size={15} /> {t('depositPayButton')}
+          <Loka.Wallet size={16} /> {t('depositPayButton')}
         </button>
       ))}
     </div>
@@ -688,7 +689,7 @@ function Waiting({ session }: { session: PublicRentalSession }) {
     : null
   return (
     <div className="flex items-center gap-3 rounded-xl bg-amber-50 px-3 py-3">
-      <div className="w-6 h-6 border-2 border-amber-200 border-t-amber-600 rounded-full animate-spin shrink-0" />
+      <Spinner size="sm" tone="amber" />
       <div>
         <p className="text-sm font-semibold text-amber-800">{t('rentalWaiting')}</p>
         {until && <p className="text-xs text-amber-700/80">{t('rentalWaitingHint', { time: until })}</p>}
@@ -751,7 +752,7 @@ function Running({ token, rental, session, tableNumber, serverNow, onChanged, on
   return (
     <div className="space-y-2.5">
       <div className={`rounded-2xl px-4 py-3.5 ${tone}`}>
-        <p className="text-xs font-semibold opacity-80 flex items-center gap-1"><Loka.Clock size={13} /> {label}</p>
+        <p className="text-xs font-semibold opacity-80 flex items-center gap-1"><Loka.Clock size={14} /> {label}</p>
         <p className="text-4xl font-semibold tabular-nums tracking-tight mt-0.5" aria-live="off">{big}</p>
         {isPackage && !stopped && (
           <p className="text-xs opacity-80 mt-1">
@@ -770,7 +771,7 @@ function Running({ token, rental, session, tableNumber, serverNow, onChanged, on
         <span className="text-gray-500">
           {stopped ? t('rentalCost') : t('rentalCostSoFar')}
           {session.member_price && !session.is_free && (
-            <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">{t('rentalMemberSession')}</span>
+            <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{t('rentalMemberSession')}</span>
           )}
         </span>
         <span className={`font-semibold tabular-nums ${session.is_free ? 'text-emerald-700' : ''}`}>{session.is_free ? t('rentalFreeTodayBadge') : formatCurrency(amount)}</span>
@@ -814,14 +815,14 @@ function RemindMe() {
   if (permission === 'granted') {
     return (
       <p className="flex items-center gap-1.5 text-xs text-gray-500">
-        <Loka.BellRing size={13} className="shrink-0" /> {t('rentalRemindOn')}
+        <Loka.BellRing size={14} className="shrink-0" /> {t('rentalRemindOn')}
       </p>
     )
   }
   return (
     <button onClick={() => void request()}
       className="w-full rounded-xl py-2.5 text-sm font-semibold bg-white text-gray-700 ring-1 ring-gray-200 active:bg-gray-50 flex items-center justify-center gap-1.5">
-      <Loka.BellRing size={15} /> {t('rentalRemindMe')}
+      <Loka.BellRing size={16} /> {t('rentalRemindMe')}
     </button>
   )
 }
@@ -835,14 +836,14 @@ function Orders({ session, serverNow }: { session: PublicRentalSession; serverNo
 
   return (
     <div className="border-t border-gray-100 px-3.5 py-3 space-y-2">
-      <p className="text-xs font-semibold text-gray-900 flex items-center gap-1"><Loka.Receipt size={13} /> {t('rentalOrdersTitle')}</p>
+      <p className="text-xs font-semibold text-gray-900 flex items-center gap-1"><Loka.Receipt size={14} /> {t('rentalOrdersTitle')}</p>
       {session.orders.map((order) => (
         <div key={order.id} className="space-y-1">
           <div className="flex justify-between items-center">
-            <span className="text-[11px] text-gray-500">
+            <span className="text-xs text-gray-500">
               {new Date(order.created_at).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit' })}
             </span>
-            <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${order.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+            <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${order.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
               {order.status === 'pending' ? t('rentalOrderPending') : t('rentalOrderAccepted')}
             </span>
           </div>

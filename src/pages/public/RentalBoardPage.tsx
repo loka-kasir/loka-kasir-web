@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import * as Loka from '@/components/icons/loka'
-import { PublicHeader, HeaderChip, PoweredByLoka } from './PublicChrome'
+import { PublicHeader, HeaderChip, PoweredByLoka, PublicLoading, PublicNotice } from './PublicChrome'
 import { usePublicLocale } from './publicLocale'
 import { getRentalBoard, type PublicRentalBoardUnit, type RentalBoardStatus } from '@/api/public'
 import { t } from '@/lib/i18n'
@@ -64,20 +64,11 @@ export default function RentalBoardPage() {
   const now = useNow() + skew
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-      </div>
-    )
+    return <PublicLoading />
   }
   if (isError || !data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
-          <Loka.Qr size={30} />
-        </div>
-        <p className="text-sm text-gray-600">{t('ubInvalid')}</p>
-      </div>
+      <PublicNotice icon={Loka.Qr} title={t('ubInvalid')} />
     )
   }
 
@@ -110,7 +101,7 @@ export default function RentalBoardPage() {
                 {booking ? t('ubHintBooking') : data.available > 0 ? t('ubHint') : t('ubAllBusy')}
               </p>
             </>}
-          <p className="text-[11px] text-gray-500 pt-1">
+          <p className="text-xs text-gray-500 pt-1">
             {t('ubUpdated', { time: new Date(dataUpdatedAt).toLocaleTimeString(activeMoney().intlLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) })}
           </p>
         </div>
@@ -123,7 +114,7 @@ export default function RentalBoardPage() {
                 <button key={key} type="button" role="tab" aria-selected={active} onClick={() => setFilter(key)}
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold ring-1 transition ${
                     active ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-gray-700 ring-gray-200'}`}>
-                  {t(label)} <span className={active ? 'text-white/80' : 'text-gray-400'}>{counts[key]}</span>
+                  {t(label)} <span className={`tabular-nums ${active ? 'text-white' : 'text-gray-500'}`}>{counts[key]}</span>
                 </button>
               )
             })}
@@ -143,13 +134,13 @@ export default function RentalBoardPage() {
       </div>
 
       {booking && (
-        <div className="fixed inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur border-t border-gray-200">
+        <div className="fixed inset-x-0 bottom-0 z-10 bg-white border-t border-gray-200">
           <div className="max-w-2xl mx-auto px-4 py-3">
             <Link to={`/unit/${token}/booking`}
               className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-blue-600 text-white text-sm font-semibold active:bg-blue-700">
               <Loka.CalendarCheck size={18} /> {t('ubBookCta')}
             </Link>
-            <p className="text-[11px] text-gray-500 text-center mt-1.5">{t('ubBookCtaHint')}</p>
+            <p className="text-xs text-gray-500 text-center mt-1.5">{t('ubBookCtaHint')}</p>
           </div>
         </div>
       )}
@@ -183,13 +174,13 @@ function UnitCard({ unit, now, bookHref }: { unit: PublicRentalBoardUnit; now: n
   const mode = busy ? modeLabel(unit) : null
   return (
     <div className={`rounded-2xl px-3 py-3 flex flex-col ${style.card}`}>
-      <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.badge}`}>{t(style.label)}</span>
+      <span className={`self-start rounded-full px-2 py-0.5 text-xs font-semibold ${style.badge}`}>{t(style.label)}</span>
       {/* Utuh, tidak dipotong: nomor unit sering membawa jenis konsolnya. */}
-      <p className="mt-1.5 text-[15px] font-semibold leading-snug text-gray-900 break-words">{unit.name}</p>
+      <p className="mt-1.5 text-base font-semibold leading-snug text-gray-900 break-words">{unit.name}</p>
       {unit.product && <p className="text-xs text-gray-500 leading-snug break-words mt-0.5">{unit.product}</p>}
       {mode && (
         <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
-          <Loka.Gamepad size={13} className="shrink-0" /> {mode}
+          <Loka.Gamepad size={14} className="shrink-0" /> {mode}
         </p>
       )}
       <UnitTime unit={unit} now={now} />
@@ -199,12 +190,12 @@ function UnitCard({ unit, now, bookHref }: { unit: PublicRentalBoardUnit; now: n
         </p>
       )}
       {unit.status !== 'available' && unit.next_booking_at && (
-        <p className="mt-1 text-[11px] text-gray-500">{t('ubBookedFrom', { time: clockOf(unit.next_booking_at) })}</p>
+        <p className="mt-1 text-xs text-gray-500">{t('ubBookedFrom', { time: clockOf(unit.next_booking_at) })}</p>
       )}
       {bookHref && (
         <Link to={bookHref}
           className="mt-auto pt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
-          <Loka.CalendarCheck size={13} /> {t('ubBookUnit')} <Loka.ChevronRight size={12} />
+          <Loka.CalendarCheck size={14} /> {t('ubBookUnit')} <Loka.ChevronRight size={12} />
         </Link>
       )}
     </div>
@@ -220,7 +211,7 @@ function UnitTime({ unit, now }: { unit: PublicRentalBoardUnit; now: number }) {
     const minutes = Math.ceil((new Date(unit.ends_at).getTime() - now) / 60_000)
     return (
       <div className="mt-1 text-xs text-gray-700 flex items-start gap-1">
-        <Loka.Clock size={13} className="text-gray-400 shrink-0 mt-px" />
+        <Loka.Clock size={14} className="text-gray-500 shrink-0 mt-px" />
         <span>
           {minutes <= 0 ? t('ubOvertime') : (
             <><b className="font-semibold">{t('ubEndsIn', { minutes })}</b> · {t('ubEndsAt', { time: clockOf(unit.ends_at) })}</>
@@ -232,7 +223,7 @@ function UnitTime({ unit, now }: { unit: PublicRentalBoardUnit; now: number }) {
   if (unit.started_at) {
     return (
       <div className="mt-1 text-xs text-gray-700 flex items-start gap-1">
-        <Loka.Clock size={13} className="text-gray-400 shrink-0 mt-px" />
+        <Loka.Clock size={14} className="text-gray-500 shrink-0 mt-px" />
         <span>{t('ubSince', { time: clockOf(unit.started_at) })}</span>
       </div>
     )
