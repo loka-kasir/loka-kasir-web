@@ -51,6 +51,10 @@
   /* Khusus tulisan: di latar terang warna status perlu lebih gelap agar terbaca. */
   --text-color-warning: var(--warning-text);
   --text-color-success: var(--success-text);
+  /* Mode gelap: tulisan biru perlu lebih terang, latar tombol bertulisan putih
+     perlu lebih gelap. Satu warna tidak bisa memenuhi keduanya. */
+  --text-color-primary: var(--primary-text);
+  --text-color-destructive: var(--destructive-text);
   --color-warning-subtle: var(--warning-subtle);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -72,6 +76,7 @@
   --card: #FFFFFF;
   --card-foreground: #0B1026;
   --primary: #1B5AE8;
+  --primary-text: #1B5AE8;
   --primary-foreground: #FFFFFF;
   --primary-subtle: #EEF1FF;
   --secondary: #EEF1FF;
@@ -86,6 +91,7 @@
   --accent: #EEF1FF;
   --accent-foreground: #1448C5;
   --destructive: #DC2626;
+  --destructive-text: #C81E1E;
   --destructive-subtle: #FEF2F2;
   --success: #059669;
   --success-subtle: #ECFDF5;
@@ -110,7 +116,8 @@
   --foreground: #F0F4FF;
   --card: #161B27;
   --card-foreground: #F0F4FF;
-  --primary: #4D7EF5;
+  --primary: #2F66EB;
+  --primary-text: #7BA4FF;
   --primary-foreground: #FFFFFF;
   --primary-subtle: #1E2D5A;
   --secondary: #1E2640;
@@ -125,6 +132,7 @@
   --accent: #1E2640;
   --accent-foreground: #7BA4FF;
   --destructive: #F87171;
+  --destructive-text: #F87171;
   --destructive-subtle: #2B1515;
   --success: #10B981;
   --success-subtle: #0D2B20;
@@ -137,6 +145,12 @@
   --pastel-mint: #0D2B20;
   --pastel-peach: #2B2010;
   --violet: #A78BFA;
+}
+
+/* Latar hijau bertulisan putih: emerald-600 bawaan hanya 3,65:1. */
+.text-white {
+  --color-emerald-600: #047857;
+  --color-emerald-700: #065F46;
 }
 
 * {

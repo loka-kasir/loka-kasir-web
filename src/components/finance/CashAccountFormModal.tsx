@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -21,6 +21,7 @@ export default function CashAccountFormModal({ account, onClose, onSaved }: {
   onClose: () => void
   onSaved?: (account: CashAccount) => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [kind, setKind] = useState<CashAccountKind>(account?.kind ?? 'cash')
   const [name, setName] = useState(account?.name ?? '')
@@ -61,37 +62,37 @@ export default function CashAccountFormModal({ account, onClose, onSaved }: {
     <Modal open onClose={() => { if (!mutation.isPending) onClose() }} title={account ? t('cashAccEdit') : t('cashAccAdd')} size="sm">
       <Form onSubmit={event => { event.preventDefault(); if (!mutation.isPending) mutation.mutate() }} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccKind')}</label>
-          <SearchableSelect value={kind} onChange={value => setKind(value as CashAccountKind)} clearable={false} label={t('cashAccKind')} className="w-full"
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccKind')}</label>
+          <SearchableSelect id={`${fieldId}-1`} value={kind} onChange={value => setKind(value as CashAccountKind)} clearable={false} label={t('cashAccKind')} className="w-full"
             options={[{ value: 'cash', label: t('cashAccKindCash') }, { value: 'bank', label: t('cashAccKindBank') }]} />
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
             {t('cashAccName')} <span className="text-red-500 dark:text-red-400">*</span>
           </label>
-          <input value={name} onChange={event => setName(event.target.value)} maxLength={60} required placeholder={t('cashAccNameExample')} className={inputClass} />
+          <input id={`${fieldId}-2`} value={name} onChange={event => setName(event.target.value)} maxLength={60} required placeholder={t('cashAccNameExample')} className={inputClass} />
         </div>
         {kind === 'bank' && (
           <>
             <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccBankName')}</label>
-                <input value={bankName} onChange={event => setBankName(event.target.value)} maxLength={60} placeholder={t('cashAccBankNameExample')} className={inputClass} />
+                <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccBankName')}</label>
+                <input id={`${fieldId}-3`} value={bankName} onChange={event => setBankName(event.target.value)} maxLength={60} placeholder={t('cashAccBankNameExample')} className={inputClass} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccNumber')}</label>
-                <input value={accountNumber} onChange={event => setAccountNumber(event.target.value)} maxLength={40} inputMode="numeric" className={inputClass} />
+                <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccNumber')}</label>
+                <input id={`${fieldId}-4`} value={accountNumber} onChange={event => setAccountNumber(event.target.value)} maxLength={40} inputMode="numeric" className={inputClass} />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccHolder')}</label>
-              <input value={holder} onChange={event => setHolder(event.target.value)} maxLength={100} className={inputClass} />
+              <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccHolder')}</label>
+              <input id={`${fieldId}-5`} value={holder} onChange={event => setHolder(event.target.value)} maxLength={100} className={inputClass} />
             </div>
           </>
         )}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccOpeningBalance')} ({activeMoney().currency})</label>
-          <NumericInput min={0} step="any" value={opening} onChange={event => setOpening(event.target.value)} className={inputClass} />
+          <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccOpeningBalance')} ({activeMoney().currency})</label>
+          <NumericInput id={`${fieldId}-6`} min={0} step="any" value={opening} onChange={event => setOpening(event.target.value)} className={inputClass} />
           <p className="mt-1 text-xs text-muted-foreground">{t('cashAccOpeningBalanceHint')}</p>
         </div>
         <div>

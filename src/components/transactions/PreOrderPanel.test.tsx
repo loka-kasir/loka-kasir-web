@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Transaction } from '@/types'
 import { setActiveLocale } from '@/lib/i18n'
+import { useConfirmStore } from '@/lib/confirm'
 
 const updatePreOrderStatus = vi.fn().mockResolvedValue({ data: { status: true } })
 vi.mock('@/api/transactions', () => ({ updatePreOrderStatus: (...a: unknown[]) => updatePreOrderStatus(...a) }))
@@ -65,11 +66,13 @@ it('menunggu barang & belum lunas: tandai siap aktif, serahkan menunggu pelunasa
 })
 
 it('siap & lunas: serahkan aktif dan memotong stok lewat PICKED_UP', async () => {
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   render({ pre_order_status: 'READY', payment_status: 'paid' })
   expect(button('Tandai siap')).toBeUndefined()
   expect(button('Serahkan barang')?.disabled).toBe(false)
   await act(async () => button('Serahkan barang')!.click())
+  expect(useConfirmStore.getState().request?.title).toBe('Serahkan barang pre-order ini?')
+  expect(updatePreOrderStatus).not.toHaveBeenCalled()
+  await act(async () => useConfirmStore.getState().settle(''))
   expect(updatePreOrderStatus).toHaveBeenCalledWith('t-1', 'PICKED_UP')
 })
 

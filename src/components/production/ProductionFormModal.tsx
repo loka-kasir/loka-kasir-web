@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, X, AlertTriangle } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -38,6 +38,7 @@ interface Props {
  * dengan aturan yang sama persis dengan penyimpanan.
  */
 export default function ProductionFormModal({ open, onClose, initialProductId }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const businessId = useAuthStore(s => s.user?.business?.id ?? '')
   const activeOutlet = useOutletStore(s => s.selected)
@@ -192,8 +193,8 @@ export default function ProductionFormModal({ open, onClose, initialProductId }:
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="sm:col-span-2">
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldProduct')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-1`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldProduct')}</label>
+            <SearchableSelect id={`${fieldId}-1`}
               value={productId}
               onChange={(v) => { setProductId(v); setVariantId(''); resetComponents() }}
               options={products.map(p => ({
@@ -211,8 +212,8 @@ export default function ProductionFormModal({ open, onClose, initialProductId }:
           </div>
           {product?.has_variant && (
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnVariant')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-2`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnVariant')}</label>
+              <SearchableSelect id={`${fieldId}-2`}
                 value={variantId}
                 onChange={(v) => { setVariantId(v); resetComponents() }}
                 options={product.variants.map(v => ({ value: v.id, label: v.name }))}
@@ -221,15 +222,15 @@ export default function ProductionFormModal({ open, onClose, initialProductId }:
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">
+            <label htmlFor={`${fieldId}-3`} className="text-xs font-medium text-muted-foreground mb-1 block">
               {t('pdnFieldQty')}{product?.unit_name ? ` (${product.unit_name})` : ''}
             </label>
-            <NumericInput value={qty} min={1} step={1} onChange={(e) => changeQty(e.target.value)} className={inputClass} />
+            <NumericInput id={`${fieldId}-3`} value={qty} min={1} step={1} onChange={(e) => changeQty(e.target.value)} className={inputClass} />
           </div>
           {outlets.length > 1 && (
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldOutlet')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-4`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldOutlet')}</label>
+              <SearchableSelect id={`${fieldId}-4`}
                 value={outletId}
                 onChange={setOutletId}
                 options={outlets.map(o => ({ value: o.id, label: o.name }))}
@@ -371,8 +372,8 @@ export default function ProductionFormModal({ open, onClose, initialProductId }:
         </label>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldNotes')}</label>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} rows={2} className={inputClass} />
+          <label htmlFor={`${fieldId}-5`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('pdnFieldNotes')}</label>
+          <textarea id={`${fieldId}-5`} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} rows={2} className={inputClass} />
         </div>
 
         <div className="flex gap-3 pt-1">

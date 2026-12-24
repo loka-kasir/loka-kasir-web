@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff, X } from '@/components/icons/loka'
 import { useMutation } from '@tanstack/react-query'
@@ -18,6 +18,7 @@ interface Props {
 }
 
 export default function ChangePasswordModal({ onClose, required = false }: Props) {
+  const fieldId = useId()
   const navigate = useNavigate()
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const [mode, setMode] = useState<Mode>('password')
@@ -98,11 +99,11 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
   const newPasswordFields = (
     <>
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1.5">
+        <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
           {t('profileNewPassword')} <span className="text-red-500 dark:text-red-400">*</span>
         </label>
         <div className="relative">
-          <input
+          <input id={`${fieldId}-1`}
             type={showNew ? 'text' : 'password'}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -122,11 +123,11 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1.5">
+        <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1.5">
           {t('pwConfirmNew')} <span className="text-red-500 dark:text-red-400">*</span>
         </label>
         <div className="relative">
-          <input
+          <input id={`${fieldId}-2`}
             type={showConfirm ? 'text' : 'password'}
             value={confirmPass}
             onChange={(e) => setConfirmPass(e.target.value)}
@@ -176,11 +177,11 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
             <Form onSubmit={handlePasswordSubmit} className="space-y-4">
               {/* Old password */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1.5">
                   {t('profileOldPassword')} <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
                 <div className="relative">
-                  <input
+                  <input id={`${fieldId}-3`}
                     type={showOld ? 'text' : 'password'}
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
@@ -300,10 +301,10 @@ export default function ChangePasswordModal({ onClose, required = false }: Props
             <Form onSubmit={handleOtpVerifySubmit} className="space-y-4">
               {/* OTP field */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1.5">
                   {t('pwOtpCode')} <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
-                <input
+                <input id={`${fieldId}-4`}
                   type="text"
                   inputMode="numeric"
                   maxLength={6}

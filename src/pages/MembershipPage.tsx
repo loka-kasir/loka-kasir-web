@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Store, CheckCircle as CheckCircle2, AlertTriangle, Clock, XCircle, AddCircle as PlusCircle, Refresh as RefreshCw, ChevronRight, Lock, Plus, Minus, Users } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -56,6 +56,7 @@ function needsRenewal(outlet: Outlet) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function MembershipPage() {
+  const fieldId = useId()
   // Harga per negara, dibaca dari server — bukan konstanta rupiah.
   const prices = useSubscriptionPrices()
   const qc = useQueryClient()
@@ -249,7 +250,7 @@ export default function MembershipPage() {
         {/* ── Plan comparison ────────────────────────────────────────────── */}
         {canPurchase && <div className="mx-auto w-full max-w-5xl">
           <div className="text-center">
-            <h3 className="font-semibold text-foreground mb-1">{t('memPickPlan')}</h3>
+            <h2 className="font-semibold text-foreground mb-1">{t('memPickPlan')}</h2>
             <p className="text-sm text-muted-foreground">
               {t('memOnePriceBody')}
             </p>
@@ -539,10 +540,10 @@ export default function MembershipPage() {
         <div className="space-y-4">
           {/* Nama outlet */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
               {t('outletName')} <span className="text-red-400">*</span>
             </label>
-            <input
+            <input id={`${fieldId}-1`}
               value={newOutletName}
               onChange={(e) => setNewOutletName(e.target.value)}
               onKeyDown={(e) => {
@@ -556,10 +557,10 @@ export default function MembershipPage() {
 
           {/* Pilihan siklus billing */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <p id={`${fieldId}-siklus`} className="block text-sm font-medium text-foreground mb-2">
               {t('memBillingCycle')}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
+            </p>
+            <div role="group" aria-labelledby={`${fieldId}-siklus`} className="grid grid-cols-2 gap-2">
               {(['monthly', 'yearly'] as PlanType[]).map((cycle) => {
                 const price  = prices.displayOf(cycle === 'yearly' ? 'outlet-yearly' : 'outlet')
                 const suffix = cycle === 'yearly' ? t('perYearSuffix') : t('perMonthSuffix')

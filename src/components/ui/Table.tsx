@@ -127,7 +127,7 @@ export function DataTable<T extends object>({
                         {col.label}
                         {active === 'asc' ? <ArrowUp className="size-3" /> : active === 'desc' ? <ArrowDown className="size-3" /> : <ChevronsUpDown className="size-3 opacity-40" />}
                       </button>
-                    ) : col.label}
+                    ) : col.label || (col.label === '' && <span className="sr-only">{t('labelActions')}</span>)}
                     {cards && col.key === 'select' && <span className="ml-2 whitespace-nowrap md:hidden">{t('tableSelectAll')}</span>}
                   </th>
                 )

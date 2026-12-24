@@ -14,6 +14,7 @@ import {
 } from '@/api/gym'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { activeLocale, t } from '@/lib/i18n'
+import { askText, confirmDialog } from '@/lib/confirm'
 import { getErrorMessage, toTitleCase } from '@/lib/utils'
 import { inputCls, outlineBtn, primaryBtn, ymd, ymdLabel } from './gymShared'
 
@@ -66,7 +67,7 @@ export default function GymClassesPage() {
                 <div className="flex gap-1">
                   <button type="button" className={outlineBtn} onClick={e => { e.stopPropagation(); run.mutate(() => generateClassSessions(r.id, range.from, 4)) }}>{t('gcGenerate')}</button>
                   <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-                    onClick={e => { e.stopPropagation(); if (window.confirm(t('gcDeleteConfirm'))) run.mutate(() => deleteClassTemplate(r.id)) }}><Trash2 className="size-4" /></button>
+                    onClick={async e => { e.stopPropagation(); if (await confirmDialog(t('gcDeleteConfirm'), { confirmLabel: t('actionDelete'), danger: true })) run.mutate(() => deleteClassTemplate(r.id)) }}><Trash2 className="size-4" /></button>
                 </div>
               ) : null },
             ]}
@@ -89,9 +90,9 @@ export default function GymClassesPage() {
               { key: 'actions', label: '', render: r => canManage && r.status !== 'CANCELLED' ? (
                 <div className="flex gap-1">
                   <button type="button" className={outlineBtn} onClick={() => setMoving(r)}>{t('gcSessionLocation')}</button>
-                  <button type="button" className={`${outlineBtn} text-red-600`} onClick={() => {
-                    const reason = window.prompt(t('gcCancelReason'))
-                    if (reason?.trim()) run.mutate(() => cancelClassSession(r.id, reason.trim()))
+                  <button type="button" className={`${outlineBtn} text-red-600`} onClick={async () => {
+                    const reason = await askText(t('gcCancelReason'), { confirmLabel: t('gcCancel'), cancelLabel: t('bmCancelKeep'), danger: true })
+                    if (reason) run.mutate(() => cancelClassSession(r.id, reason))
                   }}>{t('gcCancel')}</button>
                 </div>
               ) : r.status === 'CANCELLED' ? t('gcCancelled') : null },

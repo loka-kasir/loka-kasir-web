@@ -112,9 +112,9 @@ function ChangeEmailModal({ onClose }: { onClose: () => void }) {
         {step === 'form' ? (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5">{t('profileCurrentPassword')}</label>
+              <label htmlFor="profile-current-password" className="block text-sm font-medium text-foreground mb-1.5">{t('profileCurrentPassword')}</label>
               <div className="relative">
-                <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
+                <input id="profile-current-password" type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('profileEnterPassword')} className="w-full px-4 py-2.5 border border-border rounded-xl text-sm pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? t('loginHidePassword') : t('loginShowPassword')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -122,8 +122,8 @@ function ChangeEmailModal({ onClose }: { onClose: () => void }) {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5">{t('profileNewEmail')}</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('profileBusinessEmailPlaceholder')}
+              <label htmlFor="profile-new-email" className="block text-sm font-medium text-foreground mb-1.5">{t('profileNewEmail')}</label>
+              <input id="profile-new-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('profileBusinessEmailPlaceholder')}
                 className="w-full px-4 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <p className="text-xs text-muted-foreground mt-1.5">{t('profileEmailChangeHint')}</p>
             </div>
@@ -224,13 +224,14 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
         </div>
         <Form onSubmit={handleSubmit} className="space-y-4">
           {[
-            { label: t('profileOldPassword'), value: oldPassword, onChange: setOldPassword, show: showOld, toggle: () => setShowOld(!showOld) },
-            { label: t('profileNewPassword'), value: newPassword, onChange: setNewPassword, show: showNew, toggle: () => setShowNew(!showNew), showStrength: true },
-          ].map(({ label, value, onChange, show, toggle, showStrength }) => (
+            { id: 'profile-old-password', label: t('profileOldPassword'), value: oldPassword, onChange: setOldPassword, show: showOld, toggle: () => setShowOld(!showOld) },
+            { id: 'profile-new-password', label: t('profileNewPassword'), value: newPassword, onChange: setNewPassword, show: showNew, toggle: () => setShowNew(!showNew), showStrength: true },
+          ].map(({ id, label, value, onChange, show, toggle, showStrength }) => (
             <div key={label}>
-              <label className="block text-sm font-medium text-foreground mb-1.5">{label}</label>
+              <label htmlFor={id} className="block text-sm font-medium text-foreground mb-1.5">{label}</label>
               <div className="relative">
                 <input
+                  id={id}
                   type={show ? 'text' : 'password'}
                   value={value}
                   onChange={(e) => onChange(e.target.value)}
@@ -245,8 +246,8 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
             </div>
           ))}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">{t('profileConfirmPassword')}</label>
-            <input
+            <label htmlFor="profile-confirm-password" className="block text-sm font-medium text-foreground mb-1.5">{t('profileConfirmPassword')}</label>
+            <input id="profile-confirm-password"
               type="password"
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
@@ -401,10 +402,10 @@ export default function ProfilePage() {
 
           {/* ── Logo & Business Name ──────────────────────────────────────────── */}
           <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-            <h3 className="text-sm font-semibold text-foreground mb-5 flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground mb-5 flex items-center gap-2">
               <Building2 size={15} className="text-blue-600 dark:text-blue-400" />
               {t('profileBusinessInfo')}
-            </h3>
+            </h2>
             <div className="flex items-start gap-5">
               {/* Logo */}
               <div className="relative shrink-0">
@@ -430,8 +431,8 @@ export default function ProfilePage() {
               {/* Business name & owner */}
               <div className="min-w-0 flex-1 space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileBusinessName')}</label>
-                  <input
+                  <label htmlFor="profile-business-name" className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileBusinessName')}</label>
+                  <input id="profile-business-name"
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
@@ -439,8 +440,8 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileOwnerName')}</label>
-                  <input
+                  <label htmlFor="profile-owner-name" className="block text-xs font-semibold text-muted-foreground mb-1">{t('profileOwnerName')}</label>
+                  <input id="profile-owner-name"
                     type="text"
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
@@ -482,10 +483,10 @@ export default function ProfilePage() {
           <div className="space-y-6">
             {/* ── Account Info ──────────────────────────────────────────────────── */}
             <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-              <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <User size={15} className="text-blue-600 dark:text-blue-400" />
                 {t('profileAccountInfo')}
-              </h3>
+              </h2>
               <div className="space-y-1">
                 {/* Email */}
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 border-b border-border">
@@ -562,10 +563,10 @@ export default function ProfilePage() {
 
             {/* ── Security ─────────────────────────────────────────────────────── */}
             <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-              <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Shield size={15} className="text-blue-600 dark:text-blue-400" />
                 {t('labelSecurity')}
-              </h3>
+              </h2>
               <button
                 onClick={() => setShowChangePassword(true)}
                 className="w-full flex items-center justify-between px-4 py-3 border border-border rounded-xl hover:border-blue-200 dark:hover:border-blue-500/20 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition group"
@@ -586,10 +587,10 @@ export default function ProfilePage() {
             {/* ── Membership ───────────────────────────────────────────────────── */}
             {membership && (
               <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-                <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                   <Crown size={15} className="text-blue-600 dark:text-blue-400" />
                   {t('profileSubscription')}
-                </h3>
+                </h2>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-foreground">Paket {tierLabel}</p>

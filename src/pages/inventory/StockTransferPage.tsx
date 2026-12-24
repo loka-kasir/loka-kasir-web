@@ -1,6 +1,6 @@
 import { stockTransferQuantity } from '@/lib/stockTransfer'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Eye, Check, ArrowRight, X, Store as GitBranch, Box as Package } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -51,6 +51,7 @@ function statusBadge(status: StockTransfer['status']) {
 }
 
 export default function StockTransferPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const businessId = user?.business?.id ?? ''
@@ -397,8 +398,8 @@ export default function StockTransferPage() {
       <Modal open={createModal} onClose={() => { setCreateModal(false); resetForm() }} title={t('transferCreateTitle')} size="sm">
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelFromOutlet')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-1`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelFromOutlet')}</label>
+            <SearchableSelect id={`${fieldId}-1`}
               value={form.from_outlet_id}
               onChange={(source) => {
                 setForm(f => ({ ...f, from_outlet_id: source, to_outlet_id: f.to_outlet_id === source ? '' : f.to_outlet_id, product_id: '', quantity: 1 }))
@@ -411,8 +412,8 @@ export default function StockTransferPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelToOutlet')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-2`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelToOutlet')}</label>
+            <SearchableSelect id={`${fieldId}-2`}
               value={form.to_outlet_id}
               onChange={(v) => setForm(f => ({ ...f, to_outlet_id: v }))}
               options={outlets.filter(o => o.id !== form.from_outlet_id).map(o => ({ value: o.id, label: o.name }))}
@@ -422,7 +423,7 @@ export default function StockTransferPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelProduct')}</label>
+            <label htmlFor={`${fieldId}-3`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelProduct')}</label>
             {!form.from_outlet_id ? (
               <div className="px-3 py-4 bg-muted border border-dashed border-border rounded-xl text-center">
                 <p className="text-xs text-muted-foreground text-balance">{t('transferPickSourceFirst')}</p>
@@ -430,7 +431,7 @@ export default function StockTransferPage() {
             ) : (
               <div className="space-y-2">
                 <div className="relative">
-                  <input
+                  <input id={`${fieldId}-3`}
                     type="text"
                     placeholder={t('transferSearchProduct')}
                     value={productSearch}
@@ -478,10 +479,10 @@ export default function StockTransferPage() {
             )}
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">
+            <label htmlFor={`${fieldId}-4`} className="text-xs font-medium text-muted-foreground mb-1 block">
               {t('labelQuantity')}{transferIsWeight ? ` (${transferUnit})` : ''}
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-4`}
               type="number"
               min={0}
               step={transferIsWeight ? 'any' : 1}
@@ -491,8 +492,8 @@ export default function StockTransferPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelNoteOptional')}</label>
-            <textarea
+            <label htmlFor={`${fieldId}-5`} className="text-xs font-medium text-muted-foreground mb-1 block">{t('labelNoteOptional')}</label>
+            <textarea id={`${fieldId}-5`}
               rows={2}
               value={form.notes}
               onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}

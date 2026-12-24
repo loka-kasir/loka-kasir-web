@@ -17,6 +17,7 @@ import type { Outlet, OutletSubscriptionStatus } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { formatDate } from '@/lib/money'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import type { MessageKey } from '@/lib/messages'
 
 // Peta ini menyimpan KUNCI, bukan teksnya: konstanta modul dievaluasi sekali
@@ -70,8 +71,8 @@ export default function OutletsPage() {
   const openEdit = (outlet: Outlet) => { setEditOutlet(outlet); setShowForm(true) }
   const closeForm = () => { setShowForm(false); setEditOutlet(null) }
 
-  const handleDelete = (outlet: Outlet) => {
-    if (!confirm(t('confirmDeleteNamed', { name: outlet.name }))) return
+  const handleDelete = async (outlet: Outlet) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: outlet.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(outlet.id)
   }
 

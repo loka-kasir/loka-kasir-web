@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { HandCoins } from '@/components/icons/loka'
@@ -26,6 +26,7 @@ export default function PayConsignorModal({ balance, onClose, onPaid }: {
   /** Dipanggil dengan id catatan penyerahan — sumber struknya. */
   onPaid: (settlementId: string) => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [amount, setAmount] = useState(String(Math.round(balance.outstanding)))
   const [note, setNote] = useState('')
@@ -64,8 +65,8 @@ export default function PayConsignorModal({ balance, onClose, onPaid }: {
           })}
         </p>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('csPayAmountLabel')}</label>
-          <NumericInput min={0} step="any" value={amount} disabled={mut.isPending}
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('csPayAmountLabel')}</label>
+          <NumericInput id={`${fieldId}-1`} min={0} step="any" value={amount} disabled={mut.isPending}
             onChange={(e) => { setAmount(e.target.value); setError(null) }} className={inputCls} />
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => set(balance.outstanding)} disabled={mut.isPending}
@@ -78,8 +79,8 @@ export default function PayConsignorModal({ balance, onClose, onPaid }: {
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-          <input type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} disabled={mut.isPending}
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+          <input id={`${fieldId}-2`} type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} disabled={mut.isPending}
             placeholder={t('csPayNoteHint')} className={inputCls} />
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

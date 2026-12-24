@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { resolveLocale, setActiveLocale, t, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './i18n'
-import { messages } from './messages'
+import { id } from './messages'
+import { en } from './messages.en'
 import {
   applyBusinessMoney,
   applyMoneyLocale,
@@ -9,6 +10,8 @@ import {
   formatMoneyIn,
   minorToMajor,
 } from './money'
+
+const messages = { id, en }
 
 describe('resolveLocale', () => {
   it('menyaring tag dengan wilayah ke bagian bahasanya', () => {

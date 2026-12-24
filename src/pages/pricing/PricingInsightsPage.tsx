@@ -8,6 +8,7 @@ import { getAllPricingSuggestions, applyPricingSuggestion } from '@/api/pricing'
 import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import type { PricingSuggestion } from '@/types'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 // Fungsi, bukan konstanta: isinya memanggil t(), dan konstanta modul
 // dievaluasi sekali saat berkas dimuat — bahasanya akan terkunci pada yang
@@ -142,7 +143,7 @@ export default function PricingInsightsPage() {
 
   async function handleBulkApply() {
     if (!outdatedItems.length) return
-    if (!confirm(t('pricingApplyAllConfirm', { count: outdatedItems.length }))) return
+    if (!await confirmDialog(t('pricingApplyAllConfirm', { count: outdatedItems.length }), { confirmLabel: t('actionApply') })) return
     setBulkApplying(true)
     let successCount = 0
     let failCount = 0

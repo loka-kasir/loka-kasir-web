@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Search, Plus, Phone, Mail, Pin as MapPin, Note as StickyNote, Gift, CreditCard, CalendarClock, Hourglass } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -20,6 +20,7 @@ import type { Customer } from '@/types'
 import { formatDateTime, getErrorMessage } from '@/lib/utils'
 import { formatNumber } from '@/lib/money'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 export default function CustomersPage() {
   const qc = useQueryClient()
@@ -62,8 +63,8 @@ export default function CustomersPage() {
   const openEdit = (c: Customer) => { setEditCustomer(c); setShowForm(true) }
   const closeForm = () => { setShowForm(false); setEditCustomer(null) }
 
-  const handleDelete = (c: Customer) => {
-    if (!confirm(t('confirmDeleteNamed', { name: c.name }))) return
+  const handleDelete = async (c: Customer) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: c.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(c.id)
   }
 
@@ -348,6 +349,7 @@ function RegisteredAtModal({ customer, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
+  const fieldId = useId()
   const [value, setValue] = useState(() => toDatetimeLocal(customer.created_at))
   const mut = useMutation({
     // Input datetime-local dibaca sebagai waktu lokal browser, lalu dikirim
@@ -364,10 +366,10 @@ function RegisteredAtModal({ customer, onClose, onSaved }: {
         className="space-y-4"
       >
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
             {customer.name} · {t('labelRegistered')}
           </label>
-          <input
+          <input id={`${fieldId}-1`}
             type="datetime-local"
             value={value}
             onChange={(e) => setValue(e.target.value)}

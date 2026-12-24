@@ -60,7 +60,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
         <div className="min-w-0">
           <h1 className="line-clamp-2 break-words text-[15px] font-semibold leading-tight tracking-tight text-foreground sm:line-clamp-1 sm:text-base sm:leading-snug lg:text-lg">{title}</h1>
           {subtitle && <p className="hidden truncate text-xs text-muted-foreground lg:block" title={subtitle}>{subtitle}</p>}
-          <button type="button" onClick={() => openMobileSidebar('left')} className="flex min-h-5 max-w-full min-w-0 items-center gap-1 text-xs text-muted-foreground lg:hidden"
+          <button type="button" onClick={() => openMobileSidebar('left')} className="relative flex min-h-6 max-w-full min-w-0 items-center after:absolute after:-inset-x-2 after:-top-1 after:-bottom-3.5 gap-1 text-xs text-muted-foreground lg:hidden"
             aria-label={`${t('sidebarActiveOutlet')}: ${outletName}`}>
             <Store size={12} className="shrink-0" /><span className="truncate">{outletName}</span>
           </button>
@@ -81,7 +81,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
         <Button variant="ghost" size="icon" onClick={() => { setMoreOpen(false); navigate('/notifications') }} className="relative"
           aria-label={unreadCount > 0 ? t('openNotificationsUnread', { count: unreadCount }) : t('openNotifications')} title={t('openNotifications')}>
           <Bell size={18} />
-          {unreadCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          {unreadCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive dark:bg-red-700 px-1 text-[11px] font-semibold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
         </Button>
         <div ref={moreRef} className="relative">
           <Button variant="ghost" size="icon" aria-label={t('headerPreferences')} title={t('headerPreferences')} aria-expanded={moreOpen} aria-controls={moreId} onClick={() => setMoreOpen(value => !value)}>

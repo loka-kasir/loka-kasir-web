@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CreditCard, Plus, Printer, Search, Block as Ban, LinkOff as Unlink, UserAdd as UserPlus, X } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -22,6 +22,7 @@ import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { getErrorMessage } from '@/lib/utils'
 import { formatMoney } from '@/lib/money'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import {
   ACCENTS,
   type AccentKey,
@@ -44,6 +45,7 @@ export default function MemberCardPoolModal({
   open: boolean
   onClose: () => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const { selected: selectedOutlet } = useOutletStore()
@@ -196,10 +198,10 @@ export default function MemberCardPoolModal({
         const res = (err as { response?: { status?: number; data?: { error?: { code?: string }; data?: { customer_id?: string; name?: string } } } }).response
         const dup = res?.status === 409 && res.data?.error?.code === 'MEMBER_CARD_PHONE_EXISTS' ? res.data.data : undefined
         if (!dup?.customer_id) throw err
-        if (confirm(t('mcpPhoneExistsLink', { name: dup.name ?? '' }))) {
+        if (await confirmDialog(t('mcpPhoneExistsLink', { name: dup.name ?? '' }), { confirmLabel: t('mcpPhoneExistsLinkBtn'), cancelLabel: t('labelNo') })) {
           return assignMemberCard(assignCard.id, { create_customer: false, customer_id: dup.customer_id })
         }
-        if (!confirm(t('mcpPhoneExistsCreateNew'))) throw new Error(t('mcpPhoneExistsCancelled'), { cause: err })
+        if (!await confirmDialog(t('mcpPhoneExistsCreateNew'), { confirmLabel: t('mcpPhoneExistsCreateNewBtn') })) throw new Error(t('mcpPhoneExistsCancelled'), { cause: err })
         return assignMemberCard(assignCard.id, { ...body, allow_duplicate_phone: true })
       }
     },
@@ -292,8 +294,8 @@ export default function MemberCardPoolModal({
               <div className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
                 <p className="text-xs font-semibold text-foreground">{t('mcpNewBatch')}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="text-xs text-muted-foreground shrink-0">{t('mcpCountLabel')}</label>
-                  <input
+                  <label htmlFor={`${fieldId}-1`} className="text-xs text-muted-foreground shrink-0">{t('mcpCountLabel')}</label>
+                  <input id={`${fieldId}-1`}
                     type="number"
                     min={1}
                     max={MAX_MEMBER_CARD_BATCH_COUNT}
@@ -718,8 +720,8 @@ export default function MemberCardPoolModal({
                       <>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (confirm(t('mcpUnassignConfirm', { serial: card.serial_label }))) {
+                          onClick={async () => {
+                            if (await confirmDialog(t('mcpUnassignConfirm', { serial: card.serial_label }), { confirmLabel: t('mcpUnassignTitle') })) {
                               unassignMut.mutate(card.id)
                             }
                           }}
@@ -730,8 +732,8 @@ export default function MemberCardPoolModal({
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (confirm(t('mcpBlockConfirm', { serial: card.serial_label }))) {
+                          onClick={async () => {
+                            if (await confirmDialog(t('mcpBlockConfirm', { serial: card.serial_label }), { confirmLabel: t('mcpBlockTitle'), danger: true })) {
                               blockMut.mutate(card.id)
                             }
                           }}

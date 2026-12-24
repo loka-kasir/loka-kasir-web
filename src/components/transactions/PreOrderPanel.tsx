@@ -8,6 +8,7 @@ import type { Transaction } from '@/types'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { activeMoney } from '@/lib/money'
 
 /** Label dan warna status pre-order. */
@@ -47,7 +48,7 @@ export default function PreOrderPanel({ tx }: { tx: Transaction }) {
 
   const run = async (status: 'READY' | 'PICKED_UP', success: string) => {
     if (busy) return
-    if (status === 'PICKED_UP' && !window.confirm(t('poHandOverConfirm'))) return
+    if (status === 'PICKED_UP' && !await confirmDialog(t('poHandOverConfirm'), { confirmLabel: t('poHandOver') })) return
     setBusy(true)
     try {
       await updatePreOrderStatus(tx.transaction_id, status)

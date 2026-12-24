@@ -1,6 +1,6 @@
 import { parseNumericInput, validNumericInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserCheck, CalendarX as CalendarX2, ShieldAlert } from '@/components/icons/loka'
 import Switch from '@/components/ui/Switch'
@@ -19,6 +19,7 @@ import { t } from '@/lib/i18n'
  * diketik pemilik tepat di tengah ia mengetiknya.
  */
 function PharmacyForm({ initial }: { initial?: PharmacySettings }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [name, setName] = useState(initial?.pharmacist_name ?? '')
   const [license, setLicense] = useState(initial?.pharmacist_license ?? '')
@@ -44,13 +45,13 @@ function PharmacyForm({ initial }: { initial?: PharmacySettings }) {
     <div className="max-w-2xl bg-card rounded-2xl border border-border p-6 space-y-6">
       <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <UserCheck size={14} className="text-muted-foreground" />
               {t('pharmPharmacistName')}
             </span>
           </label>
-          <input
+          <input id={`${fieldId}-1`}
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -60,13 +61,13 @@ function PharmacyForm({ initial }: { initial?: PharmacySettings }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <ShieldAlert size={14} className="text-muted-foreground" />
               {t('pharmPharmacistLicense')}
             </span>
           </label>
-          <input
+          <input id={`${fieldId}-2`}
             type="text"
             value={license}
             onChange={(e) => setLicense(e.target.value)}
@@ -77,13 +78,13 @@ function PharmacyForm({ initial }: { initial?: PharmacySettings }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <CalendarX2 size={14} className="text-muted-foreground" />
               {t('pharmWarningDays')}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-3`}
             type="number"
             min={1}
             max={365}

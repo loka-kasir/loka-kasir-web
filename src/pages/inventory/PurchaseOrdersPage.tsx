@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useId } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Plus, Cart as ShoppingCart, Sparkles } from '@/components/icons/loka'
@@ -34,6 +34,7 @@ import { formatCurrency, formatDate, getErrorMessage, localStamp, todayISODate }
 import type { PurchaseOrder, POItem, Supplier, RawMaterial } from '@/types'
 import { formatQuantity } from '@/lib/money'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import NumericInput from '@/components/ui/NumericInput'
 import PoCostPreview from '@/components/stock/PoCostPreview'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -177,6 +178,7 @@ function CreatePOModal({
   initialSupplierId?: string
   direct?: boolean
 }) {
+  const fieldId = useId()
   const { selected: activeOutlet } = useOutletStore()
   const { can } = usePermissions()
   // Memilih akun menulis buku Kas & Rekening: hanya untuk pemegang izinnya.
@@ -426,10 +428,10 @@ function CreatePOModal({
             "PB-…") dan tanpa perkiraan tiba: barangnya sudah di tangan. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {!direct && <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
               {t('poNumber')} <span className="text-red-500 dark:text-red-400">*</span>
             </label>
-            <input
+            <input id={`${fieldId}-1`}
               type="text"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="PO-2024-001"
@@ -438,8 +440,8 @@ function CreatePOModal({
             />
           </div>}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('poSupplierOptional')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('poSupplierOptional')}</label>
+            <SearchableSelect id={`${fieldId}-2`}
               className="w-full"
               value={supplierId}
               onChange={setSupplierId}
@@ -449,8 +451,8 @@ function CreatePOModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{direct ? t('dpurDate') : t('poOrderDate')}</label>
-            <input
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{direct ? t('dpurDate') : t('poOrderDate')}</label>
+            <input id={`${fieldId}-3`}
               type="date"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={orderDate}
@@ -460,8 +462,8 @@ function CreatePOModal({
           </div>
           {!direct && (
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('poExpectedDate')}</label>
-              <input
+              <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('poExpectedDate')}</label>
+              <input id={`${fieldId}-4`}
                 type="date"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={expectedDate}
@@ -471,10 +473,10 @@ function CreatePOModal({
           )}
           {/* Jatuh tempo bayar ke supplier: dasar umur di laporan Hutang Supplier. */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">
               {t('htsDueDate')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
             </label>
-            <input
+            <input id={`${fieldId}-5`}
               type="date"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={dueDate}
@@ -486,8 +488,8 @@ function CreatePOModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-          <textarea
+          <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+          <textarea id={`${fieldId}-6`}
             rows={2}
             className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             placeholder={t('poNotesPlaceholder')}
@@ -527,6 +529,7 @@ function CreatePOModal({
               <input
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label={itemKind === 'product' ? t('poSearchProduct') : t('poSearchMaterial')}
                 placeholder={itemKind === 'product' ? t('poSearchProduct') : t('poSearchMaterial')}
                 value={itemSearch}
                 onChange={(e) => setItemSearch(e.target.value)}
@@ -686,8 +689,8 @@ function CreatePOModal({
             {payNow && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayAmount')}</label>
-                  <NumericInput
+                  <label htmlFor={`${fieldId}-7`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayAmount')}</label>
+                  <NumericInput id={`${fieldId}-7`}
                     min={0}
                     step="any"
                     aria-label={t('htsPayAmount')}
@@ -699,8 +702,8 @@ function CreatePOModal({
                 </div>
                 {canCashBook && cashAccounts.length > 0 && (
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayFrom')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-                    <SearchableSelect value={payAccountId} onChange={setPayAccountId} clearable={false} label={t('htsPayFrom')} className="w-full"
+                    <label htmlFor={`${fieldId}-8`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayFrom')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+                    <SearchableSelect id={`${fieldId}-8`} value={payAccountId} onChange={setPayAccountId} clearable={false} label={t('htsPayFrom')} className="w-full"
                       options={[{ value: '', label: t('htsPayFromNone') }, ...cashAccounts.map(a => ({ value: a.id, label: accountOptionLabel(a) }))]} />
                     <p className="mt-1 text-xs text-muted-foreground">{t('htsPayFromHint')}</p>
                   </div>
@@ -708,7 +711,7 @@ function CreatePOModal({
                 {/* Bila akun dipilih, server menurunkan caranya dari jenis akun. */}
                 {!payAccountId && (
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayMethod')}</label>
+                    <p className="block text-sm font-medium text-foreground mb-1">{t('htsPayMethod')}</p>
                     <div className="flex gap-1 bg-muted rounded-lg p-1 w-fit" role="radiogroup" aria-label={t('htsPayMethod')}>
                       {(Object.keys(PAYMENT_METHOD_LABEL) as POPaymentMethod[]).map(m => (
                         <button key={m} type="button" role="radio" aria-checked={payMethod === m} onClick={() => setPayMethod(m)}
@@ -761,6 +764,7 @@ function ViewPOModal({
   onCancel?: (po: PurchaseOrder) => void
   onDelete?: (po: PurchaseOrder) => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can(PERMS.INVENTORY_PURCHASE_ORDER)
@@ -1063,13 +1067,13 @@ function ViewPOModal({
                         {costPreview(item)}
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="block text-xs text-muted-foreground mb-1">{t('labelQuantity')} · {t('labelUnit')}</label>
+                        <label htmlFor={`${fieldId}-qty-${item.id}`} className="block text-xs text-muted-foreground mb-1">{t('labelQuantity')} · {t('labelUnit')}</label>
                         {units.length > 1 && (
                           <SearchableSelect label={t('labelUnit')} value={unitOf(item).key} onChange={value => changeReceiveUnit(item, value)}
                             options={units.map(unit => ({ value: unit.key, label: unit.label }))}
                             clearable={false} size="sm" className="w-full" />
                         )}
-                        <NumericInput
+                        <NumericInput id={`${fieldId}-qty-${item.id}`}
                           type="number"
                           min="0"
                           step="any"
@@ -1082,8 +1086,8 @@ function ViewPOModal({
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="block text-xs text-muted-foreground mb-1">{t('poPricePerUnit')} ({unitOf(item).label})</label>
-                        <NumericInput
+                        <label htmlFor={`${fieldId}-cost-${item.id}`} className="block text-xs text-muted-foreground mb-1">{t('poPricePerUnit')} ({unitOf(item).label})</label>
+                        <NumericInput id={`${fieldId}-cost-${item.id}`}
                           type="number"
                           min="0" step="any"
                           className="w-full border border-border rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-green-400"
@@ -1243,22 +1247,22 @@ export default function PurchaseOrdersPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  function requestCancel(po: PurchaseOrder) {
+  async function requestCancel(po: PurchaseOrder) {
     if (po.status === 'received' || po.status === 'partial_received') {
       setVoidAction({ kind: 'cancel', po })
       return
     }
-    if (confirm(`Batalkan PO "${po.po_number}"?`)) {
+    if (await confirmDialog(t('poCancelConfirm', { name: po.po_number }), { confirmLabel: t('actionCancelOrder'), cancelLabel: t('bmCancelKeep'), danger: true })) {
       cancelMut.mutate({ id: po.id })
     }
   }
 
-  function requestDelete(po: PurchaseOrder) {
+  async function requestDelete(po: PurchaseOrder) {
     if (po.status === 'received' || po.status === 'partial_received') {
       setVoidAction({ kind: 'delete', po })
       return
     }
-    if (confirm(t('confirmDeleteNamed', { name: po.po_number }))) {
+    if (await confirmDialog(t('confirmDeleteNamed', { name: po.po_number }), { confirmLabel: t('actionDelete'), danger: true })) {
       deleteMut.mutate({ id: po.id })
     }
   }

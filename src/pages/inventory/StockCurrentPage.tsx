@@ -1,6 +1,6 @@
 import { parseNumericInput, validWholeNumberInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Box, Search, Store as GitBranch, Plus, Sliders as SlidersHorizontal, Layers, Printer } from '@/components/icons/loka'
 import Switch from '@/components/ui/Switch'
@@ -67,6 +67,7 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
   outletId: string
   stocks: OutletStock[]
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { can } = usePermissions()
   const canSetCost = can(PERMS.INVENTORY_EDIT)
@@ -183,8 +184,8 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
       <div className="space-y-4">
         {/* Product search */}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1.5">{t('labelProduct')}</label>
-          <input
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">{t('labelProduct')}</label>
+          <input id={`${fieldId}-1`}
             type="text"
             placeholder={t('stockSearchProduct')}
             value={search}
@@ -236,10 +237,10 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
         {/* Variant qty grid */}
         {selected && isVariant && variants.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
+            <p id={`${fieldId}-varian`} className="block text-sm font-medium text-foreground mb-1.5">
               {t('stockQtyInPerVariant')}
-            </label>
-            <div className="border border-border rounded-xl overflow-hidden">
+            </p>
+            <div role="group" aria-labelledby={`${fieldId}-varian`} className="border border-border rounded-xl overflow-hidden">
               <div className="grid grid-cols-[1fr_120px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                 <span>{t('menuVariant')}</span><span>{t('labelQuantity')}</span>
               </div>
@@ -266,10 +267,10 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
         {/* Single product qty */}
         {selected && !isVariant && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1.5">
               {t('rmQtyIn')}{isWeight(selected) ? ` (${unitOf(selected)})` : ''}
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-2`}
               type="number"
               min="0"
               step={isWeight(selected) ? 'any' : '1'}
@@ -294,8 +295,8 @@ function StockEntryModal({ open, onClose, outletId, stocks }: {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1.5">{t('labelNoteOptional')}</label>
-          <input
+          <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1.5">{t('labelNoteOptional')}</label>
+          <input id={`${fieldId}-3`}
             type="text"
             placeholder={t('stockInNotePlaceholder')}
             value={notes}
@@ -327,6 +328,7 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
   outletId: string
   stocks: OutletStock[]
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [productId, setProductId] = useState('')
   const [variantId, setVariantId] = useState('')   // for variant products
@@ -399,8 +401,8 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
 
         {/* Product search */}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1.5">{t('labelProduct')}</label>
-          <input
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">{t('labelProduct')}</label>
+          <input id={`${fieldId}-1`}
             type="text"
             placeholder={t('stockSearchProduct')}
             value={search}
@@ -439,8 +441,8 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
         {/* Variant selector (only for variant products) */}
         {selected && isVariant && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">{t('stockPickVariant')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1.5">{t('stockPickVariant')}</label>
+            <SearchableSelect id={`${fieldId}-2`}
               value={variantId}
               onChange={v => { setVariantId(v); setActualQty('') }}
               options={variants.map(v => ({
@@ -498,10 +500,10 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
         {/* Actual qty input */}
         {(selected && (!isVariant || variantId)) && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1.5">
               {t('stockPhysicalQty')}{isWeight(selected) ? ` (${unitOf(selected)})` : ''}
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-3`}
               type="number"
               min="0"
               step={isWeight(selected) ? 'any' : '1'}
@@ -516,12 +518,13 @@ function StockAdjustModal({ open, onClose, outletId, stocks }: {
         {/* Alasan: koreksi salah input tidak dihitung sebagai barang hilang */}
         {(selected && (!isVariant || variantId)) && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">{t('stockAdjustReason')}</label>
-            <div className="grid grid-cols-2 gap-2">
+            <p id={`${fieldId}-alasan`} className="block text-sm font-medium text-foreground mb-1.5">{t('stockAdjustReason')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-alasan`} className="grid grid-cols-2 gap-2">
               {(['LOSS', 'CORRECTION'] as const).map(r => (
                 <button
                   key={r}
                   type="button"
+                  aria-pressed={reason === r}
                   onClick={() => setReason(r)}
                   className={`px-3 py-2 text-sm rounded-xl border transition ${reason === r ? 'border-blue-500 bg-blue-50 dark:bg-blue-500/10 text-foreground font-medium' : 'border-border text-muted-foreground hover:bg-muted'}`}
                 >
@@ -656,6 +659,7 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
   outletId: string
   stock: OutletStock | null
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { can } = usePermissions()
   const canSetCost = can(PERMS.INVENTORY_EDIT)
@@ -760,8 +764,8 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
         {/* Variant qty grid */}
         {isVariant && variants.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">{t('stockQtyInPerVariant')}</label>
-            <div className="border border-border rounded-xl overflow-hidden">
+            <p id={`${fieldId}-varian`} className="block text-sm font-medium text-foreground mb-1.5">{t('stockQtyInPerVariant')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-varian`} className="border border-border rounded-xl overflow-hidden">
               <div className="grid grid-cols-[1fr_100px] px-4 py-2 bg-muted text-xs font-semibold text-muted-foreground">
                 <span>{t('menuVariant')}</span><span>{t('labelQuantity')}</span>
               </div>
@@ -788,10 +792,10 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
         {/* Single product qty */}
         {!isVariant && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
               {t('rmQtyIn')}{isWeight(stock) ? ` (${unitOf(stock)})` : ''}
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-1`}
               type="number"
               min="0"
               step={isWeight(stock) ? 'any' : '1'}
@@ -818,8 +822,8 @@ function QuickAddStockModal({ open, onClose, outletId, stock }: {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1.5">{t('labelNoteOptional')}</label>
-          <input
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1.5">{t('labelNoteOptional')}</label>
+          <input id={`${fieldId}-2`}
             type="text"
             placeholder={t('stockInNotePlaceholder')}
             value={notes}

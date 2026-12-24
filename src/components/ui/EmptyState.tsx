@@ -31,7 +31,7 @@ export default function EmptyState({ icon, title, description, action, hint }: E
           aria-hidden
         />
       )}
-      <h3 className="text-base font-semibold text-foreground mb-1">{title}</h3>
+      <p className="text-base font-semibold text-foreground mb-1">{title}</p>
       {description && (
         <p className="text-sm text-muted-foreground max-w-xs mb-5">{description}</p>
       )}

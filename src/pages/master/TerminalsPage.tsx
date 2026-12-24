@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Search, Plus, Monitor, Store as GitBranch } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -17,6 +17,7 @@ import { useAuthStore } from '@/store/authStore'
 import type { Terminal, Outlet } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 type FormState = {
   name: string
@@ -28,6 +29,7 @@ type FormState = {
 const emptyForm: FormState = { name: '', location: '', outlet_id: '', is_active: true }
 
 export default function TerminalsPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const businessId = user?.business?.id ?? ''
@@ -111,8 +113,8 @@ export default function TerminalsPage() {
     if (editTerminal) updateMut.mutate(); else createMut.mutate()
   }
 
-  const handleDelete = (terminal: Terminal) => {
-    if (!confirm(t('confirmDeleteNamed', { name: terminal.name }))) return
+  const handleDelete = async (terminal: Terminal) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: terminal.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(terminal.id)
   }
 
@@ -212,8 +214,8 @@ export default function TerminalsPage() {
       <Modal open={showForm} onClose={closeForm} title={editTerminal ? t('terminalEdit') : t('terminalAddFull')} size="sm">
         <Form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('terminalName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-            <input
+            <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('terminalName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+            <input id={`${fieldId}-1`}
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -222,8 +224,8 @@ export default function TerminalsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('labelLocation')}</label>
-            <input
+            <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-foreground mb-1">{t('labelLocation')}</label>
+            <input id={`${fieldId}-2`}
               type="text"
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -232,10 +234,10 @@ export default function TerminalsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-3`} className="block text-xs font-medium text-foreground mb-1">
               {t('labelOutlet')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
             </label>
-            <SearchableSelect
+            <SearchableSelect id={`${fieldId}-3`}
               value={form.outlet_id}
               onChange={(v) => setForm({ ...form, outlet_id: v })}
               options={[{ value: '', label: t('terminalNoOutlet') }, ...outlets.map(o => ({ value: o.id, label: o.name }))]}

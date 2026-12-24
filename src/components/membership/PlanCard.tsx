@@ -53,14 +53,14 @@ export function ProPlanCard({ billingCycle, isCurrent, isLoading, onUpgrade, pre
               <Crown size={18} className="text-white" />
             </div>
             <span className="text-xl font-semibold text-white">Pro</span>
-            <span className="ml-auto rounded-md bg-white/15 px-2 py-0.5 text-xs font-medium text-white">{t('planRecommended')}</span>
+            <span className="ml-auto rounded-md bg-blue-800 px-2 py-0.5 text-xs font-medium text-white">{t('planRecommended')}</span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-1.5">
             <p className="text-3xl font-semibold tracking-tight tabular-nums md:text-4xl">{displayPrice}</p>
-            <span className="text-sm text-blue-200">{suffix}</span>
+            <span className="text-sm text-white/90">{suffix}</span>
           </div>
-          <p className="mt-1 text-sm text-blue-200">{t('planForOneBusiness')}</p>
+          <p className="mt-1 text-sm text-white/90">{t('planForOneBusiness')}</p>
           <p className="mt-4 text-sm leading-relaxed text-blue-100">
             {t('planInfrastructureIncluded')}
           </p>

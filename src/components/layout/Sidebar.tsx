@@ -167,7 +167,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
           <div key={section} className={cn(index > 0 && 'mt-4')}>
             {label && (rail
               ? <div className="mx-2 mb-2 border-t border-border" aria-hidden="true" />
-              : <p className="mb-1 px-3 text-xs font-medium text-muted-foreground/70">{label}</p>)}
+              : <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{label}</p>)}
             <div className="space-y-0.5">
               {items.map((item) => {
                 const locked = item.planRequired === 'pro' && !isPro
@@ -195,7 +195,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
                       )}
                     >
                       {item.icon}
-                      {!rail && <span className="min-w-0 flex-1 truncate">{navLabel(item)}</span>}
+                      {!rail && <span className="line-clamp-2 min-w-0 flex-1 leading-tight">{navLabel(item)}</span>}
                       {locked && !rail && <Crown size={12} className="shrink-0 text-warning" aria-label="Pro" />}
                     </Link>
                     {hasSubmenu && menuLabel && (

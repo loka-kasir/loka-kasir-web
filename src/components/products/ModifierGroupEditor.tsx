@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Plus, X } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -47,6 +47,7 @@ export default function ModifierGroupEditor(props: EditorProps) {
 }
 
 function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProps) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [name, setName] = useState(group?.name ?? '')
   const [selectType, setSelectType] = useState<ModifierSelectType>(group?.select_type ?? 'MULTIPLE')
@@ -128,13 +129,13 @@ function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProp
   return (
     <Form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); submit() }} className="space-y-5">
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('extraGroupName')}</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('extraGroupExample')} required maxLength={100} className={inputCls} />
+        <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('extraGroupName')}</label>
+        <input id={`${fieldId}-1`} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('extraGroupExample')} required maxLength={100} className={inputCls} />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('extraPickRule')}</label>
-        <div className="grid grid-cols-2 gap-1 p-1 bg-muted/60 rounded-lg">
+        <p id={`${fieldId}-aturan`} className="block text-sm font-medium text-foreground mb-1">{t('extraPickRule')}</p>
+        <div role="group" aria-labelledby={`${fieldId}-aturan`} className="grid grid-cols-2 gap-1 p-1 bg-muted/60 rounded-lg">
           {(['SINGLE', 'MULTIPLE'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={selectType === v} onClick={() => setSelectType(v)}
               className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors',
@@ -159,12 +160,12 @@ function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProp
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-2">{t('extraOptions')}</label>
-        <div className="space-y-2">
+        <p id={`${fieldId}-pilihan`} className="block text-sm font-medium text-foreground mb-2">{t('extraOptions')}</p>
+        <div role="group" aria-labelledby={`${fieldId}-pilihan`} className="space-y-2">
           {options.map((o, i) => (
             <div key={o.rowKey} className="flex items-center gap-2">
-              <input value={o.name} onChange={(e) => setOption(i, { name: e.target.value })} placeholder={t('extraOptionName')} maxLength={100} className={cn(inputCls, 'flex-1 min-w-0')} />
-              <input type="number" min={0} inputMode="numeric" value={o.price} onChange={(e) => setOption(i, { price: e.target.value })} placeholder={t('extraOptionPrice')} className={cn(inputCls, 'w-32 shrink-0')} />
+              <input value={o.name} onChange={(e) => setOption(i, { name: e.target.value })} aria-label={`${t('extraOptionName')} ${i + 1}`} placeholder={t('extraOptionName')} maxLength={100} className={cn(inputCls, 'flex-1 min-w-0')} />
+              <input type="number" min={0} inputMode="numeric" value={o.price} onChange={(e) => setOption(i, { price: e.target.value })} aria-label={`${t('extraOptionPrice')} ${i + 1}`} placeholder={t('extraOptionPrice')} className={cn(inputCls, 'w-32 shrink-0')} />
               <label className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground shrink-0" title={t('extraOptionAvailable')}>
                 <input type="checkbox" checked={o.is_available} onChange={(e) => setOption(i, { is_available: e.target.checked })} className="rounded" />
                 {t('extraOptionAvailable')}
@@ -196,7 +197,7 @@ function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProp
       {showProducts && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-medium text-foreground">{t('extraProducts')}</label>
+            <label htmlFor={`${fieldId}-produk`} className="text-sm font-medium text-foreground">{t('extraProducts')}</label>
             <span className="text-xs text-muted-foreground">{t('extraProductsCount', { count: productIds.size })}</span>
           </div>
           {productIds.size > 0 && (
@@ -208,7 +209,7 @@ function EditorBody({ group, showProducts = true, onClose, onSaved }: EditorProp
               ))}
             </div>
           )}
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('extraProductsSearch')} className={inputCls} />
+          <input id={`${fieldId}-produk`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('extraProductsSearch')} className={inputCls} />
           <div className="mt-2 max-h-56 overflow-y-auto border border-border rounded-xl divide-y divide-border">
             {visibleProducts.map((p) => (
               <label key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm hover:bg-muted/50 cursor-pointer">

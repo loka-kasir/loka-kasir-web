@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { matchLocale, setActiveLocale, type Locale } from '@/lib/i18n'
+import { isLocaleLoaded, loadLocale, matchLocale, setActiveLocale, type Locale } from '@/lib/i18n'
 
 interface LocaleState {
   locale: Locale
@@ -17,13 +17,24 @@ interface LocaleState {
  * Bawaannya Bahasa Indonesia; bahasa Inggris dipilih lewat menu bahasa dan
  * diingat di peramban ini.
  */
+let requested: Locale | null = null
+
 export const useLocaleStore = create<LocaleState>()(
   persist(
     (set) => ({
       locale: initialLocale(),
       setLocale: (locale) => {
-        setActiveLocale(locale)
-        set({ locale })
+        requested = locale
+        const apply = () => {
+          // Pilihan terakhir yang menang bila tombolnya ditekan berkali-kali
+          // selagi katalognya masih diunduh.
+          if (requested !== locale) return
+          setActiveLocale(locale)
+          set({ locale })
+        }
+        if (isLocaleLoaded(locale)) apply()
+        // Katalog gagal diunduh (jaringan putus): bahasanya tidak jadi berganti.
+        else loadLocale(locale).then(apply, () => { requested = null })
       },
     }),
     {

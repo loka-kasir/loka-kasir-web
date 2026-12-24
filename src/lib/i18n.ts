@@ -1,4 +1,4 @@
-import { messages, type MessageKey } from './messages'
+import { id, type Catalog, type MessageKey } from './messages'
 import { applyMoneyLocale } from './money'
 
 /**
@@ -59,6 +59,29 @@ export function matchLocale(candidate: string | null | undefined): Locale | null
     : null
 }
 
+/**
+ * Katalog yang sudah ada di memori. Bahasa Indonesia selalu ikut karena dipakai
+ * hampir semua pengunjung dan menjadi cadangan; bahasa lain diunduh terpisah
+ * supaya layar masuk dan menu QR tidak membawa dua terjemahan sekaligus.
+ */
+const catalogs: Partial<Record<Locale, Catalog>> = { id }
+
+/** Memasang katalog yang sudah dimuat. */
+export function registerCatalog(locale: Locale, catalog: Catalog) {
+  catalogs[locale] = catalog
+}
+
+export function isLocaleLoaded(locale: Locale): boolean {
+  return catalogs[locale] !== undefined
+}
+
+/** Mengunduh katalog sebuah bahasa bila belum ada. Gagal bila jaringan putus. */
+export async function loadLocale(locale: Locale): Promise<void> {
+  if (isLocaleLoaded(locale)) return
+  const { en } = await import('./messages.en')
+  registerCatalog('en', en)
+}
+
 let current: Locale = DEFAULT_LOCALE
 
 export function activeLocale(): Locale {
@@ -88,7 +111,7 @@ export function setActiveLocale(locale: Locale) {
  * Kunci yang belum diterjemahkan jatuh ke bahasa Indonesia, bukan kosong.
  */
 export function t(key: MessageKey, args?: Record<string, string | number>): string {
-  const template = messages[current]?.[key] ?? messages[DEFAULT_LOCALE][key]
+  const template = catalogs[current]?.[key] ?? id[key]
   if (!template) return `[${key}]`
   if (!args) return template
   return template.replace(/\{(\w+)\}/g, (whole, name: string) =>

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import NumericInput from '@/components/ui/NumericInput'
 import { getCostBasis } from '@/api/stock'
@@ -26,6 +27,7 @@ export default function StockCostField({
   value: string
   onChange: (v: string) => void
 }) {
+  const fieldId = useId()
   const unitCost = stockEntryUnitCost(value, weight, weightUnit)
   const { data: basis } = useQuery({
     queryKey: ['product-cost-basis', productId, variantId ?? null],
@@ -39,12 +41,12 @@ export default function StockCostField({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-foreground mb-1.5">
+      <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
         {t('stockCostIn', { unit: unitName })} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
       </label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">Rp</span>
-        <NumericInput
+        <NumericInput id={`${fieldId}-1`}
           type="number"
           min="0"
           step="any"

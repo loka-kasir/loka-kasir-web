@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Eye, Check, X, ClipboardCheck, Store, Smartphone } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -63,6 +63,7 @@ function signed(
 }
 
 export default function StockOpnamePage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const businessId = user?.business?.id ?? ''
@@ -422,8 +423,8 @@ export default function StockOpnamePage() {
       <Modal open={createModal} onClose={() => { setCreateModal(false); resetForm() }} title={t('opnameNew')}>
         <div className="space-y-3">
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">{t('labelOutlet')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-1`} className="block text-xs text-muted-foreground mb-1">{t('labelOutlet')}</label>
+            <SearchableSelect id={`${fieldId}-1`}
               value={form.outlet_id}
               onChange={(v) => setForm(f => ({ ...f, outlet_id: v }))}
               options={outlets.map(o => ({ value: o.id, label: o.name }))}
@@ -434,11 +435,13 @@ export default function StockOpnamePage() {
           </div>
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">{t('opnameScope')}</label>
-            <div className="grid grid-cols-2 gap-2">
+            <p id={`${fieldId}-cakupan`} className="block text-xs text-muted-foreground mb-1">{t('opnameScope')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-cakupan`} className="grid grid-cols-2 gap-2">
               {(['ALL', 'CATEGORY'] as const).map(scope => (
                 <button
                   key={scope}
+                  type="button"
+                  aria-pressed={form.scope_type === scope}
                   onClick={() => setForm(f => ({ ...f, scope_type: scope, scope_ref_id: '' }))}
                   className={`px-3 py-2 text-sm rounded-xl border transition ${
                     form.scope_type === scope
@@ -454,8 +457,8 @@ export default function StockOpnamePage() {
 
           {form.scope_type === 'CATEGORY' && (
             <div>
-              <label className="block text-xs text-muted-foreground mb-1">{t('labelCategory')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-2`} className="block text-xs text-muted-foreground mb-1">{t('labelCategory')}</label>
+              <SearchableSelect id={`${fieldId}-2`}
                 value={form.scope_ref_id}
                 onChange={(v) => setForm(f => ({ ...f, scope_ref_id: v }))}
                 options={categories.map((c: { id: string; name: string }) => ({ value: c.id, label: c.name }))}
@@ -467,8 +470,8 @@ export default function StockOpnamePage() {
           )}
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">{t('labelNote')}</label>
-            <input
+            <label htmlFor={`${fieldId}-3`} className="block text-xs text-muted-foreground mb-1">{t('labelNote')}</label>
+            <input id={`${fieldId}-3`}
               value={form.notes}
               onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}
               className="w-full px-3 py-2 border border-border rounded-xl bg-background text-sm"

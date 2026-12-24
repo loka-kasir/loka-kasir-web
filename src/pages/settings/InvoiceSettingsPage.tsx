@@ -12,6 +12,7 @@ import {
 import { useOutletStore } from '@/store/outletStore'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm'
 const btn = 'rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50'
@@ -95,7 +96,7 @@ function InvoiceForm({ outletId, data }: { outletId: string; data: InvoiceSettin
       </section>
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={save.isPending}>{t('actionSave')}</button>
-        <button type="button" className={btn} disabled={copyAll.isPending} onClick={() => { if (window.confirm(t('invSetCopyConfirm'))) copyAll.mutate() }}>{t('invSetCopyAll')}</button>
+        <button type="button" className={btn} disabled={copyAll.isPending} onClick={async () => { if (await confirmDialog(t('invSetCopyConfirm'), { confirmLabel: t('invSetCopyAll') })) copyAll.mutate() }}>{t('invSetCopyAll')}</button>
       </div>
     </Form>
   )

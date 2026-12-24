@@ -28,6 +28,7 @@ import { pricePerWeightUnit, weightUnitLabel } from '@/lib/money'
 import { csvFilename } from '@/lib/exportUtils'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 export default function ProductsPage() {
   const navigate = useNavigate()
@@ -146,8 +147,8 @@ export default function ProductsPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const handleDelete = (p: Product) => {
-    if (!confirm(t('confirmDeleteNamed', { name: p.name }))) return
+  const handleDelete = async (p: Product) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: p.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(p.id)
   }
 
@@ -178,10 +179,10 @@ export default function ProductsPage() {
 
   const bulkBusy = bulkActiveMut.isPending || bulkDeleteMut.isPending
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     const ids = Array.from(selectedIds)
     if (ids.length === 0) return
-    if (!confirm(t('productBulkDeleteConfirm', { count: ids.length }))) return
+    if (!await confirmDialog(t('productBulkDeleteConfirm', { count: ids.length }), { confirmLabel: t('actionDelete'), danger: true })) return
     bulkDeleteMut.mutate(ids)
   }
 

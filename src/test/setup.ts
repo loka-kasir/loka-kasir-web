@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom'
+import { registerCatalog } from '../lib/i18n'
+import { en } from '../lib/messages.en'
+
+// Uji mengganti bahasa secara sinkron, jadi katalognya sudah siap sejak awal.
+registerCatalog('en', en)
 
 // Node 25 membawa `localStorage` bawaan yang menimpa milik jsdom. Tanpa
 // `--localstorage-file` objek itu tidak punya getItem/setItem, sehingga setiap

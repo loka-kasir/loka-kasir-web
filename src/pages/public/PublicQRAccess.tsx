@@ -26,9 +26,9 @@ function QRScreen() {
   }, [])
 
   if (!ready) return null
-  if (!unavailable) return <Outlet />
+  if (!unavailable) return <main><Outlet /></main>
   return (
-    <PublicNotice role="alert" icon={Loka.Qr} title={t('qrUnavailableTitle')} body={t('errQrProRequired')} />
+    <main><PublicNotice role="alert" icon={Loka.Qr} title={t('qrUnavailableTitle')} body={t('errQrProRequired')} /></main>
   )
 }
 

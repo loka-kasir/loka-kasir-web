@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Download as ArrowDownToLine, Sliders as SlidersHorizontal, Box as Package, AlertTriangle, TrendingUp, Upload, Flame } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -26,6 +26,7 @@ import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import type { RawMaterial } from '@/types'
 import { formatQuantity } from '@/lib/money'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { getUnits } from '@/api/library'
 import NumericInput from '@/components/ui/NumericInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -51,6 +52,7 @@ function StockInForm({
   onSubmit: (data: StockInPayload) => void
   loading: boolean
 }) {
+  const fieldId = useId()
   const [qty, setQty] = useState('')
   const [cost, setCost] = useState('')
   const [notes, setNotes] = useState('')
@@ -82,16 +84,16 @@ function StockInForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('labelUnit')}</label>
-        <MaterialUnitSelect base={baseUnit} factor={factor} onChange={next => {
+        <label htmlFor={`${fieldId}-satuan`} className="block text-sm font-medium text-foreground mb-1">{t('labelUnit')}</label>
+        <MaterialUnitSelect id={`${fieldId}-satuan`} base={baseUnit} factor={factor} onChange={next => {
           if (validNumericInput(qty)) setQty(String(convertMaterialQuantity(parseNumericInput(qty), factor / next)))
           if (validNumericInput(cost)) setCost(String(convertMaterialQuantity(parseNumericInput(cost), next / factor)))
           setFactor(next)
         }} />
       </div>
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('rmQtyIn')}</label>
-        <NumericInput
+        <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('rmQtyIn')}</label>
+        <NumericInput id={`${fieldId}-1`}
           type="number"
           min="0"
           step="any"
@@ -102,8 +104,8 @@ function StockInForm({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('rmPurchasePricePerUnit')}</label>
-        <NumericInput
+        <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('rmPurchasePricePerUnit')}</label>
+        <NumericInput id={`${fieldId}-2`}
           type="number"
           min="0" step="any"
           className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -113,8 +115,8 @@ function StockInForm({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-        <input
+        <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+        <input id={`${fieldId}-3`}
           type="text"
           className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder={t('rmNotesPlaceholder')}
@@ -149,6 +151,7 @@ function StockInForm({
 // ─── Main Page ──────────────────────────────────────────────────────────────
 
 export default function RawMaterialsPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -428,7 +431,7 @@ export default function RawMaterialsPage() {
                           <Flame size={14} />
                         </button>
                         <EditButton onClick={() => openEdit(item)} />
-                        <DeleteButton onClick={() => { if (confirm(t('rmDeleteConfirm'))) deleteMut.mutate(item.id) }} />
+                        <DeleteButton onClick={async () => { if (await confirmDialog(t('rmDeleteConfirm'), { confirmLabel: t('actionDelete'), danger: true })) deleteMut.mutate(item.id) }} />
                       </div>
                     </td>
                   </tr>
@@ -459,8 +462,8 @@ export default function RawMaterialsPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-            <input
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+            <input id={`${fieldId}-1`}
               type="text"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={t('rmNameExample')}
@@ -469,8 +472,8 @@ export default function RawMaterialsPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('skuOptional')}</label>
-            <input
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('skuOptional')}</label>
+            <input id={`${fieldId}-2`}
               type="text"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={t('rmSkuExample')}
@@ -479,15 +482,15 @@ export default function RawMaterialsPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelUnit')}</label>
-            <SearchableSelect disabled={!!formModal.item?.unit} value={formData.unit_id ?? ''} onChange={v => setFormData(prev => ({ ...prev, unit_id: v || null }))}
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('labelUnit')}</label>
+            <SearchableSelect id={`${fieldId}-3`} disabled={!!formModal.item?.unit} value={formData.unit_id ?? ''} onChange={v => setFormData(prev => ({ ...prev, unit_id: v || null }))}
               options={(unitsData?.data.data ?? []).map(unit => ({ value: unit.id, label: `${unit.name} (${unit.alias})` }))}
               placeholder={`${t('labelUnit')} —`} label={t('labelUnit')} className="w-full" />
             <p className="text-xs text-muted-foreground mt-1">{t('rmUnitHint')}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('rmMinStock')}</label>
-            <NumericInput
+            <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('rmMinStock')}</label>
+            <NumericInput id={`${fieldId}-4`}
               type="number"
               min="0"
               step="any"
@@ -541,8 +544,8 @@ export default function RawMaterialsPage() {
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('rmActualStock')}</label>
-              <NumericInput
+              <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">{t('rmActualStock')}</label>
+              <NumericInput id={`${fieldId}-5`}
                 type="number"
                 min="0"
                 step="any"
@@ -552,8 +555,8 @@ export default function RawMaterialsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-              <input
+              <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+              <input id={`${fieldId}-6`}
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={t('rmAdjustReasonPlaceholder')}
@@ -604,10 +607,10 @@ export default function RawMaterialsPage() {
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-7`} className="block text-sm font-medium text-foreground mb-1">
                 {t('rmWasteQty')} <span className="text-red-500 dark:text-red-400">*</span>
               </label>
-              <NumericInput
+              <NumericInput id={`${fieldId}-7`}
                 type="number"
                 min="0"
                 step="any"
@@ -624,8 +627,8 @@ export default function RawMaterialsPage() {
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-              <input
+              <label htmlFor={`${fieldId}-8`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+              <input id={`${fieldId}-8`}
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
                 placeholder={t('rmWasteReasonPlaceholder')}

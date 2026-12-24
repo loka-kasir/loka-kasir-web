@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useKeysetPager } from '@/lib/keyset'
 import { Search, Smartphone } from '@/components/icons/loka'
@@ -37,6 +37,7 @@ function actionBadge(clockOut: string | null) {
  * dan halamannya terbaca seolah dua halaman berbeda saling menempel.
  */
 export default function AttendancePage({ embedded = false }: { embedded?: boolean } = {}) {
+  const fieldId = useId()
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<Omit<AttendanceFilterParams, 'page' | 'limit'>>({
     start_date: '',
@@ -180,8 +181,8 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {/* Start date */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('labelFromDateShort')}</label>
-              <input
+              <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-muted-foreground mb-1">{t('labelFromDateShort')}</label>
+              <input id={`${fieldId}-1`}
                 type="date"
                 value={filters.start_date}
                 onChange={(e) => handleFilterChange('start_date', e.target.value)}
@@ -191,8 +192,8 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
 
             {/* End date */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('labelToDateShort')}</label>
-              <input
+              <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-muted-foreground mb-1">{t('labelToDateShort')}</label>
+              <input id={`${fieldId}-2`}
                 type="date"
                 value={filters.end_date}
                 onChange={(e) => handleFilterChange('end_date', e.target.value)}
@@ -202,8 +203,8 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
 
             {/* Outlet */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('labelOutlet')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-3`} className="block text-xs font-medium text-muted-foreground mb-1">{t('labelOutlet')}</label>
+              <SearchableSelect id={`${fieldId}-3`}
                 value={filters.outlet_id ?? ''}
                 onChange={(v) => handleFilterChange('outlet_id', v)}
                 options={[
@@ -218,10 +219,10 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
 
             {/* Search nama karyawan */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('attSearchName')}</label>
+              <label htmlFor={`${fieldId}-4`} className="block text-xs font-medium text-muted-foreground mb-1">{t('attSearchName')}</label>
               <div className="relative">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
+                <input id={`${fieldId}-4`}
                   type="text"
                   value={filters.employee_name}
                   onChange={(e) => handleFilterChange('employee_name', e.target.value)}
@@ -233,8 +234,8 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
 
             {/* Employee dropdown */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('navEmployees')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-5`} className="block text-xs font-medium text-muted-foreground mb-1">{t('navEmployees')}</label>
+              <SearchableSelect id={`${fieldId}-5`}
                 value={filters.employee_id ?? ''}
                 onChange={(v) => handleFilterChange('employee_id', v)}
                 options={[
@@ -249,8 +250,8 @@ export default function AttendancePage({ embedded = false }: { embedded?: boolea
 
             {/* Status */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">{t('labelStatus')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-6`} className="block text-xs font-medium text-muted-foreground mb-1">{t('labelStatus')}</label>
+              <SearchableSelect id={`${fieldId}-6`}
                 value={filters.status ?? ''}
                 onChange={(v) => handleFilterChange('status', v as AttendanceStatus | '')}
                 options={[

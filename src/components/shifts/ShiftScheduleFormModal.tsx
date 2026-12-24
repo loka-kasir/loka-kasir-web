@@ -1,6 +1,6 @@
 import NumericInput from '@/components/ui/NumericInput'
 import Form from '@/components/ui/Form'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -30,6 +30,7 @@ interface Props {
 }
 
 export default function ShiftScheduleFormModal({ schedule, open, onClose, onSuccess }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const baseForm: FormState = schedule
     ? {
@@ -83,29 +84,29 @@ export default function ShiftScheduleFormModal({ schedule, open, onClose, onSucc
     <Modal open={open} onClose={onClose} title={schedule ? t('scheduleEdit') : t('scheduleAdd')} size="sm">
       <Form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('scheduleName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-          <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('scheduleNameExample')}
+          <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('scheduleName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+          <input id={`${fieldId}-1`} type="text" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('scheduleNameExample')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('scheduleStartTime')}</label>
-            <div className="flex gap-1.5 items-center">
-              <NumericInput type="number" min={0} max={23} value={form.start_hour} onChange={(e) => set('start_hour', e.target.value)}
+            <p id={`${fieldId}-mulai`} className="block text-xs font-medium text-foreground mb-1">{t('scheduleStartTime')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-mulai`} className="flex gap-1.5 items-center">
+              <NumericInput type="number" min={0} max={23} aria-label={t('timeHour')} value={form.start_hour} onChange={(e) => set('start_hour', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="HH" />
               <span className="text-muted-foreground font-semibold">:</span>
-              <NumericInput type="number" min={0} max={59} value={form.start_minute} onChange={(e) => set('start_minute', e.target.value)}
+              <NumericInput type="number" min={0} max={59} aria-label={t('timeMinute')} value={form.start_minute} onChange={(e) => set('start_minute', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="MM" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('scheduleEndTime')}</label>
-            <div className="flex gap-1.5 items-center">
-              <NumericInput type="number" min={0} max={23} value={form.end_hour} onChange={(e) => set('end_hour', e.target.value)}
+            <p id={`${fieldId}-selesai`} className="block text-xs font-medium text-foreground mb-1">{t('scheduleEndTime')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-selesai`} className="flex gap-1.5 items-center">
+              <NumericInput type="number" min={0} max={23} aria-label={t('timeHour')} value={form.end_hour} onChange={(e) => set('end_hour', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="HH" />
               <span className="text-muted-foreground font-semibold">:</span>
-              <NumericInput type="number" min={0} max={59} value={form.end_minute} onChange={(e) => set('end_minute', e.target.value)}
+              <NumericInput type="number" min={0} max={59} aria-label={t('timeMinute')} value={form.end_minute} onChange={(e) => set('end_minute', e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono" placeholder="MM" />
             </div>
           </div>

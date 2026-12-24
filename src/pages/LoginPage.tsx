@@ -122,7 +122,7 @@ export default function LoginPage() {
             Mengikuti layar masuk di aplikasi: form langsung di atas panel
             putih tanpa kartu di dalam kartu, satu kolom selebar 24rem, dan
             hal sekunder (daftar, lupa password, bantuan) di bawah garis. */}
-        <div className="relative min-w-0 flex-1 overflow-y-auto">
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
           <div className="flex min-h-full flex-col px-6 py-5 sm:px-10">
             {/* Pemilih bahasa dan tema ikut alur halaman, bukan melayang di
                 atas form; keduanya HARUS ada di sini karena Pengaturan berada
@@ -144,7 +144,7 @@ export default function LoginPage() {
               <div className="w-full max-w-sm">
                 <img src="/logo.svg" alt="Loka Kasir" className="mb-8 h-9 w-auto lg:hidden" />
 
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">{t('loginTitle')}</h2>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t('loginTitle')}</h1>
                 <p className="mt-1.5 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
 
                 <Form onSubmit={handleLogin} className="mt-8 space-y-4">
@@ -180,7 +180,6 @@ export default function LoginPage() {
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
                         required
                         className="h-11 rounded-[10px] pr-12"
                       />
@@ -240,7 +239,7 @@ export default function LoginPage() {
               </a>
             </p>
           </div>
-        </div>
+        </main>
 
       </div>
 

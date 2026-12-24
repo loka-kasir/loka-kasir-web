@@ -35,7 +35,7 @@ export default function SalesLoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background px-6 py-5 sm:px-10">
+    <main className="flex min-h-dvh flex-col bg-background px-6 py-5 sm:px-10">
       <div className="flex justify-end">
         <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Tema terang' : 'Tema gelap'}>
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -54,7 +54,7 @@ export default function SalesLoginPage() {
             <div className="space-y-1.5">
               <Label htmlFor="sales-password">Kata sandi</Label>
               <div className="relative">
-                <Input id="sales-password" type={showPass ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="h-11 rounded-[10px] pr-12" />
+                <Input id="sales-password" type={showPass ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required className="h-11 rounded-[10px] pr-12" />
                 <Button type="button" variant="ghost" size="icon" onClick={() => setShowPass(!showPass)} aria-label={showPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 text-muted-foreground">
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </Button>
@@ -71,6 +71,6 @@ export default function SalesLoginPage() {
           <MessageCircle size={13} /> Hubungi kami
         </a>
       </p>
-    </div>
+    </main>
   )
 }

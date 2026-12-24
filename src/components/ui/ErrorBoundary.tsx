@@ -56,7 +56,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               Pesan teknisnya di baris kecil: berguna untuk tim, bukan pengguna.
               Tanpa ini, tangkapan layar dari pengguna tidak memberi tahu halaman
               mana yang gagal. */}
-          <p className="text-xs text-muted-foreground/70 mt-2 font-mono break-all">
+          <p className="text-xs text-muted-foreground mt-2 font-mono break-all">
             {window.location.pathname}
             {this.state.error?.message && <><br />{this.state.error.message}</>}
           </p>

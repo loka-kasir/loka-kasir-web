@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -23,6 +23,7 @@ interface Props {
 }
 
 export default function CustomerFormModal({ customer, businessId, open, onClose, onSuccess }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const baseForm: FormState = customer
     ? { name: customer.name, phone: customer.phone ?? '', email: customer.email ?? '', address: customer.address ?? '', notes: customer.notes ?? '', is_member: customer.is_member ?? false }
@@ -79,30 +80,30 @@ export default function CustomerFormModal({ customer, businessId, open, onClose,
     <Modal open={open} onClose={onClose} title={customer ? t('customerEdit') : t('customerAdd')} size="sm">
       <Form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-          <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('customerNamePlaceholder')}
+          <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+          <input id={`${fieldId}-1`} type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('customerNamePlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('labelPhone')}{phoneRequired && <> <span className="text-red-500 dark:text-red-400">*</span></>}</label>
-            <input type="text" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t('phonePlaceholder')}
+            <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-foreground mb-1">{t('labelPhone')}{phoneRequired && <> <span className="text-red-500 dark:text-red-400">*</span></>}</label>
+            <input id={`${fieldId}-2`} type="text" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t('phonePlaceholder')}
               className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('labelEmail')}</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t('emailPlaceholder')}
+            <label htmlFor={`${fieldId}-3`} className="block text-xs font-medium text-foreground mb-1">{t('labelEmail')}</label>
+            <input id={`${fieldId}-3`} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t('emailPlaceholder')}
               className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelAddress')}</label>
-          <textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} rows={2} placeholder={t('addressPlaceholder')}
+          <label htmlFor={`${fieldId}-4`} className="block text-xs font-medium text-foreground mb-1">{t('labelAddress')}</label>
+          <textarea id={`${fieldId}-4`} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} rows={2} placeholder={t('addressPlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelNote')}</label>
-          <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} placeholder={t('customerNotePlaceholder')}
+          <label htmlFor={`${fieldId}-5`} className="block text-xs font-medium text-foreground mb-1">{t('labelNote')}</label>
+          <textarea id={`${fieldId}-5`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} placeholder={t('customerNotePlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
         </div>
         <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl border border-border px-3 py-2.5 hover:border-blue-400">

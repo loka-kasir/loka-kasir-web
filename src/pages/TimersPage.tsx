@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, getErrorMessage, toTitleCase } from '@/lib/utils'
 import { activeLocale, t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const dur = (m: number) => `${Math.floor(m / 60)}j ${m % 60}m`
@@ -58,7 +59,7 @@ export default function TimersPage() {
                   {s.status === 'RUNNING' && s.paused_at && <button type="button" className="rounded-lg border border-border px-2 py-1 text-xs font-semibold" disabled={act.isPending} onClick={() => act.mutate(() => resumeTimer(s.id))}>{t('tmResume')}</button>}
                   {s.status === 'RUNNING' && (
                     <button type="button" className="rounded-lg border border-border px-2 py-1 text-xs font-semibold text-red-600" disabled={act.isPending}
-                      onClick={() => { if (window.confirm(t('tmStopConfirm'))) act.mutate(() => stopTimer(s.id)) }}>{t('tmStop')}</button>
+                      onClick={async () => { if (await confirmDialog(t('tmStopConfirm'), { confirmLabel: t('tmStop'), danger: true })) act.mutate(() => stopTimer(s.id)) }}>{t('tmStop')}</button>
                   )}
                 </div>
               ) },

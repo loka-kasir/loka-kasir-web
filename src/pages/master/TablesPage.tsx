@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Clock, Grid as LayoutGrid, List, Store as GitBranch, Qr as QrCode, BookmarkCheck, BookmarkX, CheckDouble as CheckCheck, Gift, Dice as Dices, Gamepad as Gamepad2 } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -21,6 +21,7 @@ import { useOutletStore } from '@/store/outletStore'
 import type { Table, Outlet } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 // Fungsi, bukan konstanta: labelnya memanggil t(), dan konstanta modul
 // dievaluasi sekali saat berkas dimuat — bahasanya akan terkunci.
@@ -49,6 +50,7 @@ const TABLE_MAP_STYLE: Record<string, { card: string; border: string; text: stri
 }
 
 export default function TablesPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user, can } = useAuthStore()
   const canManageRentalPromos = ['OWNER', 'ADMIN'].includes(user?.role?.code ?? '') && can('pos.manage_tables')
@@ -172,8 +174,8 @@ export default function TablesPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const handleClear = (table: Table) => {
-    if (!confirm(t('tableClearConfirm', { name: table.number }))) return
+  const handleClear = async (table: Table) => {
+    if (!await confirmDialog(t('tableClearConfirm', { name: table.number }), { confirmLabel: t('tableClear') })) return
     clearMut.mutate(table)
   }
 
@@ -203,8 +205,8 @@ export default function TablesPage() {
     if (editTable) updateMut.mutate(); else createMut.mutate()
   }
 
-  const handleDelete = (table: Table) => {
-    if (!confirm(t('tableDeleteConfirm', { name: table.number }))) return
+  const handleDelete = async (table: Table) => {
+    if (!await confirmDialog(t('tableDeleteConfirm', { name: table.number }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(table.id)
   }
 
@@ -407,8 +409,8 @@ export default function TablesPage() {
       <Modal open={showForm} onClose={closeForm} title={editTable ? t('tableEdit') : t('tableAdd')} size="sm">
         <Form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('tableLabel')} <span className="text-red-500 dark:text-red-400">*</span></label>
-            <input
+            <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('tableLabel')} <span className="text-red-500 dark:text-red-400">*</span></label>
+            <input id={`${fieldId}-1`}
               type="text"
               value={tableNumber}
               onChange={(e) => setTableNumber(e.target.value)}
@@ -417,12 +419,13 @@ export default function TablesPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('tableKindLabel')}</label>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-muted rounded-xl">
+            <p id={`${fieldId}-jenis`} className="block text-xs font-medium text-foreground mb-1">{t('tableKindLabel')}</p>
+            <div role="group" aria-labelledby={`${fieldId}-jenis`} className="grid grid-cols-2 gap-1 p-1 bg-muted rounded-xl">
               {(['DINE', 'RENTAL'] as const).map((kind) => (
                 <button
                   key={kind}
                   type="button"
+                  aria-pressed={tableKind === kind}
                   onClick={() => setTableKind(kind)}
                   className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition ${tableKind === kind ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
                 >
@@ -433,11 +436,11 @@ export default function TablesPage() {
           </div>
           {tableKind === 'RENTAL' && (
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1">{t('tableRentalChoices')} <span className="text-red-500 dark:text-red-400">*</span></label>
+              <p id={`${fieldId}-sewa`} className="block text-xs font-medium text-foreground mb-1">{t('tableRentalChoices')} <span className="text-red-500 dark:text-red-400">*</span></p>
               {timedData && timedProducts.length === 0 ? (
                 <p className="text-xs text-muted-foreground bg-muted rounded-xl px-3 py-2">{t('tableRentalNoProduct')}</p>
               ) : (
-                <div className="rounded-xl border border-border divide-y divide-border max-h-56 overflow-y-auto">
+                <div role="group" aria-labelledby={`${fieldId}-sewa`} className="rounded-xl border border-border divide-y divide-border max-h-56 overflow-y-auto">
                   {timedProducts.map((p) => {
                     const checked = rentalProductIds.includes(p.id)
                     return (

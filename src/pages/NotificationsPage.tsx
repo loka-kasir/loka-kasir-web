@@ -12,6 +12,7 @@ import { formatDateTime, getErrorMessage } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { notificationRoute } from '@/lib/notificationRoute'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 export default function NotificationsPage() {
   const qc = useQueryClient()
@@ -61,8 +62,8 @@ export default function NotificationsPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const handleDelete = (notif: Notification) => {
-    if (!confirm(t('notifConfirmDelete'))) return
+  const handleDelete = async (notif: Notification) => {
+    if (!await confirmDialog(t('notifConfirmDelete'), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(notif.id)
   }
 

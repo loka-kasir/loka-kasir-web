@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore'
 import { useOutletStore } from '@/store/outletStore'
 import { formatCurrency, getErrorMessage, toTitleCase } from '@/lib/utils'
 import { activeLocale, t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import type { MessageKey } from '@/lib/messages'
 
 /** Alur status per archetype — sama dengan OrderArchetype.validNextStatuses di aplikasi. */
@@ -70,7 +71,7 @@ export default function JobQueuePage() {
                   <div className="flex flex-wrap gap-2 pt-1">
                     {(flow[cur] ?? []).map(next => (
                       <button key={next} type="button" disabled={advance.isPending}
-                        onClick={() => { if (next !== 'canceled' || window.confirm(t('jqCancelConfirm'))) advance.mutate({ id: tx.transaction_id, next }) }}
+                        onClick={async () => { if (next !== 'canceled' || await confirmDialog(t('jqCancelConfirm'), { confirmLabel: t('actionCancelOrder'), cancelLabel: t('bmCancelKeep'), danger: true })) advance.mutate({ id: tx.transaction_id, next }) }}
                         className={next === 'canceled' ? 'rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-red-600' : 'rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground'}>
                         {label(next)}
                       </button>

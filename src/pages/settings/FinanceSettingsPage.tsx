@@ -1,6 +1,6 @@
 import { parseNumericInput, validNumericInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calculator, Money as DollarSign, Target, TrendingUp, ArrowRight } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -14,6 +14,7 @@ import { t } from '@/lib/i18n'
 // Using key={opex?.id} on this component forces a remount when server data
 // arrives, so useState initializers run exactly once with the real values.
 function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [fixedCosts, setFixedCosts] = useState(String(initialOpex?.monthly_fixed_costs ?? 0))
   const [salesVolume, setSalesVolume] = useState(String(initialOpex?.target_sales_volume ?? 1))
@@ -55,13 +56,13 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
       {/* Fields */}
       <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <DollarSign size={14} className="text-muted-foreground" />
               {t('financeFixedCostsLabel', { currency: activeMoney().currency })}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-1`}
             type="number"
             min="0" step="any"
             className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -73,13 +74,13 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <Target size={14} className="text-muted-foreground" />
               {t('financeSalesVolumeLabel')}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-2`}
             type="number"
             min="1"
             className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -91,7 +92,7 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-margin`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <TrendingUp size={14} className="text-muted-foreground" />
               {t('financeMarginLabel')}
@@ -99,7 +100,7 @@ function OpexForm({ initialOpex }: { initialOpex?: BusinessOpex }) {
           </label>
           <div className="flex items-center gap-3">
             <input
-              type="range"
+              id={`${fieldId}-margin`} type="range"
               min="0"
               max="100"
               step="1"

@@ -1,6 +1,6 @@
 import NumericInput from '@/components/ui/NumericInput'
 import Form from '@/components/ui/Form'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -18,6 +18,7 @@ import {
 import type { Outlet } from '@/types'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { formatMoney } from '@/lib/money'
 import { BILL_PREFIX_MAX, billNumberExample } from '@/lib/billNumber'
 
@@ -108,6 +109,7 @@ interface OutletFormModalProps {
 }
 
 export default function OutletFormModal({ outlet, businessId, open, onClose, onSuccess }: OutletFormModalProps) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const isEdit = outlet !== null
 
@@ -326,7 +328,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.name.trim()) { toast.error(t('outletNameRequired')); return }
     // Mematikan outlet dikonfirmasi sekali lagi sebelum tersimpan.
@@ -340,7 +342,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
     // menyalakan tidak merusak apa pun, dan dialog yang muncul di kedua arah
     // cepat berubah jadi tombol yang diklik tanpa dibaca.
     if (isEdit && outlet?.is_active && !form.is_active) {
-      if (!window.confirm(t('outletDeactivateConfirm'))) return
+      if (!await confirmDialog(t('outletDeactivateConfirm'), { confirmLabel: t('actionDeactivate'), danger: true })) return
     }
     if (isEdit) { updateMut.mutate() } else { createMut.mutate() }
   }
@@ -355,8 +357,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
       <Form onSubmit={handleSubmit} className="space-y-4">
 
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('outletName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-          <input
+          <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('outletName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+          <input id={`${fieldId}-1`}
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -365,8 +367,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelAddress')}</label>
-          <textarea
+          <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-foreground mb-1">{t('labelAddress')}</label>
+          <textarea id={`${fieldId}-2`}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
             placeholder={t('outletAddressPlaceholder')}
@@ -375,8 +377,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelPhone')}</label>
-          <input
+          <label htmlFor={`${fieldId}-3`} className="block text-xs font-medium text-foreground mb-1">{t('labelPhone')}</label>
+          <input id={`${fieldId}-3`}
             type="text"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -502,8 +504,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                 />
                 {form.online_pay_at_counter && (
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">{t('payAtCounterMax')}</label>
-                    <NumericInput
+                    <label htmlFor={`${fieldId}-4`} className="block text-xs font-medium text-foreground mb-1">{t('payAtCounterMax')}</label>
+                    <NumericInput id={`${fieldId}-4`}
                       type="number"
                       min={0} step="any"
                       value={form.online_pay_at_counter_max || ''}
@@ -538,8 +540,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
               {form.qr_deposit_pay_enabled && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">{t('qrDepositMinRemaining')}</label>
-                    <NumericInput
+                    <label htmlFor={`${fieldId}-5`} className="block text-xs font-medium text-foreground mb-1">{t('qrDepositMinRemaining')}</label>
+                    <NumericInput id={`${fieldId}-5`}
                       type="number"
                       min={0} step="any"
                       value={form.qr_deposit_min_remaining || ''}
@@ -550,8 +552,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                     <p className="text-xs text-muted-foreground mt-1">{t('qrDepositMinRemainingHint')}</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">{t('qrDepositMaxPerTx')}</label>
-                    <NumericInput
+                    <label htmlFor={`${fieldId}-6`} className="block text-xs font-medium text-foreground mb-1">{t('qrDepositMaxPerTx')}</label>
+                    <NumericInput id={`${fieldId}-6`}
                       type="number"
                       min={0} step="any"
                       value={form.qr_deposit_max_per_tx || ''}
@@ -570,8 +572,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
         <div className="border-t border-border pt-4 space-y-3">
           <p className="text-xs font-semibold text-muted-foreground">{t('receiptSettings')}</p>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('receiptPaperSize')}</label>
-            <SearchableSelect
+            <label htmlFor={`${fieldId}-7`} className="block text-xs font-medium text-foreground mb-1">{t('receiptPaperSize')}</label>
+            <SearchableSelect id={`${fieldId}-7`}
               value={form.paper_size}
               onChange={(v) => setForm({ ...form, paper_size: v })}
               options={[{ value: '58mm', label: '58 mm' }, { value: '80mm', label: '80 mm' }]}
@@ -581,8 +583,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('receiptHeaderText')}</label>
-            <input
+            <label htmlFor={`${fieldId}-8`} className="block text-xs font-medium text-foreground mb-1">{t('receiptHeaderText')}</label>
+            <input id={`${fieldId}-8`}
               type="text"
               maxLength={100}
               value={form.header_text}
@@ -592,8 +594,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">{t('receiptFooterText')}</label>
-            <input
+            <label htmlFor={`${fieldId}-9`} className="block text-xs font-medium text-foreground mb-1">{t('receiptFooterText')}</label>
+            <input id={`${fieldId}-9`}
               type="text"
               maxLength={100}
               value={form.footer_text}
@@ -625,10 +627,10 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
           ))}
           {form.show_social_media && (
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1">{t('receiptInstagramHandle')}</label>
+              <label htmlFor={`${fieldId}-10`} className="block text-xs font-medium text-foreground mb-1">{t('receiptInstagramHandle')}</label>
               <div className="flex items-center border border-border rounded-xl focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden">
                 <span className="px-3 text-sm text-muted-foreground bg-muted border-r border-border py-2">@</span>
-                <input
+                <input id={`${fieldId}-10`}
                   type="text"
                   maxLength={50}
                   value={form.instagram_handle}
@@ -832,11 +834,11 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
           </label>
           {form.rounding_enabled && (
             <div>
-              <label className="block text-xs font-medium text-foreground mb-1">{t('cashRoundingDenomination')}</label>
+              <label htmlFor={`${fieldId}-12`} className="block text-xs font-medium text-foreground mb-1">{t('cashRoundingDenomination')}</label>
               {/* Nominalnya diformat lewat formatCurrency, bukan ditulis
                   "Rp 100": outlet yang membukukan yen atau ringgit tidak
                   boleh melihat rupiah di daftar pilihannya sendiri. */}
-              <SearchableSelect
+              <SearchableSelect id={`${fieldId}-12`}
                 value={String(form.rounding_denomination)}
                 onChange={(v) => setForm({ ...form, rounding_denomination: parseInt(v) })}
                 options={[100, 500, 1000].map((n) => ({ value: String(n), label: formatMoney(n) }))}
@@ -892,7 +894,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
           {form.qris_enabled && (
             <>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisStaticImage')}</label>
+                <label htmlFor={isEdit && !qrisImageUrl ? `${fieldId}-qris` : undefined} className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisStaticImage')}</label>
                 {!isEdit ? (
                   <p className="text-xs text-muted-foreground">{t('qrisSaveFirst')}</p>
                 ) : qrisImageUrl ? (
@@ -904,7 +906,7 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                   </div>
                 ) : (
                   <input
-                    type="file"
+                    id={`${fieldId}-qris`} type="file"
                     accept="image/*"
                     disabled={qrisUploading}
                     onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleQrisUpload(f) }}
@@ -925,8 +927,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                 <p className="text-xs text-amber-700">{t('qrisDynamicNeedsText')}</p>
               )}
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisText')}</label>
-                <textarea
+                <label htmlFor={`${fieldId}-13`} className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisText')}</label>
+                <textarea id={`${fieldId}-13`}
                   rows={3}
                   value={form.qris_payload}
                   onChange={(e) => setForm({ ...form, qris_payload: e.target.value })}
@@ -942,8 +944,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                 </p>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">{t('paymentLink')}</label>
-                <input
+                <label htmlFor={`${fieldId}-14`} className="block text-xs font-medium text-muted-foreground mb-1">{t('paymentLink')}</label>
+                <input id={`${fieldId}-14`}
                   type="url"
                   value={form.payment_link}
                   onChange={(e) => setForm({ ...form, payment_link: e.target.value })}
@@ -987,8 +989,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
               {form.qris_auto_confirm_enabled && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisCfgMatchWindow')}</label>
-                    <SearchableSelect
+                    <label htmlFor={`${fieldId}-15`} className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisCfgMatchWindow')}</label>
+                    <SearchableSelect id={`${fieldId}-15`}
                       value={String(form.qris_match_window_minutes)}
                       onChange={(v) => setForm({ ...form, qris_match_window_minutes: parseInt(v, 10) || 0 })}
                       options={QRIS_MATCH_WINDOWS.map((minutes) => ({
@@ -1002,8 +1004,8 @@ export default function OutletFormModal({ outlet, businessId, open, onClose, onS
                     <p className="text-xs text-muted-foreground mt-1">{t('qrisCfgMatchWindowHint')}</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisCfgExtraApps')}</label>
-                    <input
+                    <label htmlFor={`${fieldId}-16`} className="block text-xs font-medium text-muted-foreground mb-1">{t('qrisCfgExtraApps')}</label>
+                    <input id={`${fieldId}-16`}
                       type="text"
                       value={form.qris_notif_packages}
                       onChange={(e) => setForm({ ...form, qris_notif_packages: e.target.value })}

@@ -7,6 +7,7 @@ import Modal from '@/components/ui/Modal'
 import { getRentalBoardLink, regenerateRentalBoardLink } from '@/api/tables'
 import { getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { useAuthStore } from '@/store/authStore'
 import { useSubscriptionStatus } from '@/hooks/useSubscription'
 
@@ -140,7 +141,7 @@ export default function RentalBoardQrModal({ outletId, outletName, onClose }: Pr
           </div>
 
           {canRegenerate && <button
-            onClick={() => { if (confirm(t('ubQrRegenerateConfirm'))) regenMut.mutate() }}
+            onClick={async () => { if (await confirmDialog(t('ubQrRegenerateConfirm'), { confirmLabel: t('qrRegenerate'), danger: true })) regenMut.mutate() }}
             disabled={regenMut.isPending}
             className="w-full flex items-center justify-center gap-2 py-2.5 text-red-600 dark:text-red-400 text-sm font-semibold rounded-xl hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-50 transition"
           >

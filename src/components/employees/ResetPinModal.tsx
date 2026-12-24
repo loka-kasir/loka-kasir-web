@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Key as KeyRound } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export default function ResetPinModal({ employee, onClose }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [pin, setPin] = useState('')
 
@@ -44,10 +45,10 @@ export default function ResetPinModal({ employee, onClose }: Props) {
           </p>
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">
             {t('pinNew')} <span className="text-red-500 dark:text-red-400">*</span>
           </label>
-          <input
+          <input id={`${fieldId}-1`}
             type="password"
             inputMode="numeric"
             value={pin}

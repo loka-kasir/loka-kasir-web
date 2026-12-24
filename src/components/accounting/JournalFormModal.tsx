@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash as Trash2 } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -35,6 +35,7 @@ const ISSUE_MESSAGE: Record<string, MessageKey> = {
  * aktif setelah debit = kredit (sampai sen), sama dengan aturan server.
  */
 export default function JournalFormModal({ onClose, onCreated }: { onClose: () => void; onCreated?: (number: string | null) => void }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [idempotencyKey] = useState(newIdempotencyKey)
   const [date, setDate] = useState(() => todayISODate())
@@ -96,8 +97,8 @@ export default function JournalFormModal({ onClose, onCreated }: { onClose: () =
             <input id="ju-date" type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('accJournalKind')}</label>
-            <SearchableSelect value={kind} onChange={value => value && setKind(value as JournalKind)} clearable={false} label={t('accJournalKind')}
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('accJournalKind')}</label>
+            <SearchableSelect id={`${fieldId}-1`} value={kind} onChange={value => value && setKind(value as JournalKind)} clearable={false} label={t('accJournalKind')}
               options={JOURNAL_KINDS.map(value => ({ value, label: t(JOURNAL_KIND_LABEL[value]) }))} className="w-full" />
           </div>
           <div>

@@ -103,9 +103,9 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/@tanstack/')) {
               return 'vendor-query'
             }
-            if (id.includes('node_modules/recharts/') || id.includes('node_modules/d3') || id.includes('node_modules/victory')) {
-              return 'vendor-charts'
-            }
+            // Recharts sengaja tidak dikelompokkan: potongan bernama ikut menyeret
+            // modul React yang dipakainya, sehingga seluruh pustaka grafik
+            // terunduh di setiap halaman, termasuk layar masuk dan menu QR.
             if (id.includes('node_modules/react-hot-toast/')) {
               return 'vendor-ui'
             }

@@ -1,6 +1,6 @@
 import { parseNumericInput, validNumericInput } from '@/lib/materialUnits'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Gift, Coins, SwapH as ArrowRightLeft, Wallet } from '@/components/icons/loka'
 import Switch from '@/components/ui/Switch'
@@ -10,10 +10,12 @@ import { getLoyaltyConfig, upsertLoyaltyConfig } from '@/api/loyalty'
 import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import type { LoyaltyConfig } from '@/types'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { earnedPoints, MAX_EARN_STEP, simulatedSpend } from '@/lib/loyaltyRates'
 import LoyaltyMechanics from '@/components/loyalty/LoyaltyMechanics'
 
 function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [earnStep, setEarnStep] = useState(String(initial?.earn_step_idr ?? 1000))
   const [ptsPerThousand, setPtsPerThousand] = useState(String(initial?.points_per_thousand_idr ?? 1))
@@ -47,13 +49,13 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
     <div className="bg-card rounded-2xl border border-border p-6 space-y-6">
       <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <Wallet size={14} className="text-muted-foreground" />
               {t('loyaltyEarnStep')}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-1`}
             type="number"
             min="1"
             max={String(MAX_EARN_STEP)}
@@ -65,13 +67,13 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <Coins size={14} className="text-muted-foreground" />
               {t('loyaltyPointsPerAmount', { amount: formatCurrency(step) })}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-2`}
             type="number"
             min="1"
             max="100"
@@ -85,13 +87,13 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <ArrowRightLeft size={14} className="text-muted-foreground" />
               {t('loyaltyValueLabel')}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-3`}
             type="number"
             min="1"
             className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -104,13 +106,13 @@ function LoyaltyForm({ initial }: { initial?: LoyaltyConfig }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">
             <span className="flex items-center gap-1.5">
               <Gift size={14} className="text-muted-foreground" />
               {t('loyaltyMinRedeem')}
             </span>
           </label>
-          <NumericInput
+          <NumericInput id={`${fieldId}-4`}
             type="number"
             min="1"
             className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -178,12 +180,12 @@ export default function LoyaltySettingsPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const handleToggle = () => {
+  const handleToggle = async () => {
     if (!config) return
     // Mematikan program adalah keputusan yang dirasakan pembeli di depan kasir,
     // bukan preferensi tampilan — jadi ia dikonfirmasi, dan konfirmasinya
     // menyebutkan apa yang TIDAK ikut hilang.
-    if (config.is_active && !confirm(t('loyaltyTurnOffConfirm'))) return
+    if (config.is_active && !await confirmDialog(t('loyaltyTurnOffConfirm'), { confirmLabel: t('actionDeactivate'), danger: true })) return
     toggleMut.mutate(!config.is_active)
   }
 

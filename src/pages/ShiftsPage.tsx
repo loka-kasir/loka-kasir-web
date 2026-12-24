@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Clock, Plus } from '@/components/icons/loka'
 import { ActionButton, EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -19,6 +19,7 @@ import type { Shift, ShiftSchedule } from '@/types'
 import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/utils'
 import { isRevenueHidden } from '@/lib/revenueHidden'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import ExportMenu from '@/components/ui/ExportMenu'
 import { TableSearchInput } from '@/components/ui/TableTools'
 
@@ -44,6 +45,7 @@ function alertBadge(status: string | null | undefined) {
  * dan halamannya terbaca seolah dua halaman berbeda saling menempel.
  */
 export default function ShiftsPage({ embedded = false }: { embedded?: boolean } = {}) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const { can } = usePermissions()
@@ -131,8 +133,8 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
   const openEdit = (s: ShiftSchedule) => { setEditSchedule(s); setShowForm(true) }
   const closeForm = () => { setShowForm(false); setEditSchedule(null) }
 
-  const handleDelete = (s: ShiftSchedule) => {
-    if (!confirm(t('confirmDeleteNamed', { name: s.name }))) return
+  const handleDelete = async (s: ShiftSchedule) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: s.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(s.id)
   }
 
@@ -363,8 +365,8 @@ export default function ShiftsPage({ embedded = false }: { embedded?: boolean } 
             })}
           </p>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">{t('shiftForceCloseReason')}</label>
-            <textarea
+            <label htmlFor={`${fieldId}-1`} className="text-sm font-medium text-foreground">{t('shiftForceCloseReason')}</label>
+            <textarea id={`${fieldId}-1`}
               value={forceCloseReason}
               onChange={(e) => setForceCloseReason(e.target.value)}
               rows={3}

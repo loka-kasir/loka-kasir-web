@@ -1,5 +1,5 @@
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Gift, Plus, Clock, TrendingUp, TrendingDown, Wallet, Medal as Award } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -23,6 +23,7 @@ interface Props {
 type ActionMode = 'add' | 'redeem' | null
 
 export default function CustomerLoyaltyModal({ customerId, customerName, onClose }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [action, setAction] = useState<ActionMode>(null)
@@ -275,8 +276,8 @@ export default function CustomerLoyaltyModal({ customerId, customerName, onClose
               {action === 'add' ? t('pointsAddManual') : t('pointsRedeem')}
             </p>
             <div>
-              <label className="block text-xs text-muted-foreground mb-1">{t('pointsAmount')}</label>
-              <NumericInput
+              <label htmlFor={`${fieldId}-1`} className="block text-xs text-muted-foreground mb-1">{t('pointsAmount')}</label>
+              <NumericInput id={`${fieldId}-1`}
                 type="number"
                 min="1"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -291,8 +292,8 @@ export default function CustomerLoyaltyModal({ customerId, customerName, onClose
               )}
             </div>
             <div>
-              <label className="block text-xs text-muted-foreground mb-1">{t('labelNoteOptional')}</label>
-              <input
+              <label htmlFor={`${fieldId}-2`} className="block text-xs text-muted-foreground mb-1">{t('labelNoteOptional')}</label>
+              <input id={`${fieldId}-2`}
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 placeholder={t('pointsNoteExample')}

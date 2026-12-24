@@ -1,6 +1,6 @@
 import NumericInput from '@/components/ui/NumericInput'
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -27,6 +27,7 @@ const emptyForm = {
 type TaxForm = typeof emptyForm
 
 export default function TaxesTab() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(false)
@@ -124,20 +125,20 @@ export default function TaxesTab() {
       <Modal open={modal} onClose={() => setModal(false)} title={editing ? t('taxEdit') : t('taxAdd')} size="sm">
         <Form onSubmit={(e) => { e.preventDefault(); if (editing) updateMut.mutate(); else createMut.mutate() }} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('taxName')}</label>
-            <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('taxExample')} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('taxName')}</label>
+            <input id={`${fieldId}-1`} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('taxExample')} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('labelTypeShort')}</label>
-              <SearchableSelect value={form.is_percentage ? 'pct' : 'fix'} onChange={(v) => set('is_percentage', v === 'pct')} className="w-full" clearable={false} label={t('labelTypeShort')}
+              <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('labelTypeShort')}</label>
+              <SearchableSelect id={`${fieldId}-2`} value={form.is_percentage ? 'pct' : 'fix'} onChange={(v) => set('is_percentage', v === 'pct')} className="w-full" clearable={false} label={t('labelTypeShort')}
                 options={[{ value: 'pct', label: t('amountPercent') }, { value: 'fix', label: t('amountFixed') }]} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">
                 {t('valueWithUnit', { unit: form.is_percentage ? '%' : activeMoney().currency })}
               </label>
-              <NumericInput type="number" min={0} max={form.is_percentage ? 100 : undefined} step="any" value={form.amount} onChange={(e) => set('amount', e.target.value)} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <NumericInput id={`${fieldId}-3`} type="number" min={0} max={form.is_percentage ? 100 : undefined} step="any" value={form.amount} onChange={(e) => set('amount', e.target.value)} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
           <div className="flex flex-wrap gap-4">

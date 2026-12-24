@@ -40,6 +40,7 @@ import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
 import { loadOrders, saveOrder, removeOrders, loadContact, saveContact, phoneLooksValid, type SavedPublicOrder } from '@/lib/publicOrderHistory'
+import { tableNumber } from '@/lib/tableNumber'
 import { orderItemsFromCart, lineTotal, lineUnitPrice, lineUsesMemberPrice, qtyInCart, stockKey, stockLimits } from '@/lib/publicCart'
 import { memberPerks, memberPriceBelow, productPrice, variantPrice, type MemberPerks } from '@/lib/publicMenuPrice'
 import RentalCard, { type RentalDraft } from './RentalCard'
@@ -386,7 +387,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
   const quickAdd = (p: Product, source?: Element | null) => {
     // Produk habis tetap tampil supaya katalognya utuh, tetapi tidak bisa
     // dipesan; server juga menolaknya (checkPublicOrderStock).
-    if (p.sold_out) { toast.error(t('menuSoldOutToast', { name: p.name })); return }
+    if (p.sold_out || limits.get(stockKey({ item_type: 'PRODUCT', reference_id: p.id })) === 0) { toast.error(t('menuSoldOutToast', { name: p.name })); return }
     if (p.has_variant || (p.attributes && p.attributes.length > 0)) {
       setCustomizing(p)
       return
@@ -556,7 +557,7 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
             </HeaderChip>
           )}
           <HeaderChip icon={addition ? Loka.Receipt : pickup ? Loka.Bag : Loka.Table} className="max-w-[45%]">
-            {addition ? t('ocAddBill', { bill }) : pickup ? (dineInOnly ? t('menuServiceDineIn') : t('menuPickupBadge')) : t('menuTableBadge', { n: menu.table_number.toUpperCase() })}
+            {addition ? t('ocAddBill', { bill }) : pickup ? (dineInOnly ? t('menuServiceDineIn') : t('menuPickupBadge')) : t('menuTableBadge', { n: tableNumber(menu.table_number) })}
           </HeaderChip>
         </>}
       >
@@ -664,12 +665,13 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
               {cat.products.map((p, i) => {
                 const qty = qtyByProduct[p.id] ?? 0
                 const left = limits.get(stockKey({ item_type: 'PRODUCT', reference_id: p.id }))
+                const soldOut = p.sold_out || left === 0
                 const Glyph = productGlyph(cat.name, p.name)
                 const needsChoice = p.has_variant || (p.attributes && p.attributes.length > 0)
                 return (
                   <Rise key={p.id} index={i} className="bg-white rounded-2xl ring-1 ring-gray-200/70 p-2.5 flex gap-3" data-product-card>
                     {/* Redup di isi kartu, bukan di kartunya: animasi Rise memegang opacity kartu. */}
-                    <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }} className={`shrink-0 ${p.sold_out ? 'opacity-50 grayscale' : ''}`} aria-label={p.name}>
+                    <m.button onClick={(e) => quickAdd(p, e.currentTarget)} whileTap={{ scale: 0.92 }} className={`shrink-0 ${soldOut ? 'opacity-50 grayscale' : ''}`} aria-label={p.name}>
                       {p.image ? (
                         <img data-thumb src={p.image} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover bg-gray-100" />
                       ) : (
@@ -679,15 +681,15 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                       )}
                     </m.button>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <button onClick={(e) => quickAdd(p, e.currentTarget)} className={`text-left ${p.sold_out ? 'opacity-50' : ''}`}>
+                      <button onClick={(e) => quickAdd(p, e.currentTarget)} className={`text-left ${soldOut ? 'opacity-70' : ''}`}>
                         <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{p.name}</p>
                         {p.description && <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{p.description}</p>}
-                        {!p.sold_out && left != null && left <= 10 && (
+                        {!soldOut && left != null && left <= 10 && (
                           <p className="text-xs font-medium text-amber-700 mt-0.5">{t('menuStockLeft', { n: left })}</p>
                         )}
                       </button>
                       <div className="mt-auto pt-1 flex items-center justify-between gap-2">
-                        <p className={`text-sm font-semibold text-gray-900 ${p.sold_out ? 'opacity-50' : ''}`}>
+                        <p className={`text-sm font-semibold text-gray-900 ${soldOut ? 'opacity-70' : ''}`}>
                           {p.price_from_extras ? t('menuPriceFromExtras') : formatCurrency(productPrice(p))}
                           {p.has_variant && <span className="text-xs text-gray-500 font-normal"> {t('menuPickVariant')}</span>}
                           {!p.has_variant && !p.price_from_extras && memberPriceBelow(p.member_price, productPrice(p)) != null && (
@@ -701,8 +703,8 @@ export default function PublicMenuPage({ mode = 'table' }: { mode?: MenuMode }) 
                             </span>
                           )}
                         </p>
-                        {p.sold_out ? (
-                          <span className="h-7 px-2.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold flex items-center">
+                        {soldOut ? (
+                          <span className="h-7 px-2.5 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center">
                             {t('menuSoldOut')}
                           </span>
                         ) : needsChoice ? (
@@ -1571,7 +1573,7 @@ function OrderPlaced({ menu, orderId, pickup, placedPickup = false, placedPrepay
   const where = menu
     ? pickup
       ? t('menuPickupAt', { outlet: menu.outlet_name })
-      : t('menuTableAt', { n: menu.table_number.toUpperCase(), outlet: menu.outlet_name })
+      : t('menuTableAt', { n: tableNumber(menu.table_number), outlet: menu.outlet_name })
     : ''
   const again = (
     <button onClick={() => window.location.assign(window.location.pathname)} className="w-full rounded-2xl py-3 text-sm font-semibold text-blue-700 bg-blue-50 active:bg-blue-100">

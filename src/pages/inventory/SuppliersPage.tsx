@@ -1,7 +1,7 @@
 import { parseNumericInput, validWholeNumberInput } from '@/lib/materialUnits'
 import { formatStockQuantity, measuredUnitLabel, weightUnitScale } from '@/lib/money'
 import NumericInput from '@/components/ui/NumericInput'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import Form from '@/components/ui/Form'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -25,6 +25,7 @@ import type { SupplierPayload } from '@/api/suppliers'
 import { getErrorMessage } from '@/lib/utils'
 import type { Supplier } from '@/types'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { getOutletStocksAll } from '@/api/stock'
 import { useOutletStore } from '@/store/outletStore'
 
@@ -40,6 +41,7 @@ const EMPTY_FORM: SupplierPayload = {
 }
 
 export default function SuppliersPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -259,7 +261,7 @@ export default function SuppliersPage() {
                           </button>
                         )}
                         <EditButton onClick={() => openEdit(item)} />
-                        <DeleteButton onClick={() => { if (confirm(t('confirmDeleteNamed', { name: item.name }))) deleteMut.mutate(item.id) }} />
+                        <DeleteButton onClick={async () => { if (await confirmDialog(t('confirmDeleteNamed', { name: item.name }), { confirmLabel: t('actionDelete'), danger: true })) deleteMut.mutate(item.id) }} />
                       </div>
                     </td>
                   </tr>
@@ -283,10 +285,10 @@ export default function SuppliersPage() {
       >
         <Form onSubmit={event => { event.preventDefault(); handleSubmit() }} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
               {t('labelName')} <span className="text-red-500 dark:text-red-400">*</span>
             </label>
-            <input
+            <input id={`${fieldId}-1`}
               type="text"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={t('supplierNameExample')}
@@ -303,8 +305,8 @@ export default function SuppliersPage() {
           </label>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('codeOptional')}</label>
-            <input
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('codeOptional')}</label>
+            <input id={`${fieldId}-2`}
               type="text"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={t('supplierCodeExample')}
@@ -315,8 +317,8 @@ export default function SuppliersPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('supplierContactOptional')}</label>
-              <input
+              <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('supplierContactOptional')}</label>
+              <input id={`${fieldId}-3`}
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={t('supplierContactExample')}
@@ -325,8 +327,8 @@ export default function SuppliersPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('phoneOptional')}</label>
-              <input
+              <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('phoneOptional')}</label>
+              <input id={`${fieldId}-4`}
                 type="text"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={t('phonePlaceholder')}
@@ -337,8 +339,8 @@ export default function SuppliersPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('emailOptional')}</label>
-            <input
+            <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">{t('emailOptional')}</label>
+            <input id={`${fieldId}-5`}
               type="email"
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={t('supplierEmailPlaceholder')}
@@ -348,8 +350,8 @@ export default function SuppliersPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('addressOptional')}</label>
-            <textarea
+            <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-foreground mb-1">{t('addressOptional')}</label>
+            <textarea id={`${fieldId}-6`}
               rows={2}
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               placeholder={t('supplierAddressPlaceholder')}
@@ -359,8 +361,8 @@ export default function SuppliersPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-            <textarea
+            <label htmlFor={`${fieldId}-7`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+            <textarea id={`${fieldId}-7`}
               rows={2}
               className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               placeholder={t('notesPlaceholder')}
@@ -390,10 +392,10 @@ export default function SuppliersPage() {
       <Modal open={returnOpen} onClose={() => setReturnOpen(false)} title="Retur Barang ke Penitip">
         <div className="space-y-4">
           {!activeOutlet && <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 p-3 text-sm text-amber-800 dark:text-amber-300">Pilih outlet terlebih dahulu dari pemilih outlet.</p>}
-          <div><label className="block text-sm font-medium mb-1">Penitip</label><SearchableSelect value={returnForm.consignor_id} onChange={v => setReturnForm({ consignor_id: v, product_id: '', quantity: '1', notes: '' })} options={consignors.map(s => ({ value: s.id, label: s.name }))} placeholder="Pilih penitip" label="Penitip" className="w-full" /></div>
-          <div><label className="block text-sm font-medium mb-1">Barang titipan</label><SearchableSelect value={returnForm.product_id} onChange={v => setReturnForm(p => ({ ...p, product_id: v }))} options={consignmentStocks.map(s => ({ value: s.product_id, label: `${s.product?.name} — stok ${formatStockQuantity(s.quantity, s.product?.is_weight_based, s.product?.unit?.name, s.product?.weight_unit)}` }))} placeholder="Pilih barang" label="Barang titipan" className="w-full" /></div>
-          <div><label className="block text-sm font-medium mb-1">Jumlah retur {returnMeasured ? `(${measuredUnitLabel(returnStock?.product?.unit?.name, returnStock?.product?.weight_unit)})` : ''}</label><NumericInput type="number" min={0} step={returnMeasured ? 'any' : 1} value={returnForm.quantity} onChange={e => setReturnForm(p => ({ ...p, quantity: e.target.value }))} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
-          <div><label className="block text-sm font-medium mb-1">Catatan</label><textarea rows={2} value={returnForm.notes} onChange={e => setReturnForm(p => ({ ...p, notes: e.target.value }))} className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" placeholder="Alasan retur atau kondisi barang" /></div>
+          <div><label htmlFor={`${fieldId}-8`} className="block text-sm font-medium mb-1">Penitip</label><SearchableSelect id={`${fieldId}-8`} value={returnForm.consignor_id} onChange={v => setReturnForm({ consignor_id: v, product_id: '', quantity: '1', notes: '' })} options={consignors.map(s => ({ value: s.id, label: s.name }))} placeholder="Pilih penitip" label="Penitip" className="w-full" /></div>
+          <div><label htmlFor={`${fieldId}-9`} className="block text-sm font-medium mb-1">Barang titipan</label><SearchableSelect id={`${fieldId}-9`} value={returnForm.product_id} onChange={v => setReturnForm(p => ({ ...p, product_id: v }))} options={consignmentStocks.map(s => ({ value: s.product_id, label: `${s.product?.name} — stok ${formatStockQuantity(s.quantity, s.product?.is_weight_based, s.product?.unit?.name, s.product?.weight_unit)}` }))} placeholder="Pilih barang" label="Barang titipan" className="w-full" /></div>
+          <div><label htmlFor={`${fieldId}-10`} className="block text-sm font-medium mb-1">Jumlah retur {returnMeasured ? `(${measuredUnitLabel(returnStock?.product?.unit?.name, returnStock?.product?.weight_unit)})` : ''}</label><NumericInput id={`${fieldId}-10`} type="number" min={0} step={returnMeasured ? 'any' : 1} value={returnForm.quantity} onChange={e => setReturnForm(p => ({ ...p, quantity: e.target.value }))} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label htmlFor={`${fieldId}-11`} className="block text-sm font-medium mb-1">Catatan</label><textarea id={`${fieldId}-11`} rows={2} value={returnForm.notes} onChange={e => setReturnForm(p => ({ ...p, notes: e.target.value }))} className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" placeholder="Alasan retur atau kondisi barang" /></div>
           <div className="flex justify-end gap-2"><button onClick={() => setReturnOpen(false)} className="px-4 py-2 text-sm border border-border rounded-lg">{t('actionCancel')}</button><button onClick={() => returnMut.mutate()} disabled={!activeOutlet || !returnForm.consignor_id || !returnForm.product_id || !returnValid || returnMut.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg disabled:opacity-50">{returnMut.isPending ? t('saving') : 'Simpan Retur'}</button></div>
         </div>
       </Modal>

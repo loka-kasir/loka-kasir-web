@@ -6,9 +6,12 @@ import { Toaster } from 'react-hot-toast'
 import './index.css'
 import LocalizedApp from './LocalizedApp.tsx'
 import ErrorBoundary from './components/ui/ErrorBoundary'
+import ConfirmHost from './components/ui/ConfirmHost'
 import { queryClient } from './lib/queryClient'
 import { applyTheme } from './store/themeStore'
 import { reloadForStaleChunk } from './lib/lazyWithRetry'
+import { loadLocale } from './lib/i18n'
+import { useLocaleStore } from './store/localeStore'
 
 // Vite fires this when a preloaded chunk fails to load (typically a stale
 // index.html after a new deploy). Force one hard reload to fetch fresh assets.
@@ -26,7 +29,10 @@ try {
   }
 } catch { /* ignore */ }
 
-createRoot(document.getElementById('root')!).render(
+// Bahasa Indonesia langsung digambar. Bahasa lain menunggu katalognya supaya
+// layar tidak sempat tampil dalam bahasa yang salah; bila gagal, teksnya jatuh
+// ke bahasa Indonesia.
+const render = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -35,6 +41,7 @@ createRoot(document.getElementById('root')!).render(
         <ErrorBoundary>
           <LocalizedApp />
         </ErrorBoundary>
+        <ConfirmHost />
         <Toaster
           position="top-right"
           toastOptions={{
@@ -46,3 +53,7 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+const locale = useLocaleStore.getState().locale
+if (locale === 'id') render()
+else loadLocale(locale).catch(() => {}).then(render)

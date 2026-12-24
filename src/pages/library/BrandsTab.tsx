@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tag } from '@/components/icons/loka'
 import EmptyState from '@/components/ui/EmptyState'
@@ -16,6 +16,7 @@ import { showLibrarySearch } from '@/lib/libraryList'
 import { LibrarySearchInput, ProductUsage } from './LibraryListParts'
 
 export default function BrandsTab() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(false)
@@ -89,8 +90,8 @@ export default function BrandsTab() {
       <Modal open={modal} onClose={() => setModal(false)} title={editing ? t('brandEdit') : t('brandAdd')} size="sm">
         <Form onSubmit={(e) => { e.preventDefault(); if (editing) updateMut.mutate(); else createMut.mutate() }} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('brandName')}</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('brandExample')} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('brandName')}</label>
+            <input id={`${fieldId}-1`} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('brandExample')} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div className="flex gap-3 pt-1">
             <button type="button" onClick={() => setModal(false)} className="flex-1 py-2.5 border border-border text-muted-foreground text-sm rounded-xl hover:bg-muted">{t('actionCancel')}</button>

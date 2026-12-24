@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Ruler } from '@/components/icons/loka'
 import EmptyState from '@/components/ui/EmptyState'
@@ -18,6 +18,7 @@ import { LibrarySearchInput, ProductUsage } from './LibraryListParts'
 const emptyForm = { name: '', alias: '' }
 
 export default function UnitsTab() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(false)
@@ -96,8 +97,8 @@ export default function UnitsTab() {
             { key: 'alias', label: t('labelAlias'), placeholder: 'kg' },
           ].map((f) => (
             <div key={f.key}>
-              <label className="block text-sm font-medium text-foreground mb-1">{f.label}</label>
-              <input value={form[f.key as keyof typeof form]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} placeholder={f.placeholder} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label htmlFor={`${fieldId}-${f.key}`} className="block text-sm font-medium text-foreground mb-1">{f.label}</label>
+              <input id={`${fieldId}-${f.key}`} value={form[f.key as keyof typeof form]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} placeholder={f.placeholder} required className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           ))}
           <div className="flex gap-3 pt-1">

@@ -16,6 +16,7 @@ import {
 } from '@/api/gym'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { activeLocale, t } from '@/lib/i18n'
+import { askText, confirmDialog } from '@/lib/confirm'
 import { formatCurrency, getErrorMessage, toTitleCase } from '@/lib/utils'
 import { MemberStatusBadge } from './MemberStatusBadge'
 import { inputCls, membersTitle, outlineBtn, primaryBtn, useIsSwim, ymd, ymdLabel } from './gymShared'
@@ -145,9 +146,9 @@ export default function GymMemberDetailPage() {
                   </div>
                   {canManage && !p.voided_at && (
                     <button type="button" aria-label={t('gmVoidPeriod')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-                      onClick={() => {
-                        const reason = window.prompt(t('gmVoidReason'))
-                        if (reason?.trim()) run.mutate(() => voidGymPeriod(p.id, reason.trim()))
+                      onClick={async () => {
+                        const reason = await askText(t('gmVoidReason'), { confirmLabel: t('gmVoidPeriod'), cancelLabel: t('bmCancelKeep'), danger: true })
+                        if (reason) run.mutate(() => voidGymPeriod(p.id, reason))
                       }}>
                       <Trash2 className="size-4" />
                     </button>
@@ -382,7 +383,7 @@ function CardDialog({ customerId, canRotate, onClose }: { customerId: string; ca
         )}
         {canRotate && (
           <button type="button" className={`${outlineBtn} w-full text-red-600`} disabled={rotate.isPending}
-            onClick={() => { if (window.confirm(t('gmRotateConfirm'))) rotate.mutate() }}>{t('gmRotateCard')}</button>
+            onClick={async () => { if (await confirmDialog(t('gmRotateConfirm'), { confirmLabel: t('gmRotateCard'), danger: true })) rotate.mutate() }}>{t('gmRotateCard')}</button>
         )}
       </div>
     </Modal>

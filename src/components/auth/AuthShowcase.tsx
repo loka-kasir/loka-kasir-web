@@ -42,11 +42,11 @@ export default function AuthShowcase({ title, body, note, footer }: AuthShowcase
   }).format(new Date())
 
   return (
-    <div className="relative hidden h-full shrink-0 flex-col overflow-hidden bg-blue-600 p-12 lg:flex lg:w-1/2">
+    <aside className="relative hidden h-full shrink-0 flex-col overflow-hidden bg-blue-600 p-12 lg:flex lg:w-1/2">
       <img src="/logo.svg" alt="Loka Kasir" className="h-9 w-auto self-start brightness-0 invert" />
 
       <div className="mt-[min(12vh,7rem)] max-w-md shrink-0">
-        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-balance text-white xl:text-[2.75rem]">{title}</h1>
+        <p className="text-4xl font-semibold leading-[1.15] tracking-tight text-balance text-white xl:text-[2.75rem]">{title}</p>
         <p className="mt-4 text-base leading-relaxed text-pretty text-white/85">{body}</p>
         {note && <p className="mt-6 text-sm font-medium text-white">{note}</p>}
       </div>
@@ -61,7 +61,7 @@ export default function AuthShowcase({ title, body, note, footer }: AuthShowcase
         <div style={tornEdge} />
         <div className="px-6 pb-16 pt-4 receipt-mono text-[13px] leading-5 text-[#1F2430]" style={{ background: PAPER }}>
           <p className="text-center text-sm font-semibold">Warung Kopi Senja</p>
-          <p className="text-center text-[11px] text-[#1F2430]/60">{printedAt}</p>
+          <p className="text-center text-[11px] text-[#1F2430]/70">{printedAt}</p>
           <div className="my-3 border-t border-dashed border-[#1F2430]/25" />
           <ul className="space-y-2">
             {SAMPLE_ITEMS.map((item) => (
@@ -79,10 +79,10 @@ export default function AuthShowcase({ title, body, note, footer }: AuthShowcase
           <p className="mt-1 flex justify-between text-base font-semibold tabular-nums"><span>{t('labelTotal')}</span><span>{formatCurrency(total)}</span></p>
           <p className="mt-1 flex justify-between text-[#1F2430]/70"><span>QRIS</span><span>{t('authReceiptPaid')}</span></p>
           <div className="my-3 border-t border-dashed border-[#1F2430]/25" />
-          <p className="text-center text-[11px] text-[#1F2430]/60">{t('authReceiptThanks')}</p>
+          <p className="text-center text-[11px] text-[#1F2430]/70">{t('authReceiptThanks')}</p>
         </div>
       </div>
       </div>
-    </div>
+    </aside>
   )
 }

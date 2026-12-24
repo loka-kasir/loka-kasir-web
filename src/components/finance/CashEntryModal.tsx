@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -26,6 +26,7 @@ export default function CashEntryModal({ account, type, onClose }: {
   type: CashFlowType
   onClose: () => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   // Satu kunci per formulir yang terbuka: kirim ulang tidak mencatat dua kali.
   const [idempotencyKey] = useState(newIdempotencyKey)
@@ -84,34 +85,34 @@ export default function CashEntryModal({ account, type, onClose }: {
       }} className="space-y-4">
         <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelDate')}</label>
-            <input type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('labelDate')}</label>
+            <input id={`${fieldId}-1`} type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelCategory')}</label>
-            <SearchableSelect value={category} onChange={next => setCategory(next as ManualEntryCategory)} clearable={false} label={t('labelCategory')} className="w-full"
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('labelCategory')}</label>
+            <SearchableSelect id={`${fieldId}-2`} value={category} onChange={next => setCategory(next as ManualEntryCategory)} clearable={false} label={t('labelCategory')} className="w-full"
               options={CATEGORIES.map(value => ({ value, label: categoryLabel(value) }))} />
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('labelAmount')} ({money.currency})</label>
-          <NumericInput min={0} step="any" value={amount} required autoFocus onChange={event => setAmount(event.target.value)}
+          <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('labelAmount')} ({money.currency})</label>
+          <NumericInput id={`${fieldId}-3`} min={0} step="any" value={amount} required autoFocus onChange={event => setAmount(event.target.value)}
             aria-invalid={submitted && !valid} className={inputClass} />
           {submitted && !valid
             ? <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{t('cashAccAmountRequired')}</p>
             : valid && <p className="mt-1 text-xs italic text-muted-foreground">{amountInWords(value, activeLocale(), money.currency, money.decimals)}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccCounterAccount')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <SearchableSelect value={counterAccountId} onChange={setCounterAccountId} label={t('cashAccCounterAccount')} className="w-full"
+          <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccCounterAccount')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <SearchableSelect id={`${fieldId}-4`} value={counterAccountId} onChange={setCounterAccountId} label={t('cashAccCounterAccount')} className="w-full"
             placeholder={t('cashAccCounterAccountDefault')}
             options={counterAccounts.map(a => ({ value: a.id, label: `${a.code} · ${a.name}` }))} />
           <p className="mt-1 text-xs text-muted-foreground">{t('cashAccCounterAccountHint')}</p>
           {touchesMemberBalance && <p role="alert" className="mt-1 text-xs text-warning">{t('cashAccMemberBalanceWarning')}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <input value={description} onChange={event => setDescription(event.target.value)} maxLength={200} placeholder={t('cashAccDescriptionHint')} className={inputClass} />
+          <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <input id={`${fieldId}-5`} value={description} onChange={event => setDescription(event.target.value)} maxLength={200} placeholder={t('cashAccDescriptionHint')} className={inputClass} />
         </div>
         <div className="flex gap-3 pt-1">
           <button type="button" onClick={onClose} disabled={mutation.isPending} className="flex-1 py-2.5 border border-border text-muted-foreground text-sm rounded-xl hover:bg-muted">{t('actionCancel')}</button>

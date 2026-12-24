@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Eye, EyeOff, Store, CheckCircle as CheckCircle2, Send } from '@/components/icons/loka'
@@ -54,13 +54,14 @@ function InputField({
   placeholder?: string; required?: boolean; suffix?: React.ReactNode; hint?: string
   onEnter?: () => void; autoComplete?: string
 }) {
+  const fieldId = useId()
   return (
     <div>
-      <label className="block text-sm font-medium text-foreground mb-1.5">
+      <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
         {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
       </label>
       <div className="relative">
-        <input
+        <input id={`${fieldId}-1`}
           type={type} value={value} onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder} required={required} autoComplete={autoComplete}
           onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter() } } : undefined}
@@ -80,12 +81,13 @@ function SelectField({
   options: { value: string; label: string }[]; placeholder?: string
   required?: boolean; disabled?: boolean
 }) {
+  const fieldId = useId()
   return (
     <div>
-      <label className="block text-sm font-medium text-foreground mb-1.5">
+      <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
         {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
       </label>
-      <SearchableSelect
+      <SearchableSelect id={`${fieldId}-1`}
         value={value} onChange={onChange} options={options}
         placeholder={placeholder} label={label} disabled={disabled}
         className="w-full"
@@ -97,6 +99,7 @@ function SelectField({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function RegisterPage() {
+  const fieldId = useId()
   const navigate = useNavigate()
   const [referralCode] = useState(() => {
     return capturePendingReferral(new URLSearchParams(window.location.search).get('ref'))
@@ -312,7 +315,7 @@ export default function RegisterPage() {
         />
 
         {/* ── Right: Form Panel ────────────────────────────────────────────── */}
-        <div className="relative min-w-0 flex-1 overflow-y-auto">
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full items-start justify-center p-6 sm:p-10 lg:items-center">
           {/* Sama seperti layar masuk: pendaftaran juga berada di luar Pengaturan,
               jadi pemilih bahasanya harus ikut ada di sini. */}
@@ -328,7 +331,7 @@ export default function RegisterPage() {
 
             {/* Desktop heading */}
             <div className="hidden lg:block mb-6">
-              <h2 className="text-2xl font-semibold text-foreground">{t('regCreateAccount')}</h2>
+              <h1 className="text-2xl font-semibold text-foreground">{t('regCreateAccount')}</h1>
               <p className="text-muted-foreground text-sm mt-1">{subtitle}</p>
             </div>
 
@@ -448,7 +451,7 @@ export default function RegisterPage() {
                       dan diberi jalan mencoba lagi. */}
                   {selectedTypeId !== null && (
                     <div>
-                      <label className="block text-sm font-medium text-foreground mb-1.5">
+                      <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1.5">
                         {t('regVerticalLabel')}
                       </label>
 
@@ -476,7 +479,7 @@ export default function RegisterPage() {
                         </p>
                       ) : (
                         <>
-                          <SearchableSelect
+                          <SearchableSelect id={`${fieldId}-1`}
                             value={form.business_vertical_id}
                             onChange={(v) => setForm({ ...form, business_vertical_id: v })}
                             options={verticals.map((v) => ({ value: String(v.id), label: v.name }))}
@@ -519,7 +522,7 @@ export default function RegisterPage() {
             </div>
           </div>
         </div>
-        </div>
+        </main>
       </div>
     </>
   )

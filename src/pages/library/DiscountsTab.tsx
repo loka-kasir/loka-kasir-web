@@ -1,6 +1,6 @@
 import NumericInput from '@/components/ui/NumericInput'
 import Form from '@/components/ui/Form'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tag } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -61,6 +61,7 @@ type DiscountForm = typeof emptyForm
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function DiscountsTab() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(false)
@@ -313,8 +314,8 @@ export default function DiscountsTab() {
         >
           {/* Nama */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('discountName')}</label>
-            <input
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('discountName')}</label>
+            <input id={`${fieldId}-1`}
               value={form.name}
               onChange={(e) => set('name', e.target.value)}
               placeholder={t('discountNameExample')}
@@ -325,10 +326,10 @@ export default function DiscountsTab() {
 
           {/* Deskripsi */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
               {t('labelDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
             </label>
-            <input
+            <input id={`${fieldId}-2`}
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
               placeholder={t('discountDescPlaceholder')}
@@ -339,8 +340,8 @@ export default function DiscountsTab() {
           {/* Tipe & Nilai */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">{t('labelTypeShort')}</label>
-              <SearchableSelect
+              <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('labelTypeShort')}</label>
+              <SearchableSelect id={`${fieldId}-3`}
                 value={form.is_percentage ? 'pct' : 'fix'}
                 onChange={(v) => set('is_percentage', v === 'pct')}
                 options={[
@@ -353,12 +354,12 @@ export default function DiscountsTab() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">
                 {/* Satuannya ikut mata uang outlet, bukan ditulis "(Rp)":
                     toko yang membukukan yen tidak boleh diminta mengisi rupiah. */}
                 {t('valueWithUnit', { unit: form.is_percentage ? '%' : activeMoney().currency })}
               </label>
-              <NumericInput
+              <NumericInput id={`${fieldId}-4`}
                 type="number"
                 min={0} max={form.is_percentage ? 100 : undefined} step="any"
                 value={form.amount}
@@ -371,10 +372,10 @@ export default function DiscountsTab() {
 
           {/* ─── Scope ─── */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">
               {t('labelScope')} <span className="text-muted-foreground font-normal">{t('discountScope')}</span>
             </label>
-            <SearchableSelect
+            <SearchableSelect id={`${fieldId}-5`}
               value={form.scope}
               onChange={(v) => {
                 set('scope', v as DiscountScope)
@@ -393,11 +394,11 @@ export default function DiscountsTab() {
           {/* Ref ID — tampil hanya jika scope bukan global */}
           {form.scope !== 'global' && (
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1 flex items-center gap-1.5">
+              <label htmlFor={`${fieldId}-6`} className="block text-sm font-medium text-foreground mb-1 flex items-center gap-1.5">
                 <Tag size={13} className="text-muted-foreground" />
                 {form.scope === 'category' ? t('labelCategory') : form.scope === 'product' ? t('labelProduct') : t('discScopeVariant')}
               </label>
-              <SearchableSelect
+              <SearchableSelect id={`${fieldId}-6`}
                 value={form.ref_id}
                 onChange={(v) => set('ref_id', v)}
                 options={refOptions[form.scope]}
@@ -437,8 +438,8 @@ export default function DiscountsTab() {
               cara dibuat sama sekali: menyalakannya berarti seluruh nota ikut
               terpotong. */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">Cara diterapkan</label>
-            <div className="grid grid-cols-2 gap-2">
+            <p id={`${fieldId}-cara`} className="block text-sm font-medium text-foreground mb-1">Cara diterapkan</p>
+            <div role="group" aria-labelledby={`${fieldId}-cara`} className="grid grid-cols-2 gap-2">
               {([
                 { value: true, label: 'Otomatis', hint: form.members_only ? 'Langsung dipotong begitu pelanggan member dipilih.' : 'Langsung dipotong saat syaratnya terpenuhi.' },
                 { value: false, label: 'Dipilih kasir', hint: 'Hanya berlaku bila dicentang kasir di layar bayar.' },
@@ -484,11 +485,11 @@ export default function DiscountsTab() {
           {/* Minimum Pembelian — hanya dinilai untuk diskon keranjang */}
           {form.scope === 'global' && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-7`} className="block text-sm font-medium text-foreground mb-1">
               Minimum Pembelian{' '}
               <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-7`}
               type="number"
               min={0} step="any"
               value={form.minimum_purchase}
@@ -507,10 +508,10 @@ export default function DiscountsTab() {
           {/* Waktu */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-8`} className="block text-sm font-medium text-foreground mb-1">
                 {t('labelStart')} <span className="text-muted-foreground font-normal">(opsional)</span>
               </label>
-              <input
+              <input id={`${fieldId}-8`}
                 type="datetime-local"
                 value={form.start_at}
                 onChange={(e) => set('start_at', e.target.value)}
@@ -518,10 +519,10 @@ export default function DiscountsTab() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-9`} className="block text-sm font-medium text-foreground mb-1">
                 {t('labelCompleted')} <span className="text-muted-foreground font-normal">(opsional)</span>
               </label>
-              <input
+              <input id={`${fieldId}-9`}
                 type="datetime-local"
                 value={form.end_at}
                 onChange={(e) => set('end_at', e.target.value)}

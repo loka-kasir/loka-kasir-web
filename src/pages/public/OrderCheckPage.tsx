@@ -11,6 +11,7 @@ import {
   type PublicCheckListOrder,
   type PublicCheckOrder,
 } from '@/api/public'
+import { tableNumber } from '@/lib/tableNumber'
 import { formatCurrency } from '@/lib/utils'
 import { t } from '@/lib/i18n'
 import { displayedText as titleCase } from '@/lib/textCase'
@@ -160,7 +161,7 @@ export default function OrderCheckPage() {
 }
 
 const metaOf = (o: { customer: string; table_number: string | null; created_at: string }) =>
-  [o.customer, o.table_number ? t('menuTableBadge', { n: o.table_number.toUpperCase() }) : null, clockOf(o.created_at)]
+  [o.customer, o.table_number ? t('menuTableBadge', { n: tableNumber(o.table_number) }) : null, clockOf(o.created_at)]
     .filter(Boolean).join(' · ')
 
 /** Baris daftar publik: tanpa nomor nota dan harga. */

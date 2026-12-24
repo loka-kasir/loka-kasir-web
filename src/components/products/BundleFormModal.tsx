@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { AddPhoto as ImagePlus, Minus, Plus, AddCircle as PlusCircle, Search, X } from '@/components/icons/loka'
@@ -44,6 +44,7 @@ interface Props {
  * dibaca sekali dari props.
  */
 export default function BundleFormModal({ bundle, initialProductIds = [], onClose }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -186,10 +187,10 @@ export default function BundleFormModal({ bundle, initialProductIds = [], onClos
               <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleImagePick} />
             </div>
             <div className="flex-1 min-w-0">
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">
                 {t('bdlName')}<span className="text-red-500 dark:text-red-400 ml-0.5">*</span>
               </label>
-              <input
+              <input id={`${fieldId}-1`}
                 value={shownName}
                 onChange={(e) => { setNameTouched(true); setName(e.target.value) }}
                 placeholder={t('bdlNameHint')}
@@ -278,10 +279,10 @@ export default function BundleFormModal({ bundle, initialProductIds = [], onClos
 
           {/* Harga + ringkasan hemat & untung */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">
               {t('bdlPriceLabel')}<span className="text-red-500 dark:text-red-400 ml-0.5">*</span>
             </label>
-            <NumericInput
+            <NumericInput id={`${fieldId}-2`}
               min={0} step="any"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
@@ -299,10 +300,10 @@ export default function BundleFormModal({ bundle, initialProductIds = [], onClos
 
           {/* Deskripsi */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">
               {t('labelDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span>
             </label>
-            <textarea
+            <textarea id={`${fieldId}-3`}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder={t('bdlDescHint')}

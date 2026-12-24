@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -26,6 +26,7 @@ export default function AccountFormModal({ account, accounts, onClose }: {
   accounts: AccAccount[]
   onClose: () => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const system = !!account?.is_system
   const cashTwin = !!account?.cash_account_id
@@ -101,20 +102,20 @@ export default function AccountFormModal({ account, accounts, onClose }: {
         </div>
         <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('accColType')}</label>
-            <SearchableSelect value={type} onChange={changeType} clearable={false} disabled={system} label={t('accColType')}
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('accColType')}</label>
+            <SearchableSelect id={`${fieldId}-1`} value={type} onChange={changeType} clearable={false} disabled={system} label={t('accColType')}
               options={ACCOUNT_TYPES.map(value => ({ value, label: typeLabel(value) }))} className="w-full" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('accNormalBalance')}</label>
-            <SearchableSelect value={normal} onChange={value => value && setNormal(value as NormalBalance)} clearable={false} disabled={system}
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('accNormalBalance')}</label>
+            <SearchableSelect id={`${fieldId}-2`} value={normal} onChange={value => value && setNormal(value as NormalBalance)} clearable={false} disabled={system}
               label={t('accNormalBalance')} options={[{ value: 'debit', label: t('accDebit') }, { value: 'credit', label: t('accCredit') }]} className="w-full" />
           </div>
         </div>
         {normal !== defaultNormalBalance(type) && <p className="text-xs text-muted-foreground">{t('accNormalContraHint')}</p>}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('accParent')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <SearchableSelect value={parentId} onChange={setParentId} options={parentOptions} placeholder={t('accParentNone')} label={t('accParent')} className="w-full" />
+          <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('accParent')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <SearchableSelect id={`${fieldId}-3`} value={parentId} onChange={setParentId} options={parentOptions} placeholder={t('accParentNone')} label={t('accParent')} className="w-full" />
         </div>
         <div className="flex items-start justify-between gap-3 rounded-xl border border-border px-3 py-2.5">
           <div className="min-w-0">

@@ -25,9 +25,9 @@ export default function MainLayout() {
       <SubscriptionPaywall />
 
       {/* Desktop Sidebar — always visible on md+ */}
-      <div className="hidden lg:flex shrink-0">
+      <aside className="hidden lg:flex shrink-0">
         <Sidebar />
-      </div>
+      </aside>
 
       {/* Mobile Sidebar — shadcn Sheet drawer */}
       <Sheet open={mobileSidebarOpen} onOpenChange={(open) => !open && closeMobileSidebar()}>

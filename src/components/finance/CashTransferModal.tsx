@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -29,6 +29,7 @@ export default function CashTransferModal({ accounts, defaultFromId, onClose }: 
   defaultFromId?: string
   onClose: () => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [idempotencyKey] = useState(newIdempotencyKey)
   const [date, setDate] = useState(() => todayISODate())
@@ -90,8 +91,8 @@ export default function CashTransferModal({ accounts, defaultFromId, onClose }: 
       }} className="space-y-4">
         <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('labelDate')}</label>
-            <input type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
+            <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('labelDate')}</label>
+            <input id={`${fieldId}-1`} type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
           </div>
           <div>
             <div className="mb-1 flex items-center justify-between gap-2">
@@ -109,8 +110,8 @@ export default function CashTransferModal({ accounts, defaultFromId, onClose }: 
         </div>
         <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferFrom')}</label>
-            <SearchableSelect value={fromId} options={options} clearable={false} onChange={next => {
+            <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferFrom')}</label>
+            <SearchableSelect id={`${fieldId}-2`} value={fromId} options={options} clearable={false} onChange={next => {
               setFromId(next)
               // Asal yang sama dengan tujuan: geser tujuan ke akun lain.
               if (next === toId) setToId(accounts.find(account => account.id !== next)?.id ?? '')
@@ -118,23 +119,23 @@ export default function CashTransferModal({ accounts, defaultFromId, onClose }: 
               placeholder={t('cashAccSelectAccount')} label={t('cashAccTransferFrom')} className="w-full" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferTo')}</label>
-            <SearchableSelect value={toId} onChange={setToId} options={options.filter(option => option.value !== fromId)} clearable={false}
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferTo')}</label>
+            <SearchableSelect id={`${fieldId}-3`} value={toId} onChange={setToId} options={options.filter(option => option.value !== fromId)} clearable={false}
               placeholder={t('cashAccSelectAccount')} label={t('cashAccTransferTo')} className="w-full" />
           </div>
         </div>
         {sameAccount && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{t('cashAccTransferSame')}</p>}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferAmount')} ({money.currency})</label>
-          <NumericInput min={0} step="any" value={amount} required onChange={event => setAmount(event.target.value)}
+          <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccTransferAmount')} ({money.currency})</label>
+          <NumericInput id={`${fieldId}-4`} min={0} step="any" value={amount} required onChange={event => setAmount(event.target.value)}
             aria-invalid={submitted && !amountValid} className={inputClass} />
           {submitted && !amountValid
             ? <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{t('cashAccAmountRequired')}</p>
             : amountValid && <p className="mt-1 text-xs italic text-muted-foreground">{amountInWords(value, activeLocale(), money.currency, money.decimals)}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <input value={description} onChange={event => setDescription(event.target.value)} maxLength={200} className={inputClass} />
+          <label htmlFor={`${fieldId}-5`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccDescription')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <input id={`${fieldId}-5`} value={description} onChange={event => setDescription(event.target.value)} maxLength={200} className={inputClass} />
         </div>
         {(from?.balance != null || to?.balance != null) && (
           <div className="rounded-xl bg-muted px-4 py-3 text-sm space-y-2">

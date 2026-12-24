@@ -23,6 +23,7 @@ import { useAuthStore } from '@/store/authStore'
 import type { Employee, PaymentOrder, Role, ShiftSchedule } from '@/types'
 import { formatDate, getErrorMessage, toTitleCase } from '@/lib/utils'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { roleLabel } from '@/lib/roles'
 import { useBusinessOutlets } from '@/hooks/useBusinessOutlets'
 import { assignedOutletNames, roleAlwaysAllOutlets } from '@/lib/employeeOutlets'
@@ -117,8 +118,8 @@ export default function EmployeesPage({ embedded = false }: { embedded?: boolean
   const openEdit = (e: Employee) => { setEditEmployee(e); setShowForm(true) }
   const closeForm = () => { setShowForm(false); setEditEmployee(null) }
 
-  const handleDelete = (e: Employee) => {
-    if (!confirm(t('confirmDeleteNamed', { name: e.name }))) return
+  const handleDelete = async (e: Employee) => {
+    if (!await confirmDialog(t('confirmDeleteNamed', { name: e.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(e.id)
   }
 

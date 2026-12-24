@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Modal from '@/components/ui/Modal'
@@ -90,6 +90,7 @@ export default function EmployeeFormModal({
   userQuota,
   onRequireUserAddon,
 }: Props) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const set = (field: keyof FormState, value: string | boolean) =>
@@ -273,34 +274,34 @@ export default function EmployeeFormModal({
           </div>
         )}
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
-          <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('employeeNamePlaceholder')}
+          <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">{t('labelName')} <span className="text-red-500 dark:text-red-400">*</span></label>
+          <input id={`${fieldId}-1`} type="text" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('employeeNamePlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">
+          <label htmlFor={`${fieldId}-2`} className="block text-xs font-medium text-foreground mb-1">
             {t('employeeIdentifier')}
           </label>
-          <input type="text" value={form.identifier} onChange={(e) => set('identifier', e.target.value)} placeholder={t('employeeIdentifierPlaceholder')}
+          <input id={`${fieldId}-2`} type="text" value={form.identifier} onChange={(e) => set('identifier', e.target.value)} placeholder={t('employeeIdentifierPlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('employeeAltContact')}</label>
-          <input type="tel" value={form.phone_number} onChange={(e) => set('phone_number', e.target.value)} placeholder={t('employeeAltContactPlaceholder')}
+          <label htmlFor={`${fieldId}-3`} className="block text-xs font-medium text-foreground mb-1">{t('employeeAltContact')}</label>
+          <input id={`${fieldId}-3`} type="tel" value={form.phone_number} onChange={(e) => set('phone_number', e.target.value)} placeholder={t('employeeAltContactPlaceholder')}
             className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('employeeRole')} <span className="text-red-500 dark:text-red-400">*</span></label>
-          <SearchableSelect value={form.role_id} onChange={(v) => set('role_id', v)} className="w-full"
+          <label htmlFor={`${fieldId}-4`} className="block text-xs font-medium text-foreground mb-1">{t('employeeRole')} <span className="text-red-500 dark:text-red-400">*</span></label>
+          <SearchableSelect id={`${fieldId}-4`} value={form.role_id} onChange={(v) => set('role_id', v)} className="w-full"
             options={offeredRoles.map(r => ({ value: String(r.id), label: roleLabel(r) }))}
             placeholder={t('employeePickRole')} label={t('employeeRole')} />
         </div>
         {needsPassword(form.role_id, roles) && (
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-5`} className="block text-xs font-medium text-foreground mb-1">
               Password {!employee && <span className="text-red-500 dark:text-red-400">*</span>}
             </label>
-            <input type="password" value={form.password} onChange={(e) => set('password', e.target.value)}
+            <input id={`${fieldId}-5`} type="password" value={form.password} onChange={(e) => set('password', e.target.value)}
               placeholder={employee ? t('employeeKeepBlank') : t('employeeWebPassword')}
               className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
@@ -315,18 +316,18 @@ export default function EmployeeFormModal({
         )}
         {needsPIN(form.role_id) && (
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-6`} className="block text-xs font-medium text-foreground mb-1">
               PIN (4 digit) {!employee && <span className="text-red-500 dark:text-red-400">*</span>}
             </label>
-            <input type="password" inputMode="numeric" value={form.pin}
+            <input id={`${fieldId}-6`} type="password" inputMode="numeric" value={form.pin}
               onChange={(e) => set('pin', e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder={employee ? t('employeeKeepBlank') : t('employeePinDigits')}
               className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono tracking-widest" />
           </div>
         )}
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">{t('employeeShiftSchedule')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <SearchableSelect value={form.shift_schedule_id} onChange={(v) => set('shift_schedule_id', v)} className="w-full"
+          <label htmlFor={`${fieldId}-7`} className="block text-xs font-medium text-foreground mb-1">{t('employeeShiftSchedule')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <SearchableSelect id={`${fieldId}-7`} value={form.shift_schedule_id} onChange={(v) => set('shift_schedule_id', v)} className="w-full"
             options={[{ value: '', label: t('employeeNoSchedule') }, ...schedules.map(s => ({ value: s.id, label: s.name }))]}
             clearable={false} label={t('employeeShiftSchedule')} />
         </div>

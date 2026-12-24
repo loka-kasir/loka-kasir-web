@@ -5,7 +5,7 @@ import Form from '@/components/ui/Form'
  * ProductFormModal — form produk 5-tab (Info, Harga, Inventori, Komposisi/BOM, Lainnya)
  * Mendukung: varian matrix builder, harga per outlet, stok per outlet, resep BOM.
  */
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AddPhoto as ImagePlus, X, Refresh as RefreshCw, Plus, ChevronDown, ChevronUp, Layers } from '@/components/icons/loka'
 import toast from 'react-hot-toast'
@@ -194,15 +194,16 @@ function TabBar({ tabs, active, onChange }: { tabs: string[]; active: number; on
   )
 }
 
-function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
+function FieldLabel({ htmlFor, children, required }: { htmlFor?: string; children: React.ReactNode; required?: boolean }) {
   return (
-    <label className="block text-xs font-medium text-foreground mb-1">
+    <label htmlFor={htmlFor} className="block text-xs font-medium text-foreground mb-1">
       {children}{required && <span className="text-red-500 dark:text-red-400 ml-0.5">*</span>}
     </label>
   )
 }
 
-function TextInput({ value, onChange, placeholder, type = 'text', mono, step }: {
+function TextInput({ id, value, onChange, placeholder, type = 'text', mono, step }: {
+  id?: string
   value: string; onChange: (v: string) => void
   placeholder?: string; type?: string; mono?: boolean
   /** Dibutuhkan kolom stok barang terukur: tanpa ini "350,67" ditolak browser. */
@@ -210,7 +211,7 @@ function TextInput({ value, onChange, placeholder, type = 'text', mono, step }: 
 }) {
   const Control = type === 'number' ? NumericInput : 'input'
   return (
-    <Control
+    <Control id={id}
       type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} step={step ?? (type === 'number' ? 'any' : undefined)}
       onChange={e => onChange(e.target.value)}
       className={`w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${mono ? 'font-mono' : ''}`}
@@ -257,6 +258,7 @@ export default function ProductFormModal({
   open, onClose, onSuccess, editProduct,
   businessId, categories, brands, units, taxes, outlets,
 }: Props) {
+  const fieldId = useId()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -906,14 +908,14 @@ export default function ProductFormModal({
 
             {/* Name */}
             <div>
-              <FieldLabel required>{t('productName')}</FieldLabel>
-              <TextInput value={name} onChange={setName} placeholder={exampleName} />
+              <FieldLabel htmlFor={`${fieldId}-f1`} required>{t('productName')}</FieldLabel>
+              <TextInput id={`${fieldId}-f1`} value={name} onChange={setName} placeholder={exampleName} />
             </div>
 
             {/* Description */}
             <div>
-              <FieldLabel>{t('labelDescription')}</FieldLabel>
-              <textarea rows={2} value={description} onChange={e => setDescription(e.target.value)}
+              <FieldLabel htmlFor={`${fieldId}-f2`}>{t('labelDescription')}</FieldLabel>
+              <textarea id={`${fieldId}-f2`} rows={2} value={description} onChange={e => setDescription(e.target.value)}
                 placeholder={t('productDescHint')}
                 className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             </div>
@@ -921,13 +923,13 @@ export default function ProductFormModal({
             {/* Category & Brand */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <FieldLabel>{t('labelCategory')}</FieldLabel>
-                <SelectInput value={categoryId} onChange={setCategoryId} placeholder={t('pickCategory')}
+                <FieldLabel htmlFor={`${fieldId}-f3`}>{t('labelCategory')}</FieldLabel>
+                <SelectInput id={`${fieldId}-f3`} value={categoryId} onChange={setCategoryId} placeholder={t('pickCategory')}
                   options={categories.map(c => ({ value: c.id, label: c.name }))} />
               </div>
               <div>
-                <FieldLabel>{t('labelBrandShort')}</FieldLabel>
-                <SelectInput value={brandId} onChange={setBrandId} placeholder={t('pickBrand')}
+                <FieldLabel htmlFor={`${fieldId}-f4`}>{t('labelBrandShort')}</FieldLabel>
+                <SelectInput id={`${fieldId}-f4`} value={brandId} onChange={setBrandId} placeholder={t('pickBrand')}
                   options={brands.map(b => ({ value: b.id, label: b.name }))} />
               </div>
             </div>
@@ -935,9 +937,9 @@ export default function ProductFormModal({
             {/* Outlet selection */}
             {outlets.length > 0 && (
               <div>
-                <FieldLabel>{t('productAvailableAt')}</FieldLabel>
+                <p id={`${fieldId}-outlet`} className="block text-xs font-medium text-foreground mb-1">{t('productAvailableAt')}</p>
                 <p className="text-xs text-muted-foreground mb-2">{t('productAvailableHint')}</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div role="group" aria-labelledby={`${fieldId}-outlet`} className="grid grid-cols-2 gap-2">
                   {outlets.map(o => (
                     <label key={o.id} className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border cursor-pointer transition select-none ${
                       selectedOutletIds.includes(o.id)
@@ -1020,10 +1022,10 @@ export default function ProductFormModal({
                         <div key={vr.id ?? `new-${i}`} className="bg-card border border-border rounded-xl p-3 shadow-sm">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                             <div className="min-w-0 flex-1">
-                            <label className="block text-[11px] font-medium text-muted-foreground mb-1">
+                            <label htmlFor={`${fieldId}-v${i}-nama`} className="block text-[11px] font-medium text-muted-foreground mb-1">
                               {t('productVariantName')}
                             </label>
-                            <input
+                            <input id={`${fieldId}-v${i}-nama`}
                               value={vr.name}
                               onChange={e => updateVariantRow(i, 'name', e.target.value)}
                               aria-label={t('productVariantName')}
@@ -1055,9 +1057,9 @@ export default function ProductFormModal({
 
                           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                             <div>
-                              <label className="mb-1 block text-[11px] font-medium text-muted-foreground">SKU</label>
+                              <label htmlFor={`${fieldId}-v${i}-sku`} className="mb-1 block text-[11px] font-medium text-muted-foreground">SKU</label>
                               <div className="flex items-center gap-1">
-                                <input value={vr.sku} onChange={e => updateVariantRow(i, 'sku', e.target.value)}
+                                <input id={`${fieldId}-v${i}-sku`} value={vr.sku} onChange={e => updateVariantRow(i, 'sku', e.target.value)}
                                   placeholder="SKU"
                                   className="w-full min-w-0 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono" />
                                 <button type="button" onClick={() => updateVariantRow(i, 'sku', generateRandomSKU())}
@@ -1068,16 +1070,16 @@ export default function ProductFormModal({
                               </div>
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] font-medium text-muted-foreground">{t('productPriceHintCost')}</label>
-                              <NumericInput type="number" min={0} step="any" value={vr.base_price}
+                              <label htmlFor={`${fieldId}-v${i}-modal`} className="mb-1 block text-[11px] font-medium text-muted-foreground">{t('productPriceHintCost')}</label>
+                              <NumericInput id={`${fieldId}-v${i}-modal`} type="number" min={0} step="any" value={vr.base_price}
                                 onChange={e => updateVariantRow(i, 'base_price', e.target.value)}
                                 aria-label={`${vr.name}: ${t('productPriceHintCost')}`}
                                 placeholder="0"
                                 className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] font-medium text-muted-foreground">{t('productPriceHintSell')}</label>
-                              <NumericInput type="number" min={0} step="any" value={vr.sell_price}
+                              <label htmlFor={`${fieldId}-v${i}-jual`} className="mb-1 block text-[11px] font-medium text-muted-foreground">{t('productPriceHintSell')}</label>
+                              <NumericInput id={`${fieldId}-v${i}-jual`} type="number" min={0} step="any" value={vr.sell_price}
                                 onChange={e => updateVariantRow(i, 'sell_price', e.target.value)}
                                 aria-label={`${vr.name}: ${t('productPriceHintSell')}`}
                                 placeholder="0"
@@ -1125,14 +1127,14 @@ export default function ProductFormModal({
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <FieldLabel>{t('productCostPrice')}{measuredStock ? ` / ${weightLabel}` : ''}</FieldLabel>
-                    <TextInput type="number" value={basePrice} onChange={setBasePrice} placeholder="0"
+                    <FieldLabel htmlFor={`${fieldId}-f5`}>{t('productCostPrice')}{measuredStock ? ` / ${weightLabel}` : ''}</FieldLabel>
+                    <TextInput id={`${fieldId}-f5`} type="number" value={basePrice} onChange={setBasePrice} placeholder="0"
                       step={measuredStock ? 'any' : undefined} />
                   </div>
                   {!priceFromExtras && (
                     <div>
-                      <FieldLabel>{t('productSellPrice')}{measuredStock ? ` / ${weightLabel}` : ''}</FieldLabel>
-                      <TextInput type="number" value={sellPrice} onChange={setSellPrice} placeholder="0"
+                      <FieldLabel htmlFor={`${fieldId}-f6`}>{t('productSellPrice')}{measuredStock ? ` / ${weightLabel}` : ''}</FieldLabel>
+                      <TextInput id={`${fieldId}-f6`} type="number" value={sellPrice} onChange={setSellPrice} placeholder="0"
                         step={measuredStock ? 'any' : undefined} />
                     </div>
                   )}
@@ -1228,9 +1230,9 @@ export default function ProductFormModal({
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <FieldLabel>SKU</FieldLabel>
+                    <FieldLabel htmlFor={`${fieldId}-f7`}>SKU</FieldLabel>
                     <div className="flex gap-2">
-                      <TextInput value={sku} onChange={setSku} placeholder={t('productSkuHint')} mono />
+                      <TextInput id={`${fieldId}-f7`} value={sku} onChange={setSku} placeholder={t('productSkuHint')} mono />
                       <button type="button" onClick={() => setSku(generateRandomSKU())}
                         title={t('productGenerateSku')}
                         aria-label={t('productGenerateSku')}
@@ -1249,8 +1251,8 @@ export default function ProductFormModal({
 
                 <div className="rounded-xl border border-border p-4 space-y-3">
                   <div>
-                    <FieldLabel>{t('productConsignor')}</FieldLabel>
-                    <SelectInput
+                    <FieldLabel htmlFor={`${fieldId}-f8`}>{t('productConsignor')}</FieldLabel>
+                    <SelectInput id={`${fieldId}-f8`}
                       value={consignorId}
                       onChange={v => {
                         setConsignorId(v)
@@ -1269,8 +1271,8 @@ export default function ProductFormModal({
                   {consignorId && (
                     <>
                       <div>
-                        <FieldLabel required>{t('productConsignDepositPrice')}</FieldLabel>
-                        <TextInput
+                        <FieldLabel htmlFor={`${fieldId}-f9`} required>{t('productConsignDepositPrice')}</FieldLabel>
+                        <TextInput id={`${fieldId}-f9`}
                           type="number"
                           value={consignmentDepositPrice}
                           onChange={setConsignmentDepositPrice}
@@ -1281,8 +1283,8 @@ export default function ProductFormModal({
                         </p>
                       </div>
                       <div>
-                        <FieldLabel>{t('productConsignNotes')}</FieldLabel>
-                        <textarea
+                        <FieldLabel htmlFor={`${fieldId}-f10`}>{t('productConsignNotes')}</FieldLabel>
+                        <textarea id={`${fieldId}-f10`}
                           rows={2}
                           value={consignmentNotes}
                           onChange={e => setConsignmentNotes(e.target.value)}
@@ -1309,10 +1311,10 @@ export default function ProductFormModal({
                 {trackStock && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <FieldLabel>
+                      <FieldLabel htmlFor={`${fieldId}-f11`}>
                         {t('productInitialStock')}{measuredStock ? ` (${weightLabel})` : ''}
                       </FieldLabel>
-                      <TextInput
+                      <TextInput id={`${fieldId}-f11`}
                         type="number"
                         value={globalInitialStock}
                         onChange={setGlobalInitialStock}
@@ -1321,10 +1323,10 @@ export default function ProductFormModal({
                       />
                     </div>
                     <div>
-                      <FieldLabel>
+                      <FieldLabel htmlFor={`${fieldId}-f12`}>
                         {t('productMinStockAlert')}{measuredStock ? ` (${weightLabel})` : ''}
                       </FieldLabel>
-                      <TextInput
+                      <TextInput id={`${fieldId}-f12`}
                         type="number"
                         value={globalMinStock}
                         onChange={setGlobalMinStock}
@@ -1415,13 +1417,13 @@ export default function ProductFormModal({
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <FieldLabel>{t('productUnit')}</FieldLabel>
-                <SelectInput value={unitId} onChange={selectUnit} placeholder={t('pickUnit')}
+                <FieldLabel htmlFor={`${fieldId}-f13`}>{t('productUnit')}</FieldLabel>
+                <SelectInput id={`${fieldId}-f13`} value={unitId} onChange={selectUnit} placeholder={t('pickUnit')}
                   options={units.map(u => ({ value: u.id, label: u.name }))} />
               </div>
               <div>
-                <FieldLabel>{t('labelTax')}</FieldLabel>
-                <SelectInput value={taxId} onChange={setTaxId} placeholder={t('pickTax')}
+                <FieldLabel htmlFor={`${fieldId}-f14`}>{t('labelTax')}</FieldLabel>
+                <SelectInput id={`${fieldId}-f14`} value={taxId} onChange={setTaxId} placeholder={t('pickTax')}
                   options={taxes.map(t => ({ value: t.id, label: t.name }))} />
               </div>
             </div>
@@ -1450,8 +1452,8 @@ export default function ProductFormModal({
                     hint={t('poProductToggleHint')} />
                   {isPreOrder && (
                     <div>
-                      <FieldLabel>{t('poProductDays')}</FieldLabel>
-                      <input
+                      <FieldLabel htmlFor={`${fieldId}-f15`}>{t('poProductDays')}</FieldLabel>
+                      <input id={`${fieldId}-f15`}
                         type="number"
                         min={0}
                         max={365}
@@ -1490,14 +1492,14 @@ export default function ProductFormModal({
               </div>
               {commissionType !== 'NONE' && (
                 <div className="max-w-xs">
-                  <FieldLabel required>
+                  <FieldLabel htmlFor={`${fieldId}-f16`} required>
                     {commissionType === 'PERCENT'
                       ? t('productCommissionPercentLabel')
                       : measuredStock
                         ? t('productCommissionFixedPerMeasure', { unit: weightLabel })
                         : t('productCommissionFixedLabel')}
                   </FieldLabel>
-                  <TextInput type="number" value={commissionValue} onChange={setCommissionValue}
+                  <TextInput id={`${fieldId}-f16`} type="number" value={commissionValue} onChange={setCommissionValue}
                     placeholder={commissionType === 'PERCENT' ? '2' : '25000'} />
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t(commissionType === 'PERCENT' ? 'productCommissionPercentHint' : 'productCommissionFixedHint')}

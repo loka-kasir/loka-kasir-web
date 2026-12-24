@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Wallet } from '@/components/icons/loka'
@@ -178,6 +178,7 @@ export function POPaymentModal({ po, summary, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
+  const fieldId = useId()
   const { can } = usePermissions()
   // Memilih akun menulis buku Kas & Rekening: hanya untuk pemegang izinnya.
   const canCashBook = can(PERMS.FINANCE_CASH_BOOK)
@@ -221,21 +222,21 @@ export function POPaymentModal({ po, summary, onClose, onSaved }: {
         if (valid && !mutation.isPending) mutation.mutate()
       }} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayAmount')} ({money.currency})</label>
-          <NumericInput min={0} step="any" value={amount} required autoFocus onChange={event => setAmount(event.target.value)}
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayAmount')} ({money.currency})</label>
+          <NumericInput id={`${fieldId}-1`} min={0} step="any" value={amount} required autoFocus onChange={event => setAmount(event.target.value)}
             aria-invalid={submitted && !valid} className={inputClass} />
           <p className={`mt-1 text-xs ${submitted && !valid ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`} role={submitted && !valid ? 'alert' : undefined}>
             {submitted && !valid && value > summary.balance ? t('htsPayExceeds') : t('htsPayRemaining', { amount: formatCurrency(summary.balance) })}
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayDate')}</label>
-          <input type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayDate')}</label>
+          <input id={`${fieldId}-2`} type="date" value={date} max={todayISODate()} required onChange={event => setDate(event.target.value)} className={inputClass} />
         </div>
         {canCashBook && accounts.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayFrom')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-            <SearchableSelect value={accountId} onChange={setAccountId} clearable={false} label={t('htsPayFrom')} className="w-full"
+            <label htmlFor={`${fieldId}-3`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayFrom')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+            <SearchableSelect id={`${fieldId}-3`} value={accountId} onChange={setAccountId} clearable={false} label={t('htsPayFrom')} className="w-full"
               options={[{ value: '', label: t('htsPayFromNone') }, ...accounts.map(a => ({ value: a.id, label: accountOptionLabel(a) }))]} />
             <p className="mt-1 text-xs text-muted-foreground">{t('htsPayFromHint')}</p>
           </div>
@@ -243,7 +244,7 @@ export function POPaymentModal({ po, summary, onClose, onSaved }: {
         {/* Bila akun dipilih, server menurunkan caranya dari jenis akun. */}
         {!accountId && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayMethod')}</label>
+            <p className="block text-sm font-medium text-foreground mb-1">{t('htsPayMethod')}</p>
             <div className="flex gap-1 bg-muted rounded-lg p-1 w-fit" role="radiogroup" aria-label={t('htsPayMethod')}>
               {(Object.keys(PAYMENT_METHOD_LABEL) as POPaymentMethod[]).map(m => (
                 <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
@@ -255,8 +256,8 @@ export function POPaymentModal({ po, summary, onClose, onSaved }: {
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('htsPayNote')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
-          <input value={note} onChange={event => setNote(event.target.value)} maxLength={200} placeholder={t('htsPayNoteHint')} className={inputClass} />
+          <label htmlFor={`${fieldId}-4`} className="block text-sm font-medium text-foreground mb-1">{t('htsPayNote')} <span className="text-muted-foreground font-normal">({t('labelOptional')})</span></label>
+          <input id={`${fieldId}-4`} value={note} onChange={event => setNote(event.target.value)} maxLength={200} placeholder={t('htsPayNoteHint')} className={inputClass} />
         </div>
         <div className="flex gap-3 pt-1">
           <button type="button" onClick={onClose} disabled={mutation.isPending} className="flex-1 py-2.5 border border-border text-muted-foreground text-sm rounded-xl hover:bg-muted">{t('actionCancel')}</button>

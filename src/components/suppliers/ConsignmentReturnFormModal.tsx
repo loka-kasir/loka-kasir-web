@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Minus, Plus, Search } from '@/components/icons/loka'
@@ -28,6 +28,7 @@ export default function ConsignmentReturnFormModal({ outlet, consignors, initial
   onClose: () => void
   onCreated: (returnId: string) => void
 }) {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [consignorId, setConsignorId] = useState(() =>
     consignors.some((c) => c.id === initialConsignorId) ? initialConsignorId! : (consignors[0]?.id ?? ''))
@@ -77,8 +78,8 @@ export default function ConsignmentReturnFormModal({ outlet, consignors, initial
         )}
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('csReturnConsignor')} <span className="text-destructive">*</span></label>
-          <SearchableSelect value={consignorId} clearable={false} disabled={mut.isPending}
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('csReturnConsignor')} <span className="text-destructive">*</span></label>
+          <SearchableSelect id={`${fieldId}-1`} value={consignorId} clearable={false} disabled={mut.isPending}
             onChange={(v) => { setConsignorId(v); setQty({}); setQ('') }}
             options={consignors.map((c) => ({ value: c.id, label: c.name, hint: c.phone ?? undefined }))} />
         </div>
@@ -135,8 +136,8 @@ export default function ConsignmentReturnFormModal({ outlet, consignors, initial
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
-          <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={mut.isPending}
+          <label htmlFor={`${fieldId}-2`} className="block text-sm font-medium text-foreground mb-1">{t('labelNoteOptional')}</label>
+          <textarea id={`${fieldId}-2`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={mut.isPending}
             placeholder={t('csReturnNotesHint')} className={`${inputCls} resize-none`} />
         </div>
 

@@ -137,9 +137,9 @@ export default function BarcodeField({
     <div>
       {!compact && (
         <>
-          <label className="block text-sm font-medium text-foreground mb-1">
+          <p className="block text-sm font-medium text-foreground mb-1">
             {t('productBarcodes')}
-          </label>
+          </p>
           <p className="text-xs text-muted-foreground mb-2">{t('productBarcodesHint')}</p>
         </>
       )}
@@ -169,6 +169,7 @@ export default function BarcodeField({
 
       <div className="flex gap-2">
         <input
+          aria-label={t('productBarcodes')}
           value={draft}
           onChange={e => {
             setDraft(e.target.value)

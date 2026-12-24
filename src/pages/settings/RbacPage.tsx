@@ -1,5 +1,5 @@
 import Form from '@/components/ui/Form'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ShieldCheck, Plus, Sliders as Settings2, Lock, Users, ChevronRight } from '@/components/icons/loka'
 import { EditButton, DeleteButton } from '@/components/ui/RowActions'
@@ -14,6 +14,7 @@ import type { Permission } from '@/api/master'
 import { getErrorMessage } from '@/lib/utils'
 import type { Role } from '@/types'
 import { t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 import { roleLabel } from '@/lib/roles'
 import type { MessageKey } from '@/lib/messages'
 
@@ -321,6 +322,7 @@ function RoleCard({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function RbacPage() {
+  const fieldId = useId()
   const qc = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [editRole, setEditRole] = useState<Role | null>(null)
@@ -373,8 +375,8 @@ export default function RbacPage() {
     if (editRole) { updateMut.mutate() } else { createMut.mutate() }
   }
 
-  const handleDelete = (r: Role) => {
-    if (!confirm(t('confirmDeleteRole', { name: r.name }))) return
+  const handleDelete = async (r: Role) => {
+    if (!await confirmDialog(t('confirmDeleteRole', { name: r.name }), { confirmLabel: t('actionDelete'), danger: true })) return
     deleteMut.mutate(r.id)
   }
 
@@ -480,10 +482,10 @@ export default function RbacPage() {
       >
         <Form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor={`${fieldId}-1`} className="block text-xs font-medium text-foreground mb-1">
               {t('rbacRoleName')} <span className="text-red-500 dark:text-red-400">*</span>
             </label>
-            <input
+            <input id={`${fieldId}-1`}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}

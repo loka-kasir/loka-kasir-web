@@ -9,6 +9,7 @@ import { DataTable } from '@/components/ui/Table'
 import { cancelQuotation, getQuotation, getQuotations, updateQuotation, type Quotation } from '@/api/quotations'
 import { formatCurrency, getErrorMessage } from '@/lib/utils'
 import { activeLocale, t } from '@/lib/i18n'
+import { confirmDialog } from '@/lib/confirm'
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm'
 const STATUS: Record<string, { label: () => string; variant: BadgeVariant }> = {
@@ -106,7 +107,7 @@ function QuotationBody({ q, onClose }: { q: Quotation; onClose: () => void }) {
         <div className="flex gap-2">
           <button type="submit" className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={save.isPending}>{t('actionSave')}</button>
           <button type="button" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-red-600 disabled:opacity-50" disabled={cancel.isPending}
-            onClick={() => { if (window.confirm(t('qtCancelConfirm'))) cancel.mutate() }}>{t('qtCancel')}</button>
+            onClick={async () => { if (await confirmDialog(t('qtCancelConfirm'), { confirmLabel: t('qtCancel'), cancelLabel: t('bmCancelKeep'), danger: true })) cancel.mutate() }}>{t('qtCancel')}</button>
         </div>
       )}
     </Form>

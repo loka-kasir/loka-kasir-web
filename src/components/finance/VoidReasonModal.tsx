@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, useId } from 'react'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
 import { t } from '@/lib/i18n'
@@ -25,6 +25,7 @@ interface VoidReasonModalProps {
  * menjelaskan baris yang dicoret di kemudian hari.
  */
 export default function VoidReasonModal({ open, onClose, onConfirm, pending, summary, hint, title, confirmLabel }: VoidReasonModalProps) {
+  const fieldId = useId()
   const [reason, setReason] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const invalid = !isValidVoidReason(reason)
@@ -44,8 +45,8 @@ export default function VoidReasonModal({ open, onClose, onConfirm, pending, sum
         {summary && <div className="rounded-xl bg-muted p-3 text-sm">{summary}</div>}
         <p className="text-sm text-muted-foreground">{hint}</p>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">{t('cashAccVoidReason')}</label>
-          <textarea value={reason} onChange={event => setReason(event.target.value)} maxLength={VOID_REASON_MAX} rows={2}
+          <label htmlFor={`${fieldId}-1`} className="block text-sm font-medium text-foreground mb-1">{t('cashAccVoidReason')}</label>
+          <textarea id={`${fieldId}-1`} value={reason} onChange={event => setReason(event.target.value)} maxLength={VOID_REASON_MAX} rows={2}
             placeholder={t('cashAccVoidReasonHint')} disabled={pending} aria-invalid={submitted && invalid}
             className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           {submitted && invalid && <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{t('cashAccVoidReasonInvalid')}</p>}

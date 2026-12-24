@@ -20,6 +20,8 @@ interface Props {
   searchable?: boolean
   /** `sm` untuk bilah filter (tinggi 40px); bawaan 44px untuk formulir. */
   size?: 'sm' | 'md'
+  /** Untuk <label htmlFor>; labelnya menjadi nama kolom ini bagi pembaca layar. */
+  id?: string
   /** Nama untuk pembaca layar bila placeholder-nya bukan nama kolom. */
   label?: string
   className?: string
@@ -29,7 +31,7 @@ interface Props {
  * Pengganti <select> bawaan: popup bergaya dasbor (bukan menu sistem),
  * navigasi keyboard, dan kolom cari untuk daftar panjang.
  */
-export default function SearchableSelect({ value, onChange, options, placeholder, clearable = true, disabled = false, searchable, size = 'md', label, className }: Props) {
+export default function SearchableSelect({ value, onChange, options, placeholder, clearable = true, disabled = false, searchable, size = 'md', id, label, className }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -97,8 +99,8 @@ export default function SearchableSelect({ value, onChange, options, placeholder
 
   return (
     <>
-      <button ref={triggerRef} type="button" role="combobox" aria-expanded={open && !disabled} aria-controls={open ? listId : undefined} aria-haspopup="listbox"
-        aria-label={label ?? placeholder ?? t('selectPlaceholder')} disabled={disabled}
+      <button ref={triggerRef} id={id} type="button" role="combobox" aria-expanded={open && !disabled} aria-controls={open ? listId : undefined} aria-haspopup="listbox"
+        aria-label={label ?? (id ? undefined : placeholder ?? t('selectPlaceholder'))} disabled={disabled}
         onClick={() => { setOpen(current => !current); setQuery(''); setActive(Math.max(0, options.findIndex(option => option.value === value) + (clearable ? 1 : 0))) }}
         onKeyDown={event => { if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); setOpen(true); setActive(0) } }}
         className={cn('flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60', size === 'sm' ? 'min-h-10 py-2' : 'min-h-11 py-2.5', className)}>
