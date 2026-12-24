@@ -31,6 +31,8 @@ export interface MemberCounts {
   expired: number
   frozen: number
   upcoming: number
+  /** Aktif tetapi tidak datang 14 hari terakhir; tidak dikirim server lama. */
+  inactive?: number
 }
 
 export interface MemberAccess {
@@ -289,9 +291,6 @@ export const setClassSessionTrainer = (id: string, trainerId: string | null) =>
  *  ikut lokasi kelas. Server menerima teks bagikan Google Maps utuh. */
 export const setClassSessionLocation = (id: string, location: string | null, locationUrl: string | null = null) =>
   api.put(`/gym/class-sessions/${id}/location`, { location, location_url: locationUrl })
-
-/** Kode jenis usaha bermember: kolam & kursus renang, gym. */
-export const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']
 
 /** Nama hari pendek menurut bahasa; weekday ISO 1 = Senin. */
 export function weekdayShort(iso: number, locale: string): string {

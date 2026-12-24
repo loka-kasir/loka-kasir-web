@@ -21,6 +21,7 @@ import AccountingAddonSection from '@/pages/membership/AccountingAddonSection'
 import ProCheckoutAddons from '@/pages/membership/ProCheckoutAddons'
 import { EMPTY_CART, cartBundle, cartLines, cartTotal, type ProCheckoutCart } from '@/pages/membership/proCheckoutCart'
 import { formatDate, getErrorMessage } from '@/lib/utils'
+import { hasMemberProgram } from '@/lib/memberProgram'
 import { useAuthStore } from '@/store/authStore'
 import { deriveStatus } from '@/store/subscriptionStore'
 import type { Outlet, Membership, PaymentOrder } from '@/types'
@@ -61,7 +62,7 @@ export default function MembershipPage() {
   const businessId = useAuthStore((s) => s.user?.business?.id ?? '')
   const userEmail  = useAuthStore((s) => s.user?.email ?? '')
   const canPurchase = useCanPurchase()
-  const verticalCode = useAuthStore((s) => s.user?.business?.business_vertical?.code ?? '')
+  const memberProgram = useAuthStore((s) => hasMemberProgram(s.user?.business))
 
   // Business-tier billing cycle toggle. Tahunan lebih dulu: harganya jauh lebih
   // hemat per bulan, jadi itulah yang paling masuk akal ditawarkan duluan.
@@ -806,7 +807,7 @@ export default function MembershipPage() {
                 key={`${billingCycle}-${proConfirmOpen}`}
                 yearly={billingCycle === 'yearly'}
                 addOnOutlets={addOnOutlets}
-                verticalCode={verticalCode}
+                memberProgram={memberProgram}
                 onChange={setProCart}
               />
 

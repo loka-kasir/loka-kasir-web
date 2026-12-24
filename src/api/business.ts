@@ -45,3 +45,7 @@ export const updatePreOrderSetting = (enabled: boolean) =>
  *  Pembelian langsung sekali jalan. */
 export const updatePurchaseOrdersSetting = (enabled: boolean) =>
   api.patch<ApiResponse<Business>>('/business/purchase-orders', { enabled })
+
+/** Menyalakan/mematikan menu Member & Latihan (Owner; biliar & lapangan). */
+export const updateMemberProgramSetting = (enabled: boolean) =>
+  api.patch<ApiResponse<Business>>('/business/member-program', { enabled })

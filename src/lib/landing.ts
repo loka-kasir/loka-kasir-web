@@ -1,4 +1,5 @@
 import { NAV_GROUPS, NAV_ITEMS, roleAllowsNav, type NavItem } from '@/components/layout/navItems'
+import { hasMemberProgram } from '@/lib/memberProgram'
 import { useAuthStore } from '@/store/authStore'
 import type { PermissionCode } from '@/types'
 
@@ -17,6 +18,8 @@ export interface LandingAccess {
   isPro: boolean
   /** Kode sub-jenis usaha, huruf besar. Kosong bila belum dipilih. */
   verticalCode: string
+  /** Menu member berlaku di usaha ini (lihat hasMemberProgram). */
+  memberProgram?: boolean
   /** Kode peran; dipakai [roleAllowsNav]. */
   roleCode?: string
 }
@@ -29,6 +32,7 @@ function reachable(item: NavItem, access: LandingAccess): boolean {
   // Sejak paket Gratis dihapus, sesi dasbor selalu isPro (lihat currentLandingPath).
   if (item.planRequired === 'pro' && !access.isPro) return false
   if (item.verticals && !item.verticals.includes(access.verticalCode)) return false
+  if (item.memberProgram && !access.memberProgram) return false
   if (item.anyOf && item.anyOf.length > 0) return access.canAny(...item.anyOf)
   if (item.permission) return access.can(item.permission)
   return true
@@ -91,6 +95,7 @@ export function currentLandingPath(): string {
     // saja) sama-sama boleh membuka halaman Pro — sama dengan usePermissions.
     isPro: true,
     roleCode: user?.role?.code,
+    memberProgram: hasMemberProgram(user?.business),
     verticalCode: (user?.business?.business_vertical?.code ?? '').toUpperCase(),
   })
 }

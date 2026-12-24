@@ -44,7 +44,7 @@ export default function PurchaseOrdersToggle() {
       <ShoppingCart size={18} className="mt-0.5 shrink-0 text-muted-foreground" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-foreground">{t('dpurSettingTitle')}</p>
-        <p className="text-xs text-muted-foreground mt-1 leading-snug">{t('dpurSettingHint')}</p>
+        <p className="text-xs text-muted-foreground mt-1 leading-snug">{enabled ? t('dpurSettingHintOn') : t('dpurSettingHint')}</p>
       </div>
       <button
         type="button"
@@ -53,7 +53,7 @@ export default function PurchaseOrdersToggle() {
         aria-label={t('dpurSettingTitle')}
         disabled={saving}
         onClick={toggle}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60 ${enabled ? 'bg-primary' : 'bg-muted'}`}
+        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60 ${enabled ? 'bg-primary' : 'bg-muted-foreground/70'}`}
       >
         <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
       </button>

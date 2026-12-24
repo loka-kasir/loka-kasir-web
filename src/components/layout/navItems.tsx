@@ -148,8 +148,6 @@ const RENTAL_VERTICALS = [
 /// lapangan per jam tidak berlaku (lihat RENTAL_VERTICALS).
 const CAR_RENTAL_VERTICALS = ['RENTAL_MOBIL']
 
-const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']
-
 export interface NavItem {
   /** Kunci judul menu di katalog pesan; teksnya diambil lewat [navLabel]. */
   labelKey: MessageKey
@@ -191,6 +189,9 @@ export interface NavItem {
    * kosong. Kosong berarti berlaku untuk semua.
    */
   verticals?: string[]
+  /** Menu member berperiode: gym, renang, dan biliar/lapangan yang menyalakan
+   *  saklar "Member & Latihan" (lihat hasMemberProgram). */
+  memberProgram?: boolean
   /**
    * Kode peran yang boleh melihat menu ini, di atas saringan izin. Dipakai
    * halaman yang server-nya memagari dengan peran, bukan izin — penggajian
@@ -377,7 +378,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: <Dumbbell size={15} />,
     path: '/gym/members',
     anyOf: [PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE],
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'navGymMembersDesc',
     keywords: ['member', 'murid', 'renang', 'gym', 'paket', 'coach', 'jadwal private', 'cuti'],
   },
@@ -387,7 +388,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: <CalendarDays size={15} />,
     path: '/gym/classes',
     anyOf: [PERMS.MEMBER_MANAGE, PERMS.MEMBER_CHECKIN, PERMS.CUSTOMER_MANAGE],
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'navGymClassesDesc',
     keywords: ['kelas', 'klub', 'jadwal', 'coach', 'kuota'],
   },
@@ -397,7 +398,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: <UserCheck size={15} />,
     path: '/gym/coaches',
     anyOf: [PERMS.MEMBER_MANAGE, PERMS.REPORTS_VIEW],
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'navGymCoachesDesc',
     keywords: ['coach', 'pelatih', 'honor', 'rekap', 'tarif'],
   },
@@ -407,7 +408,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: <CalendarCheck size={15} />,
     path: '/gym/visits',
     anyOf: [PERMS.MEMBER_MANAGE, PERMS.REPORTS_VIEW],
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'gymVisitsHint',
     keywords: ['kunjungan', 'check-in', 'absen member', 'visit', 'masuk gym'],
   },
@@ -447,7 +448,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: <CalendarDays size={15} />,
     path: '/gym/plans',
     anyOf: [PERMS.MEMBER_MANAGE, PERMS.INVENTORY_EDIT],
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'navGymPlansDesc',
     keywords: ['paket', 'kursus', 'member', 'masa aktif', 'kuota'],
   },
@@ -491,7 +492,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/gym/signup-settings',
     permission: PERMS.MEMBER_MANAGE,
     settingsGroup: 'store',
-    verticals: MEMBERSHIP_VERTICALS,
+    memberProgram: true,
     descriptionKey: 'navGymSignupDesc',
     keywords: ['daftar online', 'rekening', 'transfer', 'coach', 'pendaftaran'],
   },

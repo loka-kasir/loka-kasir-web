@@ -19,7 +19,7 @@ vi.mock('@/api/gym', async (orig) => ({
   getGymMembers: vi.fn(async () => ({
     items: [{ customer_id: 'c1', name: 'raka pratama', phone: '0813', card_code: 'ZQWX', photo_url: null, access_id: 'a1',
       access_name: 'private 8x', status: 'ACTIVE', active_until: '2027-01-13', days_left: 38, last_check_in: null, coach_name: 'coach andi' }],
-    total: 1, counts: { active: 1, expiring: 0, expired: 0, frozen: 0, upcoming: 0 },
+    total: 1, counts: { active: 1, expiring: 0, expired: 0, frozen: 0, upcoming: 0, inactive: 1 },
   })),
   getGymMember: vi.fn(),
   getGymCheckIns: vi.fn(async () => ({ items: [], total: 0 })),
@@ -92,6 +92,26 @@ it('daftar murid: tab status dengan jumlah, paket, coach', async () => {
   expect(host.querySelector('[data-gym-tab=ACTIVE]')!.textContent).toContain('(1)')
   expect(host.textContent).toContain('Raka Pratama')
   expect(host.textContent).toContain('Coach Andi')
+})
+
+it('tab Jarang latihan: menyaring di server dan menyebut yang belum pernah datang', async () => {
+  await mount('/gym/members', '/gym/members', <GymMembersPage />)
+  const tab = host.querySelector('[data-gym-tab=INACTIVE]') as HTMLButtonElement
+  expect(tab.textContent).toBe('Jarang latihan (1)')
+  expect(host.textContent).not.toContain('Belum pernah datang')
+  await act(async () => { tab.click(); await tick() })
+  for (let i = 0; i < 3; i++) await act(async () => { await tick() })
+  expect(tab.getAttribute('aria-pressed')).toBe('true')
+  expect(vi.mocked(api.getGymMembers)).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'INACTIVE' }))
+  expect(host.textContent).toContain('Belum pernah datang')
+})
+
+it('server lama tanpa hitungan jarang latihan: tabnya disembunyikan', async () => {
+  vi.mocked(api.getGymMembers).mockResolvedValueOnce({ items: [], total: 0,
+    counts: { active: 0, expiring: 0, expired: 0, frozen: 0, upcoming: 0 } })
+  await mount('/gym/members', '/gym/members', <GymMembersPage />)
+  expect(host.querySelector('[data-gym-tab=INACTIVE]')).toBeNull()
+  expect(host.querySelector('[data-gym-tab=FROZEN]')).not.toBeNull()
 })
 
 it('detail murid: jadwal private tampil dan disimpan per paket', async () => {

@@ -10,23 +10,21 @@ import { cn, formatDate } from '@/lib/utils'
 import type { Outlet } from '@/types'
 import type { ProCheckoutCart } from './proCheckoutCart'
 
-const isMembershipVertical = (code: string) => ['GYM', 'RENANG'].includes(code.toUpperCase())
-
 /**
  * Daftar tambahan opsional di checkout Pro: outlet tambahan (ikut diperpanjang
  * otomatis, bisa dilepas, plus outlet baru), kuota member aktif (usaha gym),
  * dan add-on Akuntansi. Semua harga per periode paket yang dipilih.
  */
-export default function ProCheckoutAddons({ yearly, addOnOutlets, verticalCode, onChange }: {
+export default function ProCheckoutAddons({ yearly, addOnOutlets, memberProgram: isGym, onChange }: {
   yearly: boolean
   /** Outlet ke-2 dst. (outlet pertama sudah termasuk Pro). */
   addOnOutlets: Outlet[]
-  verticalCode: string
+  /** Usaha bermember berperiode (lihat hasMemberProgram). */
+  memberProgram: boolean
   onChange: (cart: ProCheckoutCart) => void
 }) {
   const prices = useSubscriptionPrices()
   const acc = useAccountingAddon()
-  const isGym = isMembershipVertical(verticalCode)
   const quota = useQuery({
     queryKey: ['gym-member-quota'],
     queryFn: async () => (await getMemberQuota()).data.data,

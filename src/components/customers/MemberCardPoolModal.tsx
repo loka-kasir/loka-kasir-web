@@ -15,6 +15,7 @@ import {
   type MemberCardDesign,
 } from '@/api/memberCards'
 import { getOutletConfig } from '@/api/outlets'
+import { hasMemberProgram } from '@/lib/memberProgram'
 import { useAuthStore } from '@/store/authStore'
 import { useOutletStore } from '@/store/outletStore'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
@@ -36,10 +37,6 @@ import {
   storeInitials,
 } from './memberCardPrint'
 
-// Kolam & kursus renang memakai mesin member yang sama dengan gym
-// (entity.MembershipVerticals di service); kartunya disebut kartu murid.
-const MEMBERSHIP_VERTICALS = ['GYM', 'RENANG']
-
 export default function MemberCardPoolModal({
   open,
   onClose,
@@ -52,7 +49,9 @@ export default function MemberCardPoolModal({
   const { selected: selectedOutlet } = useOutletStore()
   const { can } = usePermissions()
   const verticalCode = (user?.business?.business_vertical?.code ?? '').toUpperCase()
-  const isGym = MEMBERSHIP_VERTICALS.includes(verticalCode)
+  // Kolam & kursus renang memakai mesin member yang sama dengan gym; kartunya
+  // disebut kartu murid.
+  const isGym = hasMemberProgram(user?.business)
   const isSwim = verticalCode === 'RENANG'
   const businessName = user?.business?.business_name ?? ''
 

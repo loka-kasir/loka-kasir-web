@@ -51,7 +51,7 @@ export default function PreOrderToggle() {
         aria-label={t('poSettingTitle')}
         disabled={saving}
         onClick={toggle}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60 ${enabled ? 'bg-primary' : 'bg-muted'}`}
+        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60 ${enabled ? 'bg-primary' : 'bg-muted-foreground/70'}`}
       >
         <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
       </button>

@@ -162,6 +162,9 @@ export interface Business {
   /** Alur Purchase Order dua langkah. Bawaan server NYALA; tidak dikirim
    *  (server lama) = nyala. Mati = menu "Pembelian" sekali jalan. */
   purchase_orders_enabled?: boolean
+  /** Saklar "Member & Latihan" (biliar & lapangan). Bawaan mati; baca lewat
+   *  hasMemberProgram. */
+  member_program_enabled?: boolean
   address?: string
   email?: string
   phone?: string

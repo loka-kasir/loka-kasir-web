@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
 import CurrencyMenu from '@/components/ui/CurrencyMenu'
 import PreOrderToggle from '@/components/settings/PreOrderToggle'
+import MemberProgramToggle from '@/components/settings/MemberProgramToggle'
 import PurchaseOrdersToggle from '@/components/settings/PurchaseOrdersToggle'
 import {
   NAV_ITEMS,
@@ -16,6 +17,7 @@ import {
   type NavItem,
 } from '@/components/layout/navItems'
 import { usePermissions } from '@/hooks/usePermissions'
+import { canEnableMemberProgram, hasMemberProgram } from '@/lib/memberProgram'
 import { useAuthStore } from '@/store/authStore'
 import { t } from '@/lib/i18n'
 
@@ -50,6 +52,7 @@ export default function SettingsHubPage() {
     // apoteker penanggung jawab di sebuah bengkel hanya menambah satu baris
     // yang tidak akan pernah diisi.
     if (item.verticals && !item.verticals.includes(verticalCode)) return false
+    if (item.memberProgram && !hasMemberProgram(user?.business)) return false
     if (item.anyOf && item.anyOf.length > 0) return canAny(...item.anyOf)
     if (item.permission) return can(item.permission)
     return true
@@ -116,6 +119,12 @@ export default function SettingsHubPage() {
               {group === 'store' && isOwner && (
                 <div className="mb-3 p-4 bg-card border border-border rounded-xl">
                   <PurchaseOrdersToggle />
+                </div>
+              )}
+              {/* Member & Latihan — hanya biliar & lapangan, pemilik saja. */}
+              {group === 'store' && isOwner && canEnableMemberProgram(user?.business) && (
+                <div className="mb-3 p-4 bg-card border border-border rounded-xl">
+                  <MemberProgramToggle />
                 </div>
               )}
               <div className="grid gap-3 sm:grid-cols-2">

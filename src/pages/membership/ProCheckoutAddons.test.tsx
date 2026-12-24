@@ -45,7 +45,7 @@ async function render(source: string) {
         <ProCheckoutAddons
           yearly={false}
           addOnOutlets={[outlet('o2', 'Cabang Timur', 'expired')]}
-          verticalCode="KULINER"
+          memberProgram={false}
           onChange={(c) => { cart = c }}
         />
       </QueryClientProvider>,
