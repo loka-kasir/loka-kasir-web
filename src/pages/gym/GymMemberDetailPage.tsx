@@ -10,7 +10,7 @@ import Form from '@/components/ui/Form'
 import NumericInput from '@/components/ui/NumericInput'
 import { getEmployees } from '@/api/employees'
 import {
-  addGymPeriod, endGymFreeze, freezeGymMember, getGymCard, getGymCheckIns, getGymMember, privateScheduleLines,
+  addGymPeriod, CLASS_BACKDATE_DAYS, endGymFreeze, freezeGymMember, getGymCard, getGymCheckIns, getGymMember, privateScheduleLines,
   setGymCheckInNote, setGymCoach, setGymPrivateSlots, voidGymPeriod, weekdayShort, minuteLabel,
   type CheckInRow, type MemberAccess, type MemberCard, type PrivateSlot,
 } from '@/api/gym'
@@ -315,14 +315,18 @@ function FreezeDialog({ access, busy, onClose, onSave }: {
 
 function AddDaysDialog({ access, busy, onClose, onSave }: {
   access: MemberAccess; busy: boolean; onClose: () => void
-  onSave: (body: { days: number; visits: number; note: string | null }) => void
+  onSave: (body: { days: number; visits: number; note: string | null; start_date?: string }) => void
 }) {
   const [days, setDays] = useState(30)
   const [visits, setVisits] = useState(access.visits_allowed > 0 ? access.visits_allowed : 0)
   const [note, setNote] = useState('')
+  const today = new Date()
+  const oldest = new Date(); oldest.setDate(oldest.getDate() - CLASS_BACKDATE_DAYS)
+  const [start, setStart] = useState(ymd(today))
+  const validStart = start >= ymd(oldest) && start <= ymd(today)
   return (
     <Modal open onClose={onClose} title={`${t('gmAddDays')} · ${toTitleCase(access.access_name)}`} size="sm">
-      <Form onSubmit={e => { e.preventDefault(); onSave({ days, visits, note: note.trim() || null }) }} className="space-y-3">
+      <Form onSubmit={e => { e.preventDefault(); onSave({ days, visits, note: note.trim() || null, ...(start < ymd(today) ? { start_date: start } : {}) }) }} className="space-y-3">
         <p className="text-sm text-muted-foreground">{t('gmAddDaysHint')}</p>
         <div className="flex flex-wrap gap-1.5">
           {[7, 14, 30, 90].map(d => (
@@ -338,8 +342,12 @@ function AddDaysDialog({ access, busy, onClose, onSave }: {
         <label className="block text-xs font-semibold text-muted-foreground">{t('gmVisitsLabel')}
           <NumericInput type="number" min={0} className={`${inputCls} mt-1`} value={visits} onChange={e => setVisits(Number(e.target.value))} />
         </label>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gmStartDate')}
+          <input type="date" className={`${inputCls} mt-1`} min={ymd(oldest)} max={ymd(today)} value={start} onChange={e => setStart(e.target.value)} />
+          <span className="mt-1 block font-normal">{t('gmStartDateHint')}</span>
+        </label>
         <input className={inputCls} placeholder={t('gmNoteOptional')} value={note} onChange={e => setNote(e.target.value)} />
-        <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || !(days >= 1 && days <= 3660)}>{t('actionSave')}</button>
+        <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || !validStart || !(days >= 1 && days <= 3660)}>{t('actionSave')}</button>
       </Form>
     </Modal>
   )

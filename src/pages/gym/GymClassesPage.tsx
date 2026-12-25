@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { External as ExternalLink, Plus, Trash as Trash2 } from '@/components/icons/loka'
+import { ChevronLeft, ChevronRight, External as ExternalLink, Plus, Trash as Trash2 } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Modal from '@/components/ui/Modal'
 import Form from '@/components/ui/Form'
@@ -9,8 +9,8 @@ import NumericInput from '@/components/ui/NumericInput'
 import { DataTable } from '@/components/ui/Table'
 import { getEmployees } from '@/api/employees'
 import {
-  cancelClassSession, deleteClassTemplate, generateClassSessions, getClassSessions, getClassTemplates, getGymPlans,
-  minuteLabel, saveClassTemplate, setClassSessionLocation, weekdayShort, type GymClassSession, type GymClassTemplate, type GymClassTemplateInput,
+  cancelClassSession, CLASS_BACKDATE_DAYS, cleanupClassSessions, deleteClassSession, deleteClassTemplate, generateClassSessions, getClassCleanup,
+  getClassSessions, getClassTemplates, getGymPlans, minuteLabel, saveClassTemplate, setClassSessionLocation, weekdayShort, type ClassCleanup, type GymClassSession, type GymClassTemplate, type GymClassTemplateInput,
 } from '@/api/gym'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { activeLocale, t } from '@/lib/i18n'
@@ -18,8 +18,15 @@ import { askText, confirmDialog } from '@/lib/confirm'
 import { getErrorMessage, toTitleCase } from '@/lib/utils'
 import { inputCls, outlineBtn, primaryBtn, ymd, ymdLabel } from './gymShared'
 
-/** Kelas grup (kelas klub): templat mingguan dan sesi 14 hari ke depan —
- *  padanan layar Kelas & Jadwal di aplikasi kasir. */
+const PAGE_DAYS = 14
+
+function dayFromToday(offset: number): Date {
+  const d = new Date(); d.setDate(d.getDate() + offset)
+  return d
+}
+
+/** Kelas grup (kelas klub): templat mingguan dan sesi per 14 hari (mundur dan
+ *  maju) — padanan layar Kelas & Jadwal di aplikasi kasir. */
 export default function GymClassesPage() {
   const qc = useQueryClient()
   const locale = activeLocale()
@@ -27,19 +34,24 @@ export default function GymClassesPage() {
   const canManage = can(PERMS.MEMBER_MANAGE)
   const [editing, setEditing] = useState<GymClassTemplate | 'new' | null>(null)
   const [moving, setMoving] = useState<GymClassSession | null>(null)
-  const range = useMemo(() => {
-    const from = new Date(); const to = new Date(); to.setDate(to.getDate() + 14)
-    return { from: ymd(from), to: ymd(to) }
-  }, [])
+  const [scheduling, setScheduling] = useState<GymClassTemplate | null>(null)
+  const [cleaning, setCleaning] = useState(false)
+  // Halaman jadwal: 0 = mulai hari ini, −1 = 14 hari sebelumnya, dst.
+  const [page, setPage] = useState(0)
+  const range = { from: ymd(dayFromToday(page * PAGE_DAYS)), to: ymd(dayFromToday(page * PAGE_DAYS + PAGE_DAYS - 1)) }
   const templates = useQuery({ queryKey: ['gym-classes'], queryFn: getClassTemplates })
   const sessions = useQuery({ queryKey: ['gym-class-sessions', range.from], queryFn: () => getClassSessions(range.from, range.to) })
+  // Server lama belum punya alamat ini: tombolnya tidak ditampilkan.
+  const cleanup = useQuery({ queryKey: ['gym-class-cleanup'], queryFn: getClassCleanup, enabled: canManage, retry: false })
+  const cleanable = (cleanup.data?.cancelled ?? 0) + (cleanup.data?.deleted_classes ?? 0)
   const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['gym-class-cleanup'] })
     void qc.invalidateQueries({ queryKey: ['gym-classes'] })
     void qc.invalidateQueries({ queryKey: ['gym-class-sessions'] })
   }
   const run = useMutation({
     mutationFn: (fn: () => Promise<unknown>) => fn(),
-    onSuccess: () => { refresh(); toast.success(t('saved')) },
+    onSuccess: message => { refresh(); toast.success(typeof message === 'string' ? message : t('saved')) },
     onError: e => toast.error(getErrorMessage(e)),
   })
 
@@ -65,7 +77,7 @@ export default function GymClassesPage() {
               { key: 'cap', label: t('gcCapacity'), render: r => r.capacity },
               { key: 'actions', label: '', render: r => canManage ? (
                 <div className="flex gap-1">
-                  <button type="button" className={outlineBtn} onClick={e => { e.stopPropagation(); run.mutate(() => generateClassSessions(r.id, range.from, 4)) }}>{t('gcGenerate')}</button>
+                  <button type="button" className={outlineBtn} onClick={e => { e.stopPropagation(); setScheduling(r) }}>{t('gcGenerate')}</button>
                   <button type="button" aria-label={t('actionDelete')} className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                     onClick={async e => { e.stopPropagation(); if (await confirmDialog(t('gcDeleteConfirm'), { confirmLabel: t('actionDelete'), danger: true })) run.mutate(() => deleteClassTemplate(r.id)) }}><Trash2 className="size-4" /></button>
                 </div>
@@ -74,7 +86,18 @@ export default function GymClassesPage() {
           />
         </section>
         <section className="space-y-3">
-          <p className="font-semibold">{t('gcSessions')}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">{t('gcSessions')}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {canManage && cleanable > 0 && (
+                <button type="button" className={outlineBtn} data-class-cleanup onClick={() => setCleaning(true)}>{t('gcCleanup', { n: cleanable })}</button>
+              )}
+              {page !== 0 && <button type="button" className={outlineBtn} onClick={() => setPage(0)}>{t('gcToday')}</button>}
+              <button type="button" className={outlineBtn} aria-label={t('gcPrevDays')} onClick={() => setPage(p => p - 1)}><ChevronLeft className="size-4" /></button>
+              <span className="text-sm font-medium tabular-nums" aria-live="polite">{ymdLabel(range.from, locale)} – {ymdLabel(range.to, locale)}</span>
+              <button type="button" className={outlineBtn} aria-label={t('gcNextDays')} onClick={() => setPage(p => p + 1)}><ChevronRight className="size-4" /></button>
+            </div>
+          </div>
           <DataTable<GymClassSession> framed
             loading={sessions.isLoading} error={sessions.isError} onRetry={() => void sessions.refetch()}
             data={sessions.data ?? []} emptyMessage={t('gcNoSessions')}
@@ -87,19 +110,46 @@ export default function GymClassesPage() {
                 <LocationCell name={r.location} url={r.location_url} moved={!!(r.session_location || r.session_location_url)} />
               ) },
               { key: 'booked', label: t('gcBooked'), render: r => `${r.booked}/${r.capacity}` },
-              { key: 'actions', label: '', render: r => canManage && r.status !== 'CANCELLED' ? (
-                <div className="flex gap-1">
+              { key: 'actions', label: '', render: r => canManage ? (
+                <div className="flex flex-wrap items-center gap-1">
+                  {r.status === 'CANCELLED' ? <span className="mr-1 text-sm text-muted-foreground">{t('gcCancelled')}</span> : <>
                   <button type="button" className={outlineBtn} onClick={() => setMoving(r)}>{t('gcSessionLocation')}</button>
                   <button type="button" className={`${outlineBtn} text-red-600`} onClick={async () => {
                     const reason = await askText(t('gcCancelReason'), { confirmLabel: t('gcCancel'), cancelLabel: t('bmCancelKeep'), danger: true })
                     if (reason) run.mutate(() => cancelClassSession(r.id, reason))
                   }}>{t('gcCancel')}</button>
+                  </>}
+                  {/* Yang sudah punya peserta hadir tersimpan untuk rekap. */}
+                  {r.attended === 0 && (
+                    <button type="button" aria-label={t('gcDeleteSession')} title={t('gcDeleteSession')} data-delete-session={r.id}
+                      className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                      onClick={async () => {
+                        const body = r.booked > 0 ? t('gcDeleteSessionBooked', { n: r.booked }) : t('gcDeleteSessionConfirm')
+                        if (await confirmDialog(body, { confirmLabel: t('actionDelete'), danger: true })) run.mutate(() => deleteClassSession(r.id))
+                      }}><Trash2 className="size-4" /></button>
+                  )}
                 </div>
               ) : r.status === 'CANCELLED' ? t('gcCancelled') : null },
             ]}
           />
         </section>
       </div>
+      {scheduling && (
+        <ScheduleDialog template={scheduling} busy={run.isPending} onClose={() => setScheduling(null)}
+          onSave={(from, weeks) => run.mutate(async () => {
+            const n = await generateClassSessions(scheduling.id, from, weeks)
+            setScheduling(null)
+            return t('gcGenerated', { n })
+          })} />
+      )}
+      {cleaning && cleanup.data && (
+        <CleanupDialog found={cleanup.data} busy={run.isPending} onClose={() => setCleaning(false)}
+          onSave={pick => run.mutate(async () => {
+            const gone = await cleanupClassSessions(pick)
+            setCleaning(false)
+            return t('gcCleaned', { n: gone.cancelled + gone.deleted_classes })
+          })} />
+      )}
       {moving && (
         <SessionLocationDialog session={moving} busy={run.isPending} onClose={() => setMoving(null)}
           fallback={templates.data?.find(tp => tp.id === moving.template_id)?.location || t('gcLocationNone')}
@@ -185,6 +235,57 @@ function TemplateDialog({ template, onClose, onSave, busy }: {
         </label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_active} onChange={e => set('is_active', e.target.checked)} />{t('gcActive')}</label>
         <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || !valid}>{t('actionSave')}</button>
+      </Form>
+    </Modal>
+  )
+}
+
+/** Buat sesi dari jadwal mingguan mulai tanggal pilihan. Tanggal lampau =
+ *  mencatat kelas yang sudah berjalan. */
+function ScheduleDialog({ template, busy, onClose, onSave }: {
+  template: GymClassTemplate; busy: boolean; onClose: () => void; onSave: (from: string, weeks: number) => void
+}) {
+  const today = ymd(new Date())
+  const min = ymd(dayFromToday(-CLASS_BACKDATE_DAYS))
+  const [from, setFrom] = useState(today)
+  const [weeks, setWeeks] = useState(4)
+  const valid = !!from && from >= min && weeks >= 1 && weeks <= 12
+  return (
+    <Modal open onClose={onClose} title={`${t('gcGenerate')} · ${toTitleCase(template.name)}`} size="sm">
+      <Form onSubmit={e => { e.preventDefault(); if (valid) onSave(from, weeks) }} className="space-y-3">
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcFromDate')}
+          <input type="date" className={`${inputCls} mt-1`} min={min} value={from} onChange={e => setFrom(e.target.value)} />
+          <span className="mt-1 block font-normal">{from && from < today ? t('gcFromPastHint') : t('gcFromHint')}</span>
+        </label>
+        <label className="block text-xs font-semibold text-muted-foreground">{t('gcWeeks')}
+          <NumericInput type="number" min={1} max={12} className={`${inputCls} mt-1`} value={weeks} onChange={e => setWeeks(Number(e.target.value))} />
+        </label>
+        <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || !valid}>{t('gcGenerate')}</button>
+      </Form>
+    </Modal>
+  )
+}
+
+/** Hapus sekaligus sesi batal dan sisa sesi dari kelas yang sudah dihapus. */
+function CleanupDialog({ found, busy, onClose, onSave }: {
+  found: ClassCleanup; busy: boolean; onClose: () => void
+  onSave: (pick: { cancelled: boolean; deleted_classes: boolean }) => void
+}) {
+  const [cancelled, setCancelled] = useState(found.cancelled > 0)
+  const [deleted, setDeleted] = useState(found.deleted_classes > 0)
+  const n = (cancelled ? found.cancelled : 0) + (deleted ? found.deleted_classes : 0)
+  return (
+    <Modal open onClose={onClose} title={t('gcCleanupTitle')} size="sm">
+      <Form onSubmit={e => { e.preventDefault(); if (n > 0) onSave({ cancelled, deleted_classes: deleted }) }} className="space-y-3">
+        <p className="text-sm text-muted-foreground">{t('gcCleanupHint')}</p>
+        {found.deleted_classes > 0 && (
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={deleted} onChange={e => setDeleted(e.target.checked)} />{t('gcCleanupDeleted', { n: found.deleted_classes })}</label>
+        )}
+        {found.cancelled > 0 && (
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={cancelled} onChange={e => setCancelled(e.target.checked)} />{t('gcCleanupCancelled', { n: found.cancelled })}</label>
+        )}
+        {deleted && found.bookings > 0 && <p className="text-sm text-red-600">{t('gcCleanupBookings', { n: found.bookings })}</p>}
+        <button type="submit" className={`${primaryBtn} w-full`} disabled={busy || n === 0}>{t('gcCleanupAction', { n })}</button>
       </Form>
     </Modal>
   )

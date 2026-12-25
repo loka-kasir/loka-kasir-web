@@ -1,3 +1,17 @@
+# Jadwal kelas mundur & paket bervarian — (belum dirilis)
+
+Memerlukan backend **1.24.0**; sejalan dengan aplikasi **1.71.5+17105**. Deploy
+web **sesudah** service 1.24.0.
+
+- Kelas & jadwal: hapus sesi (juga yang sudah dibatalkan), "Rapikan jadwal"
+  untuk menghapus massal sesi batal dan sisa kelas terhapus, serta navigasi 14
+  hari mundur/maju.
+- Buat jadwal: pilih tanggal mulai (sampai 92 hari ke belakang) dan jumlah
+  minggu. Hapus kelas ikut menghapus sesi mendatangnya.
+- Detail member, tambah masa aktif: "Mulai tanggal" sampai 92 hari ke belakang.
+- Daftar Online: varian paket tampil dengan harganya masing-masing (dari server,
+  halaman ini tidak berubah).
+
 # Release 1.20.0 — (belum dirilis)
 
 Memerlukan backend **1.21.0** (`GET /membership/accounting-addon`, `bundle`

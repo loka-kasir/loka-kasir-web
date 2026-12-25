@@ -189,7 +189,7 @@ export const getGymMember = (id: string) => data<MemberDetail>(api.get(`/gym/mem
 export const getGymCheckIns = (params: { customer_id?: string; coach_id?: string; outlet_id?: string; from: string; to: string; limit?: number; offset?: number }) =>
   data<{ items: CheckInRow[]; total: number }>(api.get('/gym/checkins', { params }))
 
-export const addGymPeriod = (id: string, body: { access_id: string; days: number; visits?: number; note?: string | null; coach_id?: string | null }) =>
+export const addGymPeriod = (id: string, body: { access_id: string; days: number; visits?: number; note?: string | null; coach_id?: string | null; start_date?: string }) =>
   data<MemberDetail>(api.post(`/gym/members/${id}/periods`, body))
 
 export const freezeGymMember = (id: string, body: { access_id: string; start_date: string; end_date: string; note?: string | null }) =>
@@ -279,9 +279,20 @@ export interface GymClassSession {
 export const getClassTemplates = () => data<GymClassTemplate[]>(api.get('/gym/classes'))
 export const saveClassTemplate = (body: GymClassTemplateInput, id?: string) =>
   id ? api.put(`/gym/classes/${id}`, body) : api.post('/gym/classes', body)
-export const deleteClassTemplate = (id: string) => api.delete(`/gym/classes/${id}`)
+/** Kelas beserta sesi mendatangnya; sesi lampau tersimpan untuk rekap. */
+export const deleteClassTemplate = (id: string) => api.delete(`/gym/classes/${id}`, { params: { sessions: 'upcoming' } })
+/** Batas mundur jadwal & absen kelas (repository.MaxClassBackdateDays). */
+export const CLASS_BACKDATE_DAYS = 92
+/** Jumlah sesi baru. from sebelum hari ini = kelas yang sudah berjalan. */
 export const generateClassSessions = (id: string, from: string, weeks: number) =>
-  api.post(`/gym/classes/${id}/generate`, { from, weeks })
+  data<{ created: number }>(api.post(`/gym/classes/${id}/generate`, { from, weeks })).then(r => r.created)
+/** Menghapus sesi salah input; ditolak bila sudah ada peserta hadir. */
+export const deleteClassSession = (id: string) => api.delete(`/gym/class-sessions/${id}`)
+/** Sesi yang bisa dirapikan: batal, dan sisa kelas yang sudah dihapus. */
+export interface ClassCleanup { cancelled: number; deleted_classes: number; bookings: number }
+export const getClassCleanup = () => data<ClassCleanup>(api.get('/gym/class-cleanup'))
+export const cleanupClassSessions = (pick: { cancelled: boolean; deleted_classes: boolean }) =>
+  data<ClassCleanup>(api.post('/gym/class-cleanup', pick))
 export const getClassSessions = (from: string, to: string) =>
   data<GymClassSession[]>(api.get('/gym/class-sessions', { params: { from, to } }))
 export const cancelClassSession = (id: string, reason: string) => api.post(`/gym/class-sessions/${id}/cancel`, { reason })

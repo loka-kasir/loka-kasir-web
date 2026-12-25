@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { MemberDetail } from '@/api/gym'
+import { ymd } from './gymShared'
 
 vi.mock('lottie-react', () => ({ default: () => null }))
 vi.mock('@/components/layout/Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }))
@@ -47,6 +48,12 @@ vi.mock('@/api/gym', async (orig) => ({
     spots_left: 8, status: 'SCHEDULED' }]),
   saveClassTemplate: vi.fn(async () => ({})),
   setClassSessionLocation: vi.fn(async () => ({})),
+  generateClassSessions: vi.fn(async () => 8),
+  deleteClassSession: vi.fn(async () => ({})),
+  deleteClassTemplate: vi.fn(async () => ({})),
+  getClassCleanup: vi.fn(async () => ({ cancelled: 2, deleted_classes: 235, bookings: 0 })),
+  cleanupClassSessions: vi.fn(async () => ({ cancelled: 0, deleted_classes: 235, bookings: 0 })),
+  addGymPeriod: vi.fn(async () => ({})),
 }))
 
 const api = await import('@/api/gym')
@@ -182,4 +189,79 @@ it('kelas: lokasi latihan dan link peta tampil, tersimpan, dan bisa diganti per 
   expect(vi.mocked(api.saveClassTemplate).mock.calls[0][0]).toMatchObject({
     location: 'Kolam Senayan', location_url: 'https://maps.app.goo.gl/senayan',
   })
+})
+
+const setValue = (el: HTMLInputElement, v: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d) }
+const submitLast = async () => {
+  const b = [...document.querySelectorAll('button[type=submit]')].at(-1) as HTMLButtonElement
+  await act(async () => { b.click(); await tick() })
+}
+
+it('kelas: jadwal bisa dibuat dari tanggal lampau dan rentangnya bisa digeser mundur', async () => {
+  const { t } = await import('@/lib/i18n')
+  await mount('/gym/classes', '/gym/classes', <GymClassesPage />)
+  const open = [...host.querySelectorAll('button')].find(b => b.textContent === t('gcGenerate'))!
+  await act(async () => { open.click(); await tick() })
+  const date = document.querySelector<HTMLInputElement>('input[type=date]')!
+  expect(date.min).toBe(daysAgo(92))
+  await act(async () => { setValue(date, daysAgo(24)); await tick() })
+  expect(document.body.textContent).toContain(t('gcFromPastHint'))
+  await submitLast()
+  expect(api.generateClassSessions).toHaveBeenCalledWith('t1', daysAgo(24), 4)
+  // Rentang sebelumnya: 14 hari lalu s.d. kemarin.
+  const prev = host.querySelector<HTMLButtonElement>(`[aria-label="${t('gcPrevDays')}"]`)!
+  await act(async () => { prev.click(); await tick() })
+  expect(api.getClassSessions).toHaveBeenLastCalledWith(daysAgo(14), daysAgo(1))
+})
+
+it('kelas: sesi dihapus setelah dikonfirmasi; yang punya peserta hadir tidak punya tombol hapus', async () => {
+  const { useConfirmStore } = await import('@/lib/confirm')
+  const { t } = await import('@/lib/i18n')
+  const [base] = await api.getClassSessions('', '')
+  vi.mocked(api.getClassSessions).mockResolvedValueOnce([base, { ...base, id: 's2', attended: 1 }, { ...base, id: 's3', status: 'CANCELLED', booked: 0 }])
+  await mount('/gym/classes', '/gym/classes', <GymClassesPage />)
+  expect([...host.querySelectorAll('[data-delete-session]')].map(e => e.getAttribute('data-delete-session'))).toEqual(['s1', 's3'])
+  const del = () => host.querySelector<HTMLButtonElement>('[data-delete-session=s1]')!
+  await act(async () => { del().click(); await tick() })
+  expect(useConfirmStore.getState().request?.body).toContain('2 member')
+  await act(async () => { useConfirmStore.getState().settle(null); await tick() })
+  expect(api.deleteClassSession).not.toHaveBeenCalled()
+  await act(async () => { del().click(); await tick() })
+  await act(async () => { useConfirmStore.getState().settle(''); await tick() })
+  expect(api.deleteClassSession).toHaveBeenCalledWith('s1')
+  expect(t('gcDeleteConfirm')).toContain('mendatangnya ikut dihapus')
+})
+
+it('kelas: rapikan jadwal hanya menghapus kelompok yang dicentang', async () => {
+  await mount('/gym/classes', '/gym/classes', <GymClassesPage />)
+  const open = host.querySelector<HTMLButtonElement>('[data-class-cleanup]')!
+  expect(open.textContent).toContain('237')
+  await act(async () => { open.click(); await tick() })
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
+  await act(async () => { boxes.at(-1)!.click(); await tick() })
+  await submitLast()
+  expect(api.cleanupClassSessions).toHaveBeenCalledWith({ cancelled: false, deleted_classes: true })
+})
+
+it('server lama tanpa alamat rapikan: tombolnya tidak tampil', async () => {
+  vi.mocked(api.getClassCleanup).mockRejectedValueOnce(new Error('404'))
+  await mount('/gym/classes', '/gym/classes', <GymClassesPage />)
+  expect(host.querySelector('[data-class-cleanup]')).toBeNull()
+})
+
+it('tambah masa aktif: tanggal mulai hanya dikirim bila mundur', async () => {
+  const { t } = await import('@/lib/i18n')
+  await mount('/gym/members/c1', '/gym/members/:id', <GymMemberDetailPage />)
+  const open = () => [...host.querySelectorAll('button')].find(b => b.textContent === t('gmAddDays'))!
+  await act(async () => { open().click(); await tick() })
+  await submitLast()
+  expect(vi.mocked(api.addGymPeriod).mock.calls[0][1]).not.toHaveProperty('start_date')
+  await act(async () => { open().click(); await tick() })
+  await act(async () => { setValue(document.querySelector<HTMLInputElement>('input[type=date]')!, daysAgo(24)); await tick() })
+  await submitLast()
+  expect(vi.mocked(api.addGymPeriod).mock.calls[1][1]).toMatchObject({ access_id: 'a1', days: 30, start_date: daysAgo(24) })
 })
