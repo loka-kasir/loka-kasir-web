@@ -3,6 +3,7 @@ import type { AuthUser, Membership, PermissionCode } from '@/types'
 import { useOutletStore } from './outletStore'
 import { useSubscriptionStore } from './subscriptionStore'
 import { queryClient } from '@/lib/queryClient'
+import { applyBusinessTimeZone } from '@/lib/deadline'
 import { applyBusinessMoney } from '@/lib/money'
 import { normalizeTextData } from '@/lib/textCase'
 
@@ -70,6 +71,7 @@ applyBusinessMoney({
   currencyCode: storedUser?.business?.currency_code,
   decimalDigits: storedUser?.business?.decimal_digits,
 })
+applyBusinessTimeZone(storedUser?.business?.timezone)
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: storedUser,
@@ -89,6 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       currencyCode: user.business?.currency_code,
       decimalDigits: user.business?.decimal_digits,
     })
+    applyBusinessTimeZone(user.business?.timezone)
     // Sesi baru (token berganti): status langganan dari sesi sebelumnya (mis.
     // usaha lain yang terkunci) tidak boleh terbawa. Patch profil memakai
     // token yang sama dan tidak menghapusnya.

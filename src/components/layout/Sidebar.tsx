@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
 import { Logout, Bolt as Zap, Crown, X, Sliders as SlidersHorizontal, Sidebar as PanelLeftClose, Sidebar as PanelLeftOpen, ChevronDown } from '@/components/icons/loka'
 import { useAuthStore } from '@/store/authStore'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
 import { useUIStore } from '@/store/uiStore'
-import { getActiveMembership } from '@/api/membership'
-import { useSubscriptionStore, type SubscriptionStatus } from '@/store/subscriptionStore'
+import { formatDeadlineShort } from '@/lib/deadline'
+import { useMembershipSync } from '@/hooks/useMembershipSync'
+import { type SubscriptionStatus } from '@/store/subscriptionStore'
 import { useSubscriptionStatus } from '@/hooks/useSubscription'
 import { cn, toTitleCase } from '@/lib/utils'
 import OutletSelector from '@/components/ui/OutletSelector'
@@ -69,24 +69,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
   const passwordChangeRequired = user?.must_change_password === true
 
   const canSeeMembership = can(PERMS.SETTINGS_VIEW)
-  const { data: membershipData, dataUpdatedAt: membershipFetchedAt } = useQuery({
-    queryKey: ['membership'],
-    queryFn: () => getActiveMembership(),
-    enabled: canSeeMembership,
-    staleTime: 5 * 60 * 1000,
-  })
-  const membership = membershipData?.data?.data
-
-  // Sinkronkan membership terbaru ke authStore dan status langganan agar
-  // banner terkunci/tombol ubah tidak memakai data login basi — mis. setelah
-  // membayar perpanjangan tanpa masuk ulang.
-  const setMembership = useAuthStore((s) => s.setMembership)
-  const syncSubscription = useSubscriptionStore((s) => s.syncFromMembership)
-  useEffect(() => {
-    if (!membership) return
-    setMembership(membership)
-    syncSubscription(membership, membershipFetchedAt)
-  }, [membership, membershipFetchedAt, setMembership, syncSubscription])
+  const { membership } = useMembershipSync(canSeeMembership)
 
   const status = useSubscriptionStatus()
   const isTrial = status === 'TRIAL'
@@ -237,6 +220,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
               <span className="block text-xs font-semibold leading-tight text-warning">{t('trialActiveBadge')}</span>
               <span className="mt-0.5 block text-[11px] text-warning/80">
                 {daysLeft > 0 ? t('trialDaysLeft', { days: daysLeft }) : t('planEndsToday')}
+                {membership?.end_date && <span className="block">{t('subEndsAtShort', { date: formatDeadlineShort(membership.end_date) })}</span>}
               </span>
             </span>
             <span className="shrink-0 rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold text-warning">{t('actionUpgrade')}</span>

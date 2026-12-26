@@ -1,7 +1,7 @@
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useOutletStore } from '@/store/outletStore'
-import { useSubscriptionStore } from '@/store/subscriptionStore'
+import { isClosed, useSubscriptionStore } from '@/store/subscriptionStore'
 import { queryClient } from './queryClient'
 import { activeLocale } from './i18n'
 import { normalizeTextData } from './textCase'
@@ -103,18 +103,21 @@ api.interceptors.response.use(
       window.location.href = '/login'
     }
 
-    // HTTP 402 SUBSCRIPTION_EXPIRED: trial/langganan berakhir, usaha terkunci
-    // dalam mode lihat saja. Sesi TIDAK diakhiri dan tidak ada pengalihan —
-    // status ditandai EXPIRED (banner di MainLayout) dan satu modal
-    // perpanjangan dibuka; beberapa penolakan bersamaan hanya membuka satu
-    // modal. NO_SUBSCRIPTION/TRIAL_EXPIRED adalah kode lama dengan arti sama.
+    // HTTP 402 SUBSCRIPTION_EXPIRED: trial/langganan berakhir, usaha terkunci.
+    // Sesi TIDAK diakhiri: status ditandai EXPIRED (banner di MainLayout) dan
+    // satu modal perpanjangan dibuka; beberapa penolakan bersamaan hanya
+    // membuka satu modal. Bila usahanya sudah DITUTUP (data.closes_at lewat),
+    // MainLayout mengganti isinya dengan layar tertutup, jadi modalnya tidak
+    // perlu. NO_SUBSCRIPTION/TRIAL_EXPIRED adalah kode lama dengan arti sama.
     if (error.response?.status === 402 && SUBSCRIPTION_LOCK_CODES.includes(errorCodeOf(error) ?? '')) {
       const subscription = useSubscriptionStore.getState()
-      if (subscription.status !== 'EXPIRED') {
-        subscription.setStatus('EXPIRED')
+      const closesAt = (error.response.data as { data?: { closes_at?: string | null } } | undefined)?.data?.closes_at
+        ?? subscription.closesAt
+      if (subscription.status !== 'EXPIRED' || subscription.closesAt !== closesAt) {
+        subscription.setStatus('EXPIRED', closesAt)
         void queryClient.invalidateQueries({ queryKey: ['membership'] })
       }
-      subscription.openPaywall()
+      if (!isClosed('EXPIRED', closesAt)) subscription.openPaywall()
     }
 
     // HTTP 403 OUTLET_NOT_ASSIGNED: karyawan membuka outlet di luar

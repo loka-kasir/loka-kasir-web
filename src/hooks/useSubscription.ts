@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/store/authStore'
-import { deriveStatus, useSubscriptionStore, type SubscriptionStatus } from '@/store/subscriptionStore'
+import { deriveStatus, isClosed, useSubscriptionStore, type SubscriptionStatus } from '@/store/subscriptionStore'
 import type { Membership } from '@/types'
 
 /** Status efektif: sinyal langsung (GET /membership terbaru atau 402) menang
@@ -18,8 +18,21 @@ export function useSubscriptionStatus(): SubscriptionStatus {
   return effectiveStatus(override, membership)
 }
 
+/** Kapan usaha ini ditutup setelah berakhir; null = tidak ada penutupan. */
+export function useClosesAt(): string | null {
+  const live = useSubscriptionStore((s) => s.closesAt)
+  const membership = useAuthStore((s) => s.user?.business?.membership)
+  return (live === undefined ? membership?.closes_at : live) ?? null
+}
+
+/** true = usaha ditutup: hanya layar perpanjang, pembayaran, dan unduh data. */
+export function useIsClosed(): boolean {
+  const hasUser = useAuthStore((s) => s.user !== null)
+  return isClosed(useSubscriptionStatus(), useClosesAt()) && hasUser
+}
+
 /**
- * false saat langganan berakhir (mode lihat saja). Pakai untuk mematikan atau
+ * false saat langganan berakhir. Pakai untuk mematikan atau
  * menyembunyikan tombol tambah/ubah/hapus; server tetap menolak penulisan
  * dengan 402 SUBSCRIPTION_EXPIRED bila ada yang lolos.
  *

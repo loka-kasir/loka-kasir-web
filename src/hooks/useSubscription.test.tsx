@@ -53,7 +53,7 @@ describe('subscription access', () => {
     expect(seen()).toEqual({ status: 'TRIAL', canWrite: true, isPro: true })
   })
 
-  it('an ended trial is view-only but keeps Pro pages viewable', () => {
+  it('an ended trial cannot write but keeps Pro pages', () => {
     signIn(membership({ end_date: past }))
     render(<Probe />)
     expect(seen()).toEqual({ status: 'EXPIRED', canWrite: false, isPro: true })
@@ -88,7 +88,7 @@ describe('SubscriptionLockedBanner', () => {
   it('offers the owner a renew action', () => {
     signIn(membership({ status: 'expired', tier: 'expired' }))
     render(<SubscriptionLockedBanner />)
-    expect(host.textContent).toContain('Langganan berakhir — mode lihat saja')
+    expect(host.textContent).toContain('Langganan berakhir')
     expect(host.querySelector('button')?.textContent).toBe('Perpanjang')
   })
 

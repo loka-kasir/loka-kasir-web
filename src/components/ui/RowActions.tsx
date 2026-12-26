@@ -49,7 +49,7 @@ export function EditButton(props: Omit<ActionButtonProps, 'variant' | 'children'
   return <ActionButton {...rest} variant="edit">{label}</ActionButton>
 }
 
-/** Hapus dimatikan saat langganan berakhir (mode lihat saja). Edit sengaja
+/** Hapus dimatikan saat langganan berakhir. Edit sengaja
  * tidak: formnya juga dipakai untuk melihat rincian, dan menyimpannya ditolak
  * server dengan 402 yang membuka paywall. */
 export function DeleteButton(props: Omit<ActionButtonProps, 'variant' | 'children'> & { label?: string }) {

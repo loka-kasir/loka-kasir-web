@@ -1,7 +1,6 @@
-/** Langganan berakhir TIDAK mengunci rute: usaha terkunci tetap bisa membuka
- * semua halaman dalam mode lihat saja, termasuk Langganan & Pembayaran untuk
- * memperpanjang. Penulisan ditolak server (402 SUBSCRIPTION_EXPIRED); banner
- * dan paywall-nya dipasang di MainLayout, tombol ubah memakai useCanWrite().
+/** Rute tidak dikunci di sini: MainLayout yang memutuskan. Selama usaha baru
+ * terkunci, halaman masih terbuka dengan banner dan paywall; begitu ditutup
+ * (useIsClosed), isinya diganti ClosedLayout.
  */
 export default function SubscriptionGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>

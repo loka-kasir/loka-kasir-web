@@ -3,8 +3,9 @@ import { Lock } from '@/components/icons/loka'
 import Modal from '@/components/ui/Modal'
 import { Button } from '@/components/ui/button'
 import { usePermissions, PERMS } from '@/hooks/usePermissions'
-import { useSubscriptionStatus } from '@/hooks/useSubscription'
+import { useClosesAt, useSubscriptionStatus } from '@/hooks/useSubscription'
 import { useSubscriptionStore } from '@/store/subscriptionStore'
+import { formatDeadline } from '@/lib/deadline'
 import { t } from '@/lib/i18n'
 
 /** Halaman Langganan & Pembayaran hanya untuk pemegang settings.view (rute
@@ -15,11 +16,13 @@ function useCanRenew() {
 }
 
 /**
- * Pita tetap di atas konten saat langganan berakhir: usaha terkunci dalam mode
- * lihat saja. Semua halaman tetap bisa dibuka; penulisan ditolak server.
+ * Pita tetap di atas konten saat langganan berakhir: usaha terkunci, penulisan
+ * ditolak server. Bila server mengirim tanggal penutupan, tanggal dan jamnya
+ * disebut; begitu lewat, MainLayout berganti ke ClosedLayout.
  */
 export function SubscriptionLockedBanner() {
   const status = useSubscriptionStatus()
+  const closesAt = useClosesAt()
   const canRenew = useCanRenew()
   const navigate = useNavigate()
   const onBillingPage = useLocation().pathname.startsWith('/membership')
@@ -31,7 +34,9 @@ export function SubscriptionLockedBanner() {
       <Lock size={15} className="shrink-0 text-destructive" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-semibold text-destructive">{t('subLockedTitle')}</span>
-        <span className="hidden text-muted-foreground sm:inline"> · {t('subLockedBody')}</span>
+        {closesAt
+          ? <span className="text-muted-foreground"> · {t('subLockedClosing', { date: formatDeadline(closesAt) })}</span>
+          : <span className="hidden text-muted-foreground sm:inline"> · {t('subLockedBody')}</span>}
       </p>
       {onBillingPage ? null : canRenew ? (
         <Button size="sm" onClick={() => navigate('/membership')} className="shrink-0">

@@ -5,9 +5,11 @@ import type { Membership } from '@/types'
 //
 //  TRIAL   — masa trial 14 hari, belum berakhir
 //  ACTIVE  — langganan Pro (bulanan/tahunan/3 tahun), belum berakhir
-//  EXPIRED — trial/langganan berakhir: usaha TERKUNCI = mode lihat saja.
-//            Semua halaman tetap bisa dibuka; penulisan ditolak server (402
-//            SUBSCRIPTION_EXPIRED) dan tombol ubah dimatikan lewat useCanWrite.
+//  EXPIRED — trial/langganan berakhir: usaha TERKUNCI. Penulisan ditolak
+//            server (402 SUBSCRIPTION_EXPIRED) dan tombol ubah dimatikan lewat
+//            useCanWrite. Halaman masih bisa dibuka sampai `closes_at` dari
+//            server; sesudahnya usaha DITUTUP (isClosed) dan hanya layar
+//            perpanjang, pembayaran, dan unduh data yang tersisa.
 //
 // Tidak ada paket Gratis. Membership `free` lama (sebelum migrasi) atau usaha
 // tanpa membership sama sekali diperlakukan sebagai EXPIRED.
@@ -31,6 +33,11 @@ export function deriveStatus(membership: Membership | null | undefined): Subscri
   return tier === 'trial' ? 'TRIAL' : 'ACTIVE'
 }
 
+/** Usaha ditutup: langganan berakhir dan `closesAt` dari server sudah lewat. */
+export function isClosed(status: SubscriptionStatus, closesAt: string | null | undefined, now = Date.now()): boolean {
+  return status === 'EXPIRED' && !!closesAt && new Date(closesAt).getTime() <= now
+}
+
 /** Jeda setelah paywall ditutup sebelum boleh muncul lagi — beberapa
  * permintaan yang gagal bersamaan tidak memunculkan modal berulang. */
 export const PAYWALL_COOLDOWN_MS = 1500
@@ -44,7 +51,9 @@ interface SubscriptionState {
   /** Kapan `status` terakhir diisi (ms epoch) — data membership yang diambil
    * SEBELUM penolakan 402 tidak boleh menimpanya kembali menjadi aktif. */
   statusAt: number
-  setStatus: (status: SubscriptionStatus | null) => void
+  /** Dari penolakan 402 atau GET /membership; undefined = belum ada kabar. */
+  closesAt: string | null | undefined
+  setStatus: (status: SubscriptionStatus | null, closesAt?: string | null) => void
   /** Selaraskan dengan hasil GET /membership yang diambil pada `fetchedAt`. */
   syncFromMembership: (membership: Membership | null | undefined, fetchedAt: number) => void
 
@@ -56,14 +65,14 @@ interface SubscriptionState {
   reset: () => void
 }
 
-const initial = { status: null, statusAt: 0, paywallOpen: false, paywallClosedAt: 0 }
+const initial = { status: null, statusAt: 0, closesAt: undefined, paywallOpen: false, paywallClosedAt: 0 }
 
 export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   ...initial,
-  setStatus: (status) => set({ status, statusAt: Date.now() }),
+  setStatus: (status, closesAt) => set({ status, closesAt, statusAt: Date.now() }),
   syncFromMembership: (membership, fetchedAt) => {
     if (get().status !== null && fetchedAt < get().statusAt) return
-    set({ status: deriveStatus(membership), statusAt: fetchedAt })
+    set({ status: deriveStatus(membership), closesAt: membership?.closes_at ?? null, statusAt: fetchedAt })
   },
   openPaywall: () => {
     const { paywallOpen, paywallClosedAt } = get()

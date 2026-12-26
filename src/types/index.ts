@@ -118,8 +118,10 @@ export interface Membership {
   is_active: boolean
   /** Dihitung backend: "trial" | "pro" | "expired" (legacy: "free") */
   tier: string
-  /** "active" | "expired" — usaha terkunci (mode lihat saja) saat "expired". */
+  /** "active" | "expired" — usaha terkunci saat "expired". */
   status?: 'active' | 'expired' | string
+  /** Kapan aksesnya ditutup setelah berakhir; null = penutupan belum berlaku. */
+  closes_at?: string | null
   /** Hari tersisa sampai masa aktif habis (≥ 0) */
   days_remaining: number
   /** Nama baru dari GET /membership untuk days_remaining (0 bila expired). */

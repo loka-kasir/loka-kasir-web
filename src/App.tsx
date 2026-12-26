@@ -561,7 +561,7 @@ export default function App() {
         <Route path="reports/deposits" element={<Page element={<PlanGate require="pro" feature="Saldo Deposit"><DepositReportPage /></PlanGate>} permission={PERMS.REPORTS_FINANCIAL} />} />
         {/* Ekspor Data Master: halamannya menyaring tiap ekspor menurut izin
             dan paketnya sendiri (produk & stok terbuka di semua paket). */}
-        <Route path="reports/master-export" element={<Page element={<MasterExportPage />} anyOf={[PERMS.INVENTORY_VIEW, PERMS.CUSTOMER_MANAGE, PERMS.INVENTORY_SUPPLIER, PERMS.EMPLOYEE_VIEW]} />} />
+        <Route path="reports/master-export" element={<Page element={<MasterExportPage />} anyOf={[PERMS.INVENTORY_VIEW, PERMS.CUSTOMER_MANAGE, PERMS.INVENTORY_SUPPLIER, PERMS.EMPLOYEE_VIEW, PERMS.REPORTS_FINANCIAL]} />} />
         {/* Nilai Persediaan: HPP × stok — reports.financial ATAU inventory.hpp. */}
         <Route path="reports/inventory-valuation" element={<Page element={<PlanGate require="pro" feature="Nilai Persediaan"><InventoryValuationPage /></PlanGate>} anyOf={[PERMS.REPORTS_FINANCIAL, PERMS.INVENTORY_HPP]} />} />
         <Route path="reports/dead-stock" element={<Page element={<PlanGate require="pro" feature="Barang Tidak Laku"><DeadStockPage /></PlanGate>} anyOf={[PERMS.REPORTS_FINANCIAL, PERMS.INVENTORY_HPP]} />} />

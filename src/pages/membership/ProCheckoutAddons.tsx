@@ -6,7 +6,8 @@ import { useAccountingAddon } from '@/hooks/useAccountingAddon'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { t } from '@/lib/i18n'
 import { formatMoneyIn } from '@/lib/money'
-import { cn, formatDate } from '@/lib/utils'
+import { formatDeadlineShort } from '@/lib/deadline'
+import { cn } from '@/lib/utils'
 import type { Outlet } from '@/types'
 import type { ProCheckoutCart } from './proCheckoutCart'
 
@@ -120,7 +121,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, memberProgram:
                   <span className="block text-sm text-foreground truncate">{o.name}</span>
                   <span className={cn('block text-xs', active ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400')}>
                     {active && o.subscription_end_date
-                      ? t('coOutletActiveUntil', { date: formatDate(o.subscription_end_date) })
+                      ? t('coOutletActiveUntil', { date: formatDeadlineShort(o.subscription_end_date) })
                       : t('coOutletInactive')}
                   </span>
                 </span>
@@ -225,7 +226,7 @@ export default function ProCheckoutAddons({ yearly, addOnOutlets, memberProgram:
             <span className="block text-xs text-muted-foreground">
               {t('coAccountingSub')}
               {acc.data?.source === 'grandfather' && acc.data.active_until
-                ? ` · ${t('accAddonStatusFree', { date: formatDate(acc.data.active_until) })}`
+                ? ` · ${t('accAddonStatusFree', { date: formatDeadlineShort(acc.data.active_until) })}`
                 : ''}
             </span>
           </span>

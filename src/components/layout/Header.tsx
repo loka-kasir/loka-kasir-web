@@ -9,6 +9,7 @@ import { useOutletStore } from '@/store/outletStore'
 import { Button } from '@/components/ui/button'
 import CurrencyMenu from '@/components/ui/CurrencyMenu'
 import LanguageMenu from '@/components/ui/LanguageMenu'
+import { useIsClosed } from '@/hooks/useSubscription'
 import { t } from '@/lib/i18n'
 import { toTitleCase } from '@/lib/utils'
 import HubNavigation from './HubNavigation'
@@ -22,6 +23,21 @@ interface HeaderProps { title: string; subtitle?: string }
  * dikumpulkan di satu menu supaya barisnya tidak penuh ikon.
  */
 export default function Header({ title, subtitle }: HeaderProps) {
+  return useIsClosed() ? <ClosedHeader title={title} subtitle={subtitle} /> : <FullHeader title={title} subtitle={subtitle} />
+}
+
+/** Usaha ditutup: judul saja. Cari, notifikasi, dan tab hub menuju halaman
+ * yang memang tidak bisa dibuka. */
+function ClosedHeader({ title, subtitle }: HeaderProps) {
+  return (
+    <div className="shrink-0 border-b border-border bg-card px-4 py-3 lg:px-6">
+      <h1 className="text-base font-semibold text-foreground lg:text-lg">{title}</h1>
+      {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+    </div>
+  )
+}
+
+function FullHeader({ title, subtitle }: HeaderProps) {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { theme, toggleTheme } = useThemeStore()

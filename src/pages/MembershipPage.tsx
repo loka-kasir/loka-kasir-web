@@ -20,7 +20,8 @@ import GymMemberQuotaSection from '@/pages/membership/GymMemberQuotaSection'
 import AccountingAddonSection from '@/pages/membership/AccountingAddonSection'
 import ProCheckoutAddons from '@/pages/membership/ProCheckoutAddons'
 import { EMPTY_CART, cartBundle, cartLines, cartTotal, type ProCheckoutCart } from '@/pages/membership/proCheckoutCart'
-import { formatDate, getErrorMessage } from '@/lib/utils'
+import { formatDeadlineShort } from '@/lib/deadline'
+import { getErrorMessage } from '@/lib/utils'
 import { hasMemberProgram } from '@/lib/memberProgram'
 import { useAuthStore } from '@/store/authStore'
 import { deriveStatus } from '@/store/subscriptionStore'
@@ -400,7 +401,7 @@ export default function MembershipPage() {
                               <span className={`text-xs font-medium ${status.color}`}>{status.label}</span>
                               {outlet.subscription_end_date && (
                                 <span className="text-xs text-muted-foreground">
-                                  · s/d {formatDate(outlet.subscription_end_date)}
+                                  · {t('planUntilShort', { date: formatDeadlineShort(outlet.subscription_end_date) })}
                                 </span>
                               )}
                             </>
@@ -410,7 +411,7 @@ export default function MembershipPage() {
                               <span className={`text-xs font-medium ${status.color}`}>{status.label}</span>
                               {outlet.subscription_end_date && !needsRenewal(outlet) && (
                                 <span className="text-xs text-muted-foreground">
-                                  · s/d {formatDate(outlet.subscription_end_date)}
+                                  · {t('planUntilShort', { date: formatDeadlineShort(outlet.subscription_end_date) })}
                                 </span>
                               )}
                             </>

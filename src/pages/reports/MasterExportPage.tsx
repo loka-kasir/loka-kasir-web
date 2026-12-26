@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Boxes, Download, IdCard, Info, Box as Package, Truck, Users, Warehouse } from '@/components/icons/loka'
+import { Boxes, Download, History, IdCard, Info, Box as Package, Truck, Users, Warehouse } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Badge from '@/components/ui/Badge'
 import { downloadMasterCsv } from '@/api/moneyReports'
@@ -29,6 +29,7 @@ interface MasterExport {
 // Izin dan paket masing-masing sama dengan penjaga rutenya di server, jadi
 // yang tidak boleh tidak pernah ditawari tombol yang pasti ditolak.
 const EXPORTS: MasterExport[] = [
+  { title: 'mexTransactions', description: 'mexTransactionsDesc', icon: <History size={18} />, path: '/export/transactions', prefix: 'riwayat-penjualan', permission: PERMS.REPORTS_FINANCIAL },
   { title: 'mexProducts', description: 'mexProductsDesc', icon: <Package size={18} />, path: '/product/export', prefix: 'produk', permission: PERMS.INVENTORY_VIEW },
   { title: 'mexStock', description: 'mexStockDesc', icon: <Warehouse size={18} />, path: '/inventory/stock-export', prefix: 'stok-barang', permission: PERMS.INVENTORY_VIEW, needsOutlet: true },
   { title: 'mexCustomers', description: 'mexCustomersDesc', icon: <Users size={18} />, path: '/export/customers', prefix: 'pelanggan', permission: PERMS.CUSTOMER_MANAGE, pro: true },

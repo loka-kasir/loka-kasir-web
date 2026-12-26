@@ -1,6 +1,6 @@
 import { Bolt as Zap, Crown, XCircle } from '@/components/icons/loka'
 import { deriveStatus } from '@/store/subscriptionStore'
-import { formatDate } from '@/lib/utils'
+import { formatDeadline } from '@/lib/deadline'
 import { cn } from '@/lib/utils'
 import type { Membership } from '@/types'
 import { t } from '@/lib/i18n'
@@ -49,7 +49,7 @@ export default function CurrentPlanBanner({ membership }: CurrentPlanBannerProps
         icon={<Zap size={20} />}
         label={t('planTrialBadge')}
         status={days > 0 ? t('planDaysRemaining', { days }) : t('planEndsToday')}
-        body={t('planTrialBody')}
+        body={`${membership?.end_date ? `${t('planEndsOn', { date: formatDeadline(membership.end_date) })} ` : ''}${t('planTrialBody')}`}
       />
     )
   }
@@ -63,19 +63,19 @@ export default function CurrentPlanBanner({ membership }: CurrentPlanBannerProps
         icon={<Crown size={20} />}
         label={t('planProName')}
         status={t('statusActive')}
-        body={membership?.end_date ? t('planValidUntil', { date: formatDate(membership.end_date) }) : t('planProAllFeatures')}
+        body={membership?.end_date ? t('planValidUntil', { date: formatDeadline(membership.end_date) }) : t('planProAllFeatures')}
       />
     )
   }
 
-  // EXPIRED: trial/langganan berakhir — usaha terkunci dalam mode lihat saja.
+  // EXPIRED: trial/langganan berakhir — usaha terkunci.
   return (
     <Banner
       tone="destructive"
       icon={<XCircle size={20} />}
       label={t('planExpiredName')}
       status={t('planLimitedAccess')}
-      body={`${membership?.end_date ? `${t('planEndedOn', { date: formatDate(membership.end_date) })} ` : ''}${t('planExpiredBody')}`}
+      body={`${membership?.end_date ? `${t('planEndedOn', { date: formatDeadline(membership.end_date) })} ` : ''}${t('planExpiredBody')}`}
     />
   )
 }
