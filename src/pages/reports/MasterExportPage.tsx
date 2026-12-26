@@ -3,8 +3,10 @@ import toast from 'react-hot-toast'
 import { Boxes, Download, History, IdCard, Info, Box as Package, Truck, Users, Warehouse } from '@/components/icons/loka'
 import Header from '@/components/layout/Header'
 import Badge from '@/components/ui/Badge'
+import OutletSelector from '@/components/ui/OutletSelector'
 import { downloadMasterCsv } from '@/api/moneyReports'
 import { PERMS, usePermissions } from '@/hooks/usePermissions'
+import { useIsClosed } from '@/hooks/useSubscription'
 import { useOutletStore } from '@/store/outletStore'
 import { csvFilename } from '@/lib/exportUtils'
 import { getErrorMessage } from '@/lib/utils'
@@ -47,6 +49,7 @@ const EXPORTS: MasterExport[] = [
 export default function MasterExportPage() {
   const { can, isPro } = usePermissions()
   const { selected: selectedOutlet } = useOutletStore()
+  const closed = useIsClosed()
   const [busy, setBusy] = useState<string | null>(null)
   const exports = EXPORTS.filter(e => can(e.permission))
 
@@ -77,6 +80,9 @@ export default function MasterExportPage() {
     <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
       <Header title={t('navMasterExport')} subtitle={t('mexSubtitle')} />
       <div className="page-content flex-1 min-h-0 min-w-0 overflow-y-auto p-4 md:p-6 space-y-6">
+        {/* Saat usaha ditutup, sidebar beserta pemilih outletnya tidak ada,
+            padahal unduhan stok membutuhkan outlet terpilih. */}
+        {closed && <div className="sm:max-w-xs"><OutletSelector /></div>}
         <div className="bg-card rounded-2xl border border-border divide-y divide-border">
           {exports.map(e => (
             <div key={e.path} className="flex flex-wrap items-center gap-3 px-5 py-4">

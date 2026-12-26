@@ -59,7 +59,7 @@ export default function ClosedLayout() {
           </span>
         )}
         <div className="flex shrink-0 items-center gap-1">
-          <LanguageMenu />
+          <LanguageMenu className="max-sm:[&>button>span]:sr-only" />
           <Button variant="ghost" size="sm" onClick={logout}><Logout size={16} />{t('navLogout')}</Button>
         </div>
       </header>
